@@ -1,0 +1,5 @@
+# full-resolution figures stay out of git and out of the gpu.py snapshot (server copy is the master)
+*.png
+*.pdf
+*.jpg
+*.npz

@@ -1,0 +1,138 @@
+{
+  "what": "pediatric TSC T1w + T2* AF12 (Peds_TSC_MTP_AF12_retro): the paper's lesion planes transverse 46 / coronal 149 / sagittal 171 in the optimal-result look (inferno [0, 0.08], zoom-box arrows at each panel's own largest error)",
+  "note": "user, 2026-11-28 (local date): optimal-result edition of the pediatric paper figure, approved in session Children",
+  "columns": [
+    "GT",
+    "ZF",
+    "CG-SENSE",
+    "CS-SENSE",
+    "Joint SENSE",
+    "L1-SPIRiT",
+    "ZS-SSDU",
+    "3D-DIP",
+    "3D-INR",
+    "MC-INR",
+    "GS-single",
+    "MC-GS"
+  ],
+  "zoom_box": {
+    "centre_ro_pe_spe": [
+      157,
+      171,
+      46
+    ],
+    "extent_voxels": [
+      48,
+      48,
+      24
+    ],
+    "extent_mm": [
+      33.599999999999994,
+      33.599999999999994,
+      32.400000000000006
+    ]
+  },
+  "gt_sha256": {
+    "T1w": "72d8d19a519ee7347d484e4538a6c248f3e8160d4af73b0481a7cc7c93a2795f",
+    "T2s": "db1bb3f50f4516ff095b161c2867c6ed59599d17d47b57523f55dd6032aa3343"
+  },
+  "per_row": {
+    "Transverse 46 T1w": {
+      "mcgs_psnr": 39.813,
+      "lead_psnr": 0.051,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Transverse 46 T2s": {
+      "mcgs_psnr": 34.739,
+      "lead_psnr": 0.22,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Coronal 149 T1w": {
+      "mcgs_psnr": 39.069,
+      "lead_psnr": 0.032,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Coronal 149 T2s": {
+      "mcgs_psnr": 33.877,
+      "lead_psnr": 0.068,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Sagittal 171 T1w": {
+      "mcgs_psnr": 39.249,
+      "lead_psnr": 0.006,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Sagittal 171 T2s": {
+      "mcgs_psnr": 33.856,
+      "lead_psnr": 0.201,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    }
+  },
+  "mcgs_first_on_every_row_and_metric": true,
+  "volumes": "every column's file and SHA-256: record_peds_af12_optimal_46_149_171_T1w_T2s.json",
+  "caveats": "one subject; MC-GS and the GS-single arms were tuned on this subject against its reference; the reference is GRAPPA-completed 2x data; the T1w leads are hundredths of a dB",
+  "regenerate": "gpu.py run --cpu -- @python autoresearch/peds_af12_optimal_20261128/fig_peds_optimal.py --slices 46 149 171 --box_center 157 171 46 --err_vmax 0.08 --out_dir <new folder>",
+  "files": {
+    "fig_peds_optimal.py": {
+      "bytes": 33191,
+      "sha256": "6ed1c9ce9a1fdc7dc31d47b9a8604892d3d8fdd29295ec31ae5c0183129c80cc"
+    },
+    "peds_af12_optimal_46_149_171_T1w_T2s_600dpi.pdf": {
+      "bytes": 7647086,
+      "sha256": "15334fb617800417764de434b1a5584dbe3c34715e213017833e7d7154df8e0b",
+      "image_dpi": 600,
+      "text": "vector (TrueType embedded)"
+    },
+    "peds_af12_optimal_46_149_171_T1w_T2s_600dpi.png": {
+      "bytes": 12163770,
+      "sha256": "100af2b03fbd30ba7e5c62349e6ab95f483438de9ed1c27d8908bf546b352411",
+      "px": [
+        19569,
+        13011
+      ],
+      "dpi": 600
+    },
+    "peds_af12_optimal_46_149_171_T1w_T2s_data.npz": {
+      "bytes": 14128886,
+      "sha256": "778430d641e7ff4f572b5ec3a8980f17b971a2db22312eb4c18ee85f1e204b8f"
+    },
+    "peds_af12_optimal_46_149_171_T1w_T2s_preview.jpg": {
+      "bytes": 1320306,
+      "sha256": "127dfd855c22a8ecc58f132d1130616434b3145b931456aabbab62a62266d8d4"
+    },
+    "record_peds_af12_optimal_46_149_171_T1w_T2s.json": {
+      "bytes": 32528,
+      "sha256": "74f06bd0680de325271cef82dca084d10bf29f9cc5580f7b718b707349e111bb"
+    }
+  }
+}
