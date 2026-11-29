@@ -24,8 +24,10 @@ Choices made by the user:
 | 1. k-space, prospective mask, coil maps (CPU) | done for all three subjects |
 | 2. truth = CS-SENSE of all acquired lines, lambda on held-out lines (GPU) | done for all three subjects |
 | 3. AF12 mask + simulated k-space per subject | done for all three (232 x 176: mask identical to the record's AF12 mask; 232 x 190: 3673 points, AF 12.001; truth residual reproduced in all) |
-| 4. eleven methods | 9003136585: all 11 done, every stage exit 0; 9002944080: all 11 done, every stage exit 0; 9000103445: running (job `j-20261128T134216-fb611315`, card 3) |
-| 5. tables | `tables/table_9003136585.md`, `tables/table_9002944080.md` (`subject_table.py`); figures not started |
+| 4. eleven methods | 9003136585: all 11 done, every stage exit 0; 9002944080: all 11 done, every stage exit 0; 9000103445: running on three cards since 2026-11-28 21:45 PST (section 10) |
+| 5. tables | `tables/table_9003136585.md`, `tables/table_9002944080.md` (`subject_table.py`) |
+| 6. statistics over subjects | `stats_fig.py`: mean ± SD of head PSNR / SSIM / NMSE per method, n = 2 so far (section 8d); to be redrawn at n = 3 |
+| 7. lesions and subtraction image | lesion found by eye in all three test subjects (section 8e); lesion-region scores, subtraction image and cross-scan leak for the record subject, 9003136585 and 9002944080 (section 8f); 9000103445 follows when its methods are done |
 
 ## 3. Subjects
 
@@ -177,6 +179,81 @@ the k-space of both scans), the same for every method, and the evaluator is the 
 changed; the scores of this subject are therefore less purely "brain" than those of the others. A brain-only score
 would need a new mask and is not part of the fixed evaluation.
 
+## 8d. Statistics over the test subjects (`stats_fig.py`)
+
+Asked by the user on 2026-11-28: a figure of the statistical table, PSNR ± SD, SSIM ± SD, NMSE ± SD. `stats_fig.py`
+reads `tables/table_<subject>.json` (nothing is rescored), takes only subjects whose eleven methods are complete in
+both scans, and draws mean ± sample SD over subjects (ddof 1) per method and scan, every subject as a dot. The record
+subject is left out (MC-GS was tuned on it). Output on the server: `<OUT>/stats/stats_methods.png` / `.pdf` (600 dpi,
+183 mm), numbers in `stats/stats_methods.md` / `.json` here. State: n = 2 (9003136585, 9002944080); with two subjects
+the SD is only the spread of two values. MC-GS has the best mean in all six columns (head PSNR 35.81 ± 1.39 /
+36.69 ± 0.49 dB); the spread between subjects (about 1.4 dB in the plain scan) is far larger than the gap to
+GS-single (0.25 dB), while inside each subject MC-GS is first.
+
+## 8e. Lesions in the test subjects (`lesion_find.py`, `lesion_roi.py`)
+
+There is no annotation or report for these exams. `lesion_find.py` (truth volumes only) brings the two scans to one
+gauge (reference level = 75th percentile of the truth in the inner region of the head), draws transverse montages of
+plain scan, enhanced scan and their difference D, and lists enhancing blobs. Found by eye on the montages
+(2026-11-28); not a diagnosis, to be confirmed by the user:
+
+| subject | what is seen | seed (S-I, A-P, L-R) | region written by `lesion_roi.py` |
+|---|---|---|---|
+| 9003136585 | strongly and homogeneously enhancing mass at the posterior midline, with a dark rim of oedema | 174, 188, 79 | D > 1.0 around the seed: 22 398 voxels (about 22 mL), mean D 3.03 |
+| 9002944080 | large T1-dark lesion in the frontal lobe, no visible enhancement | 160, 71, 125 | dark core (smoothed plain scan 0.30 to 0.42): 20 725 voxels, mean D -0.01 |
+| 9000103445 | T1-dark lesion beside the falx in the frontal lobe, no visible enhancement | 188, 93, 100 | dark core (0.30 to 0.48): 10 765 voxels, mean D 0.09 |
+| record (9003135093) | T1-dark lesion with a weakly enhancing rim (record study) | 201, 131, 48 | the record study's lesion core (`enhance_rois_cssense.npz`) |
+
+So one of the three test subjects has an enhancing lesion; the other two (and the record subject) are T1-dark lesions
+that hardly enhance. The two T1-dark regions are the dark CORE, not the full extent (thresholds chosen on the
+`--explore` pictures; the receive field is darker in front, so the level differs per subject). Alignment of the two
+scans (phase correlation): at most 0.22 voxel (9002944080, A-P). Raw bright-tissue level, enhanced / plain: 1.03 to
+1.10, so the subtraction uses the reference gauge, not raw units. Regions: `<OUT>/subjects/<subject>/lesion/`.
+
+## 8f. Lesion fidelity and the subtraction image (`lesion_subtraction.py`)
+
+Question: is the lesion kept, is its enhancement kept, and does the joint model carry signal from one scan into the
+other? The saved volumes of the tables are read (gate: the head PSNR recomputed from each volume equals its table
+value within 0.01 dB; passed for 18 + 24 + 24 volumes). Definitions are in the script's header: lesion region LR =
+lesion + 8 voxels around it; D = enhanced / ref - plain / ref (unit: the bright-tissue level); E = strongly enhancing
+voxels of the head (smoothed truth D > 0.5: vessels, sinuses, enhancing tumour); leak into the plain scan = mean
+plain-scan error on E / mean truth D on E; GS-single (two separate reconstructions) is the no-coupling control.
+
+MC-GS (tuned) against GS-single and the best of the other nine, and its rank among the eleven:
+
+| subject | lesion | LR PSNR plain / enhanced (dB): MC-GS, GS-single, best other | rank | D-RMSE in LR (%): MC-GS, GS-single, best other | rank |
+|---|---|---|---|---|---|
+| record (development case) | T1-dark | 40.46 / 43.87, 39.74 / 43.00, CS-SENSE 40.07 / 42.71 | 1 / 1 | 5.86, 6.39, CS-SENSE 6.06 | 1 |
+| 9003136585 | enhancing mass | 36.13 / 36.54, 35.90 / 36.27, ZS-SSDU 35.33 / 3D-INR 35.26 | 1 / 1 | 13.44, 13.77, 3D-INR 15.39 | 1 |
+| 9002944080 | T1-dark | 41.27 / 40.72, 40.62 / 40.45, 3D-DIP 42.56 / 41.02 | 5 / 5 | 8.11, 8.48, Joint SENSE 6.62 | 5 |
+
+Cross-scan leak and enhancement (truth: recovery 100 %, leak 0 %):
+
+| subject | recovery of the enhancement on E (%): MC-GS / GS-single | leak into the plain scan (%): MC-GS / GS-single | loss in the enhanced scan (%): MC-GS / GS-single | mean D in the lesion (%): truth / MC-GS / GS-single |
+|---|---|---|---|---|
+| record (development case) | 97.3 / 97.2 | -1.1 / -1.6 | -3.8 / -4.4 | 2.0 / 1.6 / 1.5 |
+| 9003136585 | 96.9 / 96.7 | -0.8 / -1.4 | -3.9 / -4.7 | 315.8 / 314.7 / 314.5 |
+| 9002944080 | 96.9 / 96.9 | -0.6 / -1.3 | -3.7 / -4.4 | -0.9 / -0.8 / -1.0 |
+
+Reading:
+- No sign of enhancement being carried into the plain scan: on the strongly enhancing voxels the plain scan of MC-GS
+  is off by -0.6 to -1.1 % of the true enhancement, closer to zero than GS-single (-1.3 to -1.6 %). If the whole
+  difference to GS-single were counted as leak, it would be 0.5 to 0.7 % of the enhancement.
+- The enhancement is not weakened by the coupling: MC-GS loses 3.7 to 3.9 % in the enhanced scan, GS-single 4.4 to
+  4.7 %; the enhancing mass keeps 99.6 % of its mean enhancement (314.7 of 315.8), and the non-enhancing lesions stay
+  non-enhancing (2.0 -> 1.6, -0.9 -> -0.8).
+- Lesion-region image quality: first of eleven in the record subject and in 9003136585, but only FIFTH in
+  9002944080 (behind 3D-DIP, Joint SENSE, CS-SENSE and 3D-INR by up to 1.3 dB in the plain scan), although MC-GS is
+  first on the whole head there. That lesion lies in the dark frontal part of the receive field, where the image is
+  noise-dominated: the smoothing methods score higher there and the two GS reconstructions show grain. Caveat for
+  this comparison: the truth is itself a CS-SENSE reconstruction, so in low-signal regions its texture is nearest to
+  the CS-type methods.
+- One seed (42) per subject; three cases so far, one of them the development case.
+
+Figures (one transverse plane through the lesion, truth + eleven methods; rows: plain scan, enhanced, subtraction,
+subtraction error; 600 dpi PNG and PDF): `<OUT>/lesion_analysis/sub_<subject>.png`. Tables and numbers:
+`lesion/lesion_<subject>.md` / `.json`, `lesion/lesion_summary.md`.
+
 ## 9. Server power-off announced on 2026-11-27, and how to resume
 
 Update 2026-11-27 11:35 PST: the server was still on; the job finished 9003136585 completely, built the topic of
@@ -252,6 +329,14 @@ Rule of 2026-11-25 20:06 PST (user, workspace `CLAUDE.md`): all mcgs sessions to
 a card that already carries a task gets no further job. The sessions queued by waiting time; this study holds one
 card and runs its jobs there one after another (truth: card 4; steps 3 and 4: card 3).
 
+Temporary rule of 2026-11-28 21:37 PST (user, workspace `CLAUDE.md`): at most 6 cards until the user ends it. motion
+kept one card and released its second share; multi-part took cards 5 and 6. Since 21:45 PST this study runs
+9000103445 on three cards (project total 6 of 6): card 3 = the chain job (`j-20261128T134216-fb611315`, worker),
+card 7 = a second worker of the same queue (`j-20261129T054432-f98b0455`; jobs are claimed one by one, so two workers
+do not collide), card 0 = `run_subject.py --rest` (`j-20261129T054524-b5e75f68`: tuned MC-GS, then 3D-DIP / 3D-INR
+of both scans; the chain job skips these stages when it finds them finished). If the chain's worker stage ends
+while the second worker still runs a grid-edge job, the table is made only after both have ended.
+
 ## 11. Files of this folder
 
 | file | purpose |
@@ -266,4 +351,8 @@ card and runs its jobs there one after another (truth: card 4; steps 3 and 4: ca
 | `chain.py` | one job: `subject_topic.py` then `run_subject.py --all` for each subject |
 | `subject_table.py`, `tables/` | (CPU) eleven-method table per subject from the finished result files; its output |
 | `view_headmask.py` | (CPU) the scorer's head mask drawn on a subject's truth |
+| `stats_fig.py`, `stats/` | (CPU) mean ± SD over the test subjects per method: figure, table, numbers |
+| `lesion_find.py` | (CPU) truth montages and enhancing blobs, to find a lesion by eye |
+| `lesion_roi.py` | (CPU) the lesion region of each test subject from the truth (seed + threshold) |
+| `lesion_subtraction.py`, `lesion/` | (CPU) lesion-region scores, subtraction image, cross-scan leak; tables and numbers |
 | `view_truth.py` | three-plane picture of a subject's truth |

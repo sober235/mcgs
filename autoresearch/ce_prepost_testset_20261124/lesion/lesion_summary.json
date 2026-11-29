@@ -1,0 +1,134 @@
+{
+ "record": {
+  "lr_psnr_pre": {
+   "mcgs": 40.45853925744862,
+   "gs_single": 39.739069923509206,
+   "best_other": "CS-SENSE",
+   "best_other_value": 40.065737506638754,
+   "rank": 1
+  },
+  "lr_psnr_post": {
+   "mcgs": 43.86621518057384,
+   "gs_single": 42.99909203916534,
+   "best_other": "CS-SENSE",
+   "best_other_value": 42.71343717928238,
+   "rank": 1
+  },
+  "lr_ssim_pre": {
+   "mcgs": 0.9498914480209351,
+   "gs_single": 0.9401605129241943,
+   "best_other": "CS-SENSE",
+   "best_other_value": 0.947549045085907,
+   "rank": 1
+  },
+  "lr_ssim_post": {
+   "mcgs": 0.9705738425254822,
+   "gs_single": 0.964095950126648,
+   "best_other": "CS-SENSE",
+   "best_other_value": 0.9628716707229614,
+   "rank": 1
+  },
+  "d_rmse_lr": {
+   "mcgs": 0.05856308274319741,
+   "gs_single": 0.06394009950084799,
+   "best_other": "CS-SENSE",
+   "best_other_value": 0.06057945865205987,
+   "rank": 1
+  },
+  "d_rmse_head": {
+   "mcgs": 0.10423499718343734,
+   "gs_single": 0.10801181277181805,
+   "best_other": "CS-SENSE",
+   "best_other_value": 0.11565069164745824,
+   "rank": 1
+  }
+ },
+ "9003136585": {
+  "lr_psnr_pre": {
+   "mcgs": 36.128574630495876,
+   "gs_single": 35.897860277201396,
+   "best_other": "ZS-SSDU",
+   "best_other_value": 35.3341891452303,
+   "rank": 1
+  },
+  "lr_psnr_post": {
+   "mcgs": 36.54318783701077,
+   "gs_single": 36.27167668230569,
+   "best_other": "3D-INR",
+   "best_other_value": 35.25816326508886,
+   "rank": 1
+  },
+  "lr_ssim_pre": {
+   "mcgs": 0.9314965009689331,
+   "gs_single": 0.9277987480163574,
+   "best_other": "ZS-SSDU",
+   "best_other_value": 0.9228852987289429,
+   "rank": 1
+  },
+  "lr_ssim_post": {
+   "mcgs": 0.9726222157478333,
+   "gs_single": 0.9708923697471619,
+   "best_other": "3D-INR",
+   "best_other_value": 0.9644113183021545,
+   "rank": 1
+  },
+  "d_rmse_lr": {
+   "mcgs": 0.13438780144015125,
+   "gs_single": 0.13773071996288344,
+   "best_other": "3D-INR",
+   "best_other_value": 0.15390996319329187,
+   "rank": 1
+  },
+  "d_rmse_head": {
+   "mcgs": 0.13174096792140827,
+   "gs_single": 0.1350512738933364,
+   "best_other": "CS-SENSE",
+   "best_other_value": 0.14511495601699348,
+   "rank": 1
+  }
+ },
+ "9002944080": {
+  "lr_psnr_pre": {
+   "mcgs": 41.273719024364766,
+   "gs_single": 40.61559554843571,
+   "best_other": "3D-DIP",
+   "best_other_value": 42.561763633128336,
+   "rank": 5
+  },
+  "lr_psnr_post": {
+   "mcgs": 40.724446344400725,
+   "gs_single": 40.44911513156045,
+   "best_other": "3D-DIP",
+   "best_other_value": 41.0153452881522,
+   "rank": 5
+  },
+  "lr_ssim_pre": {
+   "mcgs": 0.9451646208763123,
+   "gs_single": 0.9350925087928772,
+   "best_other": "3D-DIP",
+   "best_other_value": 0.9624022245407104,
+   "rank": 5
+  },
+  "lr_ssim_post": {
+   "mcgs": 0.9418593645095825,
+   "gs_single": 0.9366745352745056,
+   "best_other": "3D-DIP",
+   "best_other_value": 0.9484423995018005,
+   "rank": 5
+  },
+  "d_rmse_lr": {
+   "mcgs": 0.08108556082994171,
+   "gs_single": 0.0848449740636866,
+   "best_other": "Joint SENSE",
+   "best_other_value": 0.06619626025022074,
+   "rank": 5
+  },
+  "d_rmse_head": {
+   "mcgs": 0.13583791057118397,
+   "gs_single": 0.1363776757755345,
+   "best_other": "CS-SENSE",
+   "best_other_value": 0.13869678775296207,
+   "rank": 1
+  }
+ }
+}

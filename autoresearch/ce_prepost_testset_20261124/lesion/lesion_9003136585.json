@@ -1,0 +1,447 @@
+{
+ "subject": "9003136585",
+ "development_case": false,
+ "geometry": {
+  "lesion_voxels": 22311,
+  "lesion_region_voxels": 69009,
+  "enhancing_set_voxels": 340527,
+  "enhancing_in_lesion_region": 30535,
+  "head_voxels": 3925155,
+  "centre": [
+   178,
+   194,
+   78
+  ],
+  "kind": "enhancing",
+  "scale": {
+   "pre": 127.73304370117171,
+   "post": 169.17704313659425
+  },
+  "ref_factor": {
+   "pre": 3.5635836579496516,
+   "post": 4.342701366134668
+  },
+  "truth_D_mean_lesion": 3.1583712100982666,
+  "truth_D_mean_E": 1.1919547319412231,
+  "truth_pre_mean_lesion": 0.633112907409668,
+  "truth_post_mean_lesion": 3.7914841175079346
+ },
+ "rows": {
+  "ZF": {
+   "lr_psnr_pre": 26.00605785813361,
+   "lr_nmse_pre": 0.0853901664777899,
+   "lr_ssim_pre": 0.6515000462532043,
+   "head_psnr_pre": 23.92247840739224,
+   "lr_psnr_post": 20.604725545960054,
+   "lr_nmse_post": 0.08623039113308091,
+   "lr_ssim_post": 0.5765780806541443,
+   "head_psnr_post": 25.810591575090097,
+   "d_rmse_lr": 0.7070868048339983,
+   "d_rmse_head": 0.365271237524848,
+   "d_corr_head": 0.7204507224917115,
+   "d_corr_lr": 0.8971953596223995,
+   "err_corr_head": 0.429728888258123,
+   "d_mean_lesion": 2.835850238800049,
+   "d_mean_lesion_truth": 3.1583712100982666,
+   "leak_pre": -0.03309951879630351,
+   "leak_post": -0.48756038809627966,
+   "recovery": 0.5455390779791378,
+   "pre_mean_lesion": 0.6059486269950867,
+   "post_mean_lesion": 3.441798686981201
+  },
+  "CG-SENSE": {
+   "lr_psnr_pre": 31.310617183501424,
+   "lr_nmse_pre": 0.025173982602652002,
+   "lr_ssim_pre": 0.8003866076469421,
+   "head_psnr_pre": 30.68478815738642,
+   "lr_psnr_post": 30.029843546833636,
+   "lr_nmse_post": 0.009843477568184454,
+   "lr_ssim_post": 0.9124252796173096,
+   "head_psnr_post": 32.94777819601543,
+   "d_rmse_lr": 0.26256258481632505,
+   "d_rmse_head": 0.1972884171230978,
+   "d_corr_head": 0.9255228903872782,
+   "d_corr_lr": 0.9874661843842159,
+   "err_corr_head": 0.20712281118083647,
+   "d_mean_lesion": 3.0433831214904785,
+   "d_mean_lesion_truth": 3.1583712100982666,
+   "leak_pre": -0.021755744714646533,
+   "leak_post": -0.13663074333624783,
+   "recovery": 0.8851249859858757,
+   "pre_mean_lesion": 0.6346272826194763,
+   "post_mean_lesion": 3.6780104637145996
+  },
+  "CS-SENSE": {
+   "lr_psnr_pre": 34.039518213454635,
+   "lr_nmse_pre": 0.013429561263400632,
+   "lr_ssim_pre": 0.8992741107940674,
+   "head_psnr_pre": 33.15028471197365,
+   "lr_psnr_post": 33.52337136195315,
+   "lr_nmse_post": 0.0044034774271052846,
+   "lr_ssim_post": 0.9502179026603699,
+   "head_psnr_post": 35.35561438895674,
+   "d_rmse_lr": 0.16996249205120761,
+   "d_rmse_head": 0.14511495601699348,
+   "d_corr_head": 0.960346734113148,
+   "d_corr_lr": 0.9944546876713801,
+   "err_corr_head": 0.24713328603948487,
+   "d_mean_lesion": 3.11689829826355,
+   "d_mean_lesion_truth": 3.1583712100982666,
+   "leak_pre": -0.021404525540716948,
+   "leak_post": -0.06174117757142066,
+   "recovery": 0.9596632249677738,
+   "pre_mean_lesion": 0.6343218088150024,
+   "post_mean_lesion": 3.7512199878692627
+  },
+  "Joint SENSE": {
+   "lr_psnr_pre": 33.63926872980872,
+   "lr_nmse_pre": 0.014726067034496484,
+   "lr_ssim_pre": 0.8857723474502563,
+   "head_psnr_pre": 33.0943149354094,
+   "lr_psnr_post": 33.22814724211656,
+   "lr_nmse_post": 0.004713225149750602,
+   "lr_ssim_post": 0.9479848742485046,
+   "head_psnr_post": 35.18902905281112,
+   "d_rmse_lr": 0.1779263324196568,
+   "d_rmse_head": 0.1477948511921424,
+   "d_corr_head": 0.9590868490781583,
+   "d_corr_lr": 0.9939914295622163,
+   "err_corr_head": 0.23861610643145903,
+   "d_mean_lesion": 3.1071536540985107,
+   "d_mean_lesion_truth": 3.1583712100982666,
+   "leak_pre": -0.014050529437637592,
+   "leak_post": -0.07050824643227577,
+   "recovery": 0.9435422565475339,
+   "pre_mean_lesion": 0.6388098001480103,
+   "post_mean_lesion": 3.7459633350372314
+  },
+  "L1-SPIRiT": {
+   "lr_psnr_pre": 34.42039916433455,
+   "lr_nmse_pre": 0.012301943544358733,
+   "lr_ssim_pre": 0.9025524258613586,
+   "head_psnr_pre": 32.83866456117883,
+   "lr_psnr_post": 34.34811291972636,
+   "lr_nmse_post": 0.0036418463478766205,
+   "lr_ssim_post": 0.9569969177246094,
+   "head_psnr_post": 35.24266568824539,
+   "d_rmse_lr": 0.1700764352443475,
+   "d_rmse_head": 0.16048955473810358,
+   "d_corr_head": 0.9512618760430211,
+   "d_corr_lr": 0.9942936658232949,
+   "err_corr_head": 0.13124241695484878,
+   "d_mean_lesion": 3.1431398391723633,
+   "d_mean_lesion_truth": 3.1583712100982666,
+   "leak_pre": -0.01797795821917506,
+   "leak_post": -0.0481518372569976,
+   "recovery": 0.9698259028221371,
+   "pre_mean_lesion": 0.6322614550590515,
+   "post_mean_lesion": 3.7754008769989014
+  },
+  "ZS-SSDU": {
+   "lr_psnr_pre": 35.3341891452303,
+   "lr_nmse_pre": 0.009967694792222192,
+   "lr_ssim_pre": 0.9228852987289429,
+   "head_psnr_pre": 33.370182249741276,
+   "lr_psnr_post": 32.88817170825755,
+   "lr_nmse_post": 0.005097012982758721,
+   "lr_ssim_post": 0.9587478041648865,
+   "head_psnr_post": 34.44565741460485,
+   "d_rmse_lr": 0.1840174650860577,
+   "d_rmse_head": 0.1611065240170759,
+   "d_corr_head": 0.9577972714926664,
+   "d_corr_lr": 0.9939117019644302,
+   "err_corr_head": 0.20090258544777626,
+   "d_mean_lesion": 3.2034289836883545,
+   "d_mean_lesion_truth": 3.1583712100982666,
+   "leak_pre": 0.007474635009041588,
+   "leak_post": 0.0755510190540416,
+   "recovery": 1.0680761900304245,
+   "pre_mean_lesion": 0.6367357969284058,
+   "post_mean_lesion": 3.840165138244629
+  },
+  "3D-DIP": {
+   "lr_psnr_pre": 33.38042132686415,
+   "lr_nmse_pre": 0.01563045114706844,
+   "lr_ssim_pre": 0.901623010635376,
+   "head_psnr_pre": 30.815140462661038,
+   "lr_psnr_post": 29.68463439958707,
+   "lr_nmse_post": 0.010657846736896737,
+   "lr_ssim_post": 0.9091612100601196,
+   "head_psnr_post": 32.475000703986694,
+   "d_rmse_lr": 0.2701707073803583,
+   "d_rmse_head": 0.2151694841434734,
+   "d_corr_head": 0.910348534264692,
+   "d_corr_lr": 0.9856949730194184,
+   "err_corr_head": 0.11948875470664753,
+   "d_mean_lesion": 3.108156442642212,
+   "d_mean_lesion_truth": 3.1583712100982666,
+   "leak_pre": -0.02225040376045263,
+   "leak_post": -0.05917448542376561,
+   "recovery": 0.9630757204760032,
+   "pre_mean_lesion": 0.6301125288009644,
+   "post_mean_lesion": 3.7382688522338867
+  },
+  "3D-INR": {
+   "lr_psnr_pre": 35.21791560874101,
+   "lr_nmse_pre": 0.01023816407515597,
+   "lr_ssim_pre": 0.9197408556938171,
+   "head_psnr_pre": 33.519523619577996,
+   "lr_psnr_post": 35.25816326508886,
+   "lr_nmse_post": 0.0029533613299287335,
+   "lr_ssim_post": 0.9644113183021545,
+   "head_psnr_post": 35.55620917026338,
+   "d_rmse_lr": 0.15390996319329187,
+   "d_rmse_head": 0.15378799886311786,
+   "d_corr_head": 0.9553799006406085,
+   "d_corr_lr": 0.995354249498981,
+   "err_corr_head": 0.09417621403853745,
+   "d_mean_lesion": 3.135878801345825,
+   "d_mean_lesion_truth": 3.1583712100982666,
+   "leak_pre": -0.01955512988558854,
+   "leak_post": -0.04241791137888812,
+   "recovery": 0.9771371501957077,
+   "pre_mean_lesion": 0.6329089403152466,
+   "post_mean_lesion": 3.7687880992889404
+  },
+  "MC-INR": {
+   "lr_psnr_pre": 29.26616782458666,
+   "lr_nmse_pre": 0.04030852102815399,
+   "lr_ssim_pre": 0.7156177163124084,
+   "head_psnr_pre": 29.037119871758,
+   "lr_psnr_post": 30.857325651211564,
+   "lr_nmse_post": 0.00813580152842439,
+   "lr_ssim_post": 0.8965428471565247,
+   "head_psnr_post": 31.6338623174443,
+   "d_rmse_lr": 0.25629929940467494,
+   "d_rmse_head": 0.24117864030442265,
+   "d_corr_head": 0.8940809522313486,
+   "d_corr_lr": 0.9869165474496371,
+   "err_corr_head": 0.1871126684576348,
+   "d_mean_lesion": 3.1304256916046143,
+   "d_mean_lesion_truth": 3.1583712100982666,
+   "leak_pre": -0.0016832089058085348,
+   "leak_post": -0.05405817875658181,
+   "recovery": 0.9476249297293556,
+   "pre_mean_lesion": 0.6330233216285706,
+   "post_mean_lesion": 3.763449192047119
+  },
+  "GS-single": {
+   "lr_psnr_pre": 35.897860277201396,
+   "lr_nmse_pre": 0.008754424837263053,
+   "lr_ssim_pre": 0.9277987480163574,
+   "head_psnr_pre": 34.52825634483227,
+   "lr_psnr_post": 36.27167668230569,
+   "lr_nmse_post": 0.0023386500634989395,
+   "lr_ssim_post": 0.9708923697471619,
+   "head_psnr_post": 36.67723038197682,
+   "d_rmse_lr": 0.13773071996288344,
+   "d_rmse_head": 0.1350512738933364,
+   "d_corr_head": 0.9658365177056538,
+   "d_corr_lr": 0.9962837355456151,
+   "err_corr_head": 0.10652152747164521,
+   "d_mean_lesion": 3.145095109939575,
+   "d_mean_lesion_truth": 3.1583712100982666,
+   "leak_pre": -0.013703498216067431,
+   "leak_post": -0.046818414361537365,
+   "recovery": 0.9668848619555006,
+   "pre_mean_lesion": 0.6341680884361267,
+   "post_mean_lesion": 3.7792632579803467
+  },
+  "MC-GS": {
+   "lr_psnr_pre": 36.128574630495876,
+   "lr_nmse_pre": 0.00830149256025289,
+   "lr_ssim_pre": 0.9314965009689331,
+   "head_psnr_pre": 34.823620846339104,
+   "lr_psnr_post": 36.54318783701077,
+   "lr_nmse_post": 0.0021969194151169294,
+   "lr_ssim_post": 0.9726222157478333,
+   "head_psnr_post": 37.03791308727622,
+   "d_rmse_lr": 0.13438780144015125,
+   "d_rmse_head": 0.13174096792140827,
+   "d_corr_head": 0.9674778483569373,
+   "d_corr_lr": 0.9964512400594424,
+   "err_corr_head": 0.08928067805711973,
+   "d_mean_lesion": 3.146746873855591,
+   "d_mean_lesion_truth": 3.1583712100982666,
+   "leak_pre": -0.008315359769821843,
+   "leak_post": -0.03884618802609414,
+   "recovery": 0.9694690614642237,
+   "pre_mean_lesion": 0.6345136165618896,
+   "post_mean_lesion": 3.7812604904174805
+  },
+  "MC-GS (registered)": {
+   "lr_psnr_pre": 36.14506967256654,
+   "lr_nmse_pre": 0.008270022265669938,
+   "lr_ssim_pre": 0.9330765604972839,
+   "head_psnr_pre": 34.70078613875298,
+   "lr_psnr_post": 36.49519459640799,
+   "lr_nmse_post": 0.0022213318873816543,
+   "lr_ssim_post": 0.9723661541938782,
+   "head_psnr_post": 36.86350445841007,
+   "d_rmse_lr": 0.13421797441889968,
+   "d_rmse_head": 0.1323874607420612,
+   "d_corr_head": 0.9671950777348348,
+   "d_corr_lr": 0.9964570711463464,
+   "err_corr_head": 0.10605015924101965,
+   "d_mean_lesion": 3.1487436294555664,
+   "d_mean_lesion_truth": 3.1583712100982666,
+   "leak_pre": -0.01362790327926319,
+   "leak_post": -0.041485220621558454,
+   "recovery": 0.9721423713008338,
+   "pre_mean_lesion": 0.6325758099555969,
+   "post_mean_lesion": 3.7813193798065186
+  }
+ },
+ "gate": {
+  "ZF:pre": {
+   "recomputed": 23.92247840739224,
+   "table": 23.92247753542815,
+   "ok": true
+  },
+  "ZF:post": {
+   "recomputed": 25.810591575090097,
+   "table": 25.810591137022737,
+   "ok": true
+  },
+  "CG-SENSE:pre": {
+   "recomputed": 30.68478815738642,
+   "table": 30.684787035460026,
+   "ok": true
+  },
+  "CG-SENSE:post": {
+   "recomputed": 32.94777819601543,
+   "table": 32.94777755712894,
+   "ok": true
+  },
+  "CS-SENSE:pre": {
+   "recomputed": 33.15028471197365,
+   "table": 33.150283447572946,
+   "ok": true
+  },
+  "CS-SENSE:post": {
+   "recomputed": 35.35561438895674,
+   "table": 35.35561377290312,
+   "ok": true
+  },
+  "Joint SENSE:pre": {
+   "recomputed": 33.0943149354094,
+   "table": 33.0943136607228,
+   "ok": true
+  },
+  "Joint SENSE:post": {
+   "recomputed": 35.18902905281112,
+   "table": 35.18902842180741,
+   "ok": true
+  },
+  "L1-SPIRiT:pre": {
+   "recomputed": 32.83866456117883,
+   "table": 32.838663581611605,
+   "ok": true
+  },
+  "L1-SPIRiT:post": {
+   "recomputed": 35.24266568824539,
+   "table": 35.242665251021776,
+   "ok": true
+  },
+  "ZS-SSDU:pre": {
+   "recomputed": 33.370182249741276,
+   "table": 33.37018298146265,
+   "ok": true
+  },
+  "ZS-SSDU:post": {
+   "recomputed": 34.44565741460485,
+   "table": 34.445657900432956,
+   "ok": true
+  },
+  "3D-DIP:pre": {
+   "recomputed": 30.815140462661038,
+   "table": 30.815139648127282,
+   "ok": true
+  },
+  "3D-DIP:post": {
+   "recomputed": 32.475000703986694,
+   "table": 32.475000311548456,
+   "ok": true
+  },
+  "3D-INR:pre": {
+   "recomputed": 33.519523619577996,
+   "table": 33.51952275028539,
+   "ok": true
+  },
+  "3D-INR:post": {
+   "recomputed": 35.55620917026338,
+   "table": 35.556208672819196,
+   "ok": true
+  },
+  "MC-INR:pre": {
+   "recomputed": 29.037119871758,
+   "table": 29.037119638916124,
+   "ok": true
+  },
+  "MC-INR:post": {
+   "recomputed": 31.6338623174443,
+   "table": 31.633862180087505,
+   "ok": true
+  },
+  "GS-single:pre": {
+   "recomputed": 34.52825634483227,
+   "table": 34.52825526945382,
+   "ok": true
+  },
+  "GS-single:post": {
+   "recomputed": 36.67723038197682,
+   "table": 36.67722971942638,
+   "ok": true
+  },
+  "MC-GS:pre": {
+   "recomputed": 34.823620846339104,
+   "table": 34.82361985034413,
+   "ok": true
+  },
+  "MC-GS:post": {
+   "recomputed": 37.03791308727622,
+   "table": 37.03791250045943,
+   "ok": true
+  },
+  "MC-GS (registered):pre": {
+   "recomputed": 34.70078613875298,
+   "table": 34.7007850450859,
+   "ok": true
+  },
+  "MC-GS (registered):post": {
+   "recomputed": 36.86350445841007,
+   "table": 36.86350382119368,
+   "ok": true
+  }
+ },
+ "volumes": {
+  "pre": {
+   "ZF": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/zf_pre_complex.npy",
+   "CG-SENSE": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/cgsense_pre_complex.npy",
+   "CS-SENSE": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/cssense_o200_lam0.001_pre_complex.npy",
+   "Joint SENSE": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/jcssense_o200_lam0.0014_pre_complex.npy",
+   "L1-SPIRiT": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/spirit_ks5_lam0.002_pre_complex.npy",
+   "ZS-SSDU": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/zsssdu_pre_complex.npy",
+   "3D-DIP": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/cmp_support/recon/dip_sup_b96_tv0.03_pre_complex.npy",
+   "3D-INR": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/cmp_support/recon/inr_i10_n512_sup6_tv0.03_pre_complex.npy",
+   "MC-INR": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/mcinr_pre_complex.npy",
+   "GS-single": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/gs_single_pre_mag.npy",
+   "MC-GS": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/gs_joint_tuned_pre_mag.npy",
+   "MC-GS (registered)": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/gs_joint_pre_mag.npy"
+  },
+  "post": {
+   "ZF": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/zf_post_complex.npy",
+   "CG-SENSE": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/cgsense_post_complex.npy",
+   "CS-SENSE": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/cssense_o200_lam0.0007_post_complex.npy",
+   "Joint SENSE": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/jcssense_o200_lam0.001_post_complex.npy",
+   "L1-SPIRiT": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/spirit_ks5_lam0.001_post_complex.npy",
+   "ZS-SSDU": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/zsssdu_post_complex.npy",
+   "3D-DIP": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/cmp_support/recon/dip_sup_b96_tv0.03_post_complex.npy",
+   "3D-INR": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/cmp_support/recon/inr_i10_n512_sup6_tv0.03_post_complex.npy",
+   "MC-INR": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/mcinr_post_complex.npy",
+   "GS-single": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/gs_single_post_mag.npy",
+   "MC-GS": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/gs_joint_tuned_post_mag.npy",
+   "MC-GS (registered)": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/gs_joint_post_mag.npy"
+  }
+ }
+}

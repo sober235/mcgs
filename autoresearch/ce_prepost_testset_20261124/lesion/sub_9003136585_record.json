@@ -1,0 +1,37 @@
+{
+ "subject": "9003136585",
+ "plane": {
+  "axis": "transverse",
+  "index": 178
+ },
+ "box": {
+  "y0": 162,
+  "x0": 46,
+  "size": 64
+ },
+ "window": {
+  "plain": [
+   0,
+   3.3438021457195295
+  ],
+  "enhanced": [
+   0,
+   4.984749798774719
+  ],
+  "D": [
+   -0.3,
+   4.282162756919861
+  ],
+  "error": [
+   0,
+   0.3
+  ]
+ },
+ "unit": "bright-tissue level (75th percentile of the truth in the inner region)",
+ "numbers": {
+  "row1": "lesion-region PSNR, plain scan (dB)",
+  "row2": "lesion-region PSNR, enhanced (dB)",
+  "row3": "mean D in the lesion (percent)",
+  "row4": "D-RMSE in the lesion region (percent)"
+ }
+}

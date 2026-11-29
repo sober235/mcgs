@@ -16,6 +16,8 @@ Nothing is re-implemented. Three existing programs are run with the subject's to
                   results_arc under its own name and converted / scored by the topic's extract_gs_volumes.py, i.e. by
                   the same code as the registered MC-GS (stored as gs_joint_tuned).
   --all           --worker, --tuned, --support pre, --support post, one after another on the card gpu.py gave.
+  --rest          --tuned, --support pre, --support post on one card, for a second card beside a running --worker
+                  (these three stages do not read the worker's results; a finished stage is skipped by --all later).
   --table         (CPU) run_af12.py's standings for this subject.
 
   gpu.py run --gpu ID -- @python autoresearch/ce_prepost_testset_20261124/run_subject.py --subject S --all
@@ -145,6 +147,14 @@ if argv[:1] == ["--all"]:
         log(f"STAGE {name} rc={rcs[name]}")
     subprocess.run(me + ["--table"], env=dict(os.environ, CUDA_VISIBLE_DEVICES=""))
     log(f"ALL {SUBJ} {rcs}")
+    sys.exit(1 if any(rcs.values()) else 0)
+elif argv[:1] == ["--rest"]:               # a second card beside a running --worker: the three stages that follow it
+    me = [PY, "-u", str(Path(__file__).resolve())]
+    rcs = {}
+    for name, args in (("tuned", ["--tuned"]), ("support_pre", ["--support", "pre"]), ("support_post", ["--support", "post"])):
+        rcs[name] = subprocess.run(me + args).returncode
+        log(f"STAGE {name} rc={rcs[name]}")
+    log(f"REST {SUBJ} {rcs}")
     sys.exit(1 if any(rcs.values()) else 0)
 elif argv[:1] == ["--tuned"]:
     tuned()
