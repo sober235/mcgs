@@ -1,0 +1,8 @@
+{"keeper": ["--lambda_geo", "0.0175"],
+ "candidates": {
+  "geo00875": ["--lambda_geo", "0.00875"],
+  "geo0": ["--lambda_geo", "0"],
+  "wavup": ["--set", "loss.lambda_wav=0.12", "--set", "loss.lambda_wav_plain=0.09"],
+  "wfloor20": ["--edge_tv_wfloor", "0.20"],
+  "kh30": ["--kspace_high", "3.0"]
+ }}

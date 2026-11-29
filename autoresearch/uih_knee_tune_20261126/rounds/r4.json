@@ -1,0 +1,8 @@
+{"keeper": ["--lambda_geo", "0"],
+ "candidates": {
+  "edge0": ["--lambda_edge", "0"],
+  "edge004": ["--lambda_edge", "0.004"],
+  "warm1000": ["--warmup", "1000"],
+  "warm1": ["--warmup", "1"],
+  "dtv01": ["--lambda_dtv", "0.01"]
+ }}

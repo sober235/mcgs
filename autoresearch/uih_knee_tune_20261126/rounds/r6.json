@@ -1,0 +1,18 @@
+{
+ "keeper": [
+  "--lambda_geo",
+  "0",
+  "--lambda_edge",
+  "0.0005"
+ ],
+ "candidates": {
+  "edge00025": [
+   "--lambda_edge",
+   "0.00025"
+  ],
+  "edge00075": [
+   "--lambda_edge",
+   "0.00075"
+  ]
+ }
+}

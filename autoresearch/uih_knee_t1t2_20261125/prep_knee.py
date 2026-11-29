@@ -16,7 +16,10 @@ User 2026-11-25: "executing using uih dataset covering t1 and t2". Modelled on t
             Consequence: the T2 reference is the partial-Fourier zero-filled image, not a fully sampled one.
   shift     T2 is moved onto T1 by the integer voxel shift measured here (NMI / NGF search of the brain
             screening), applied as an exact linear phase on the k-space before anything else; the residual
-            must be <= 0.3 voxel on every axis by both metrics.
+            must be <= 0.3 voxel on every axis by both metrics. With the second argument "subvoxel" (user
+            2026-11-28) a pair that fails this after the integer shift is moved further by the measured fractional
+            offset (mean of the two metrics), again as a linear phase on the k-space (no interpolation), in up to
+            three passes; the 0.3-voxel limit is unchanged.
   mask      vd-Poisson, the house generator (BART poisson, seed 0, 24 x 24 ACS, no shutter; functions imported
             from the September topic's make_mask_af16.py, plane and target replaced): round(NY*NZ/12) points
             on the whole NY x NZ plane, the same mask for both contrasts.
@@ -55,6 +58,7 @@ BART = "/home/congcongliu/src/bart"
 ECALIB = ["ecalib", "-t", "0.001", "-c", "0.0", "-r", "24", "-m", "1"]
 AF = 12
 SI = int(sys.argv[1])
+SUBVOX = sys.argv[2:3] == ["subvoxel"]      # user 2026-11-28: sub-voxel shift of T2 where the integer shift leaves > 0.3 voxel
 SID = "S%02d" % SI
 T = RES / f"KNEE_UIH_T1T2_AF{AF}_{SID}"
 ART = Path(os.environ.get("MCGS_ARTIFACT_DIR", "."))
@@ -94,6 +98,13 @@ def roll_phase(n, s):
     v = np.random.default_rng(0).standard_normal(n) + 1j * np.random.default_rng(1).standard_normal(n)
     assert np.allclose(np.abs(p), 1, atol=1e-12)
     assert np.allclose(c_fft(np.roll(c_ifft(v, (0,)), s), (0,)), p * v, atol=1e-10)
+    return p
+
+
+def frac_phase(n, s):
+    """k-space factor that moves the image by s voxels, s fractional: the linear phase of roll_phase, no interpolation."""
+    p = np.exp(-2j * np.pi * (np.arange(n) - n // 2) * s / n)
+    assert np.allclose(np.exp(-2j * np.pi * (np.arange(n) - n // 2) / n), roll_phase(n, 1), atol=1e-9), "phase convention"
     return p
 
 
@@ -195,6 +206,33 @@ def main():
     after = {f"ax{a}": offset(vols["T1"], vols["T2"], a, -1.5, 1.5) for a in range(3)}
     rep["offset_after_T1_T2"] = after
     log("offset after (voxels):", json.dumps(after))
+    worst_of = lambda m: max(abs(v) for ax in m.values() for v in ax.values())  # noqa: E731
+    if SUBVOX and worst_of(after) > 0.3:
+        total = [0.0, 0.0, 0.0]
+        for it in range(3):
+            d = [(after[f"ax{a}"]["nmi"] + after[f"ax{a}"]["ngf"]) / 2 for a in range(3)]
+            d = [x if abs(x) >= 0.05 else 0.0 for x in d]
+            best = None
+            for sgn in (+1, -1):                      # sign chosen by the measured result, as for the integer roll
+                kk = ks["T2"]
+                for a in range(3):
+                    if d[a]:
+                        shp = [1, 1, 1, 1]
+                        shp[a] = kk.shape[a]
+                        kk = kk * frac_phase(kk.shape[a], sgn * d[a]).astype(np.complex64).reshape(shp)
+                v = rss(kk)
+                m = {f"ax{a}": offset(vols["T1"], v, a, -1.5, 1.5) for a in range(3)}
+                if best is None or worst_of(m) < worst_of(best[3]):
+                    best = (sgn, kk, v, m)
+            assert worst_of(best[3]) < worst_of(after), f"sub-voxel pass {it} did not reduce the offset: {best[3]}"
+            assert np.array_equal(np.abs(best[1]).max(axis=(0, 3)) > 0, sups["T2"]), "the sub-voxel shift changed the support"
+            ks["T2"], vols["T2"], after = np.ascontiguousarray(best[1].astype(np.complex64)), best[2], best[3]
+            total = [t + best[0] * x for t, x in zip(total, d)]
+            log(f"sub-voxel pass {it}: shift applied to T2 (X, Y, Z) {[round(best[0] * x, 3) for x in d]}; offset after: {json.dumps(after)}")
+            if worst_of(after) <= 0.3:
+                break
+        rep["subvoxel_shift_applied_to_T2_xyz"] = [round(t, 3) for t in total]
+        rep["offset_after_subvoxel_T1_T2"] = after
     assert all(abs(v) <= 0.3 for ax in after.values() for v in ax.values()), "pair still offset after the shift"
 
     # mask: the house vd-Poisson generator on this plane

@@ -1,0 +1,6 @@
+{"keeper": [],
+ "candidates": {
+  "geo0": ["--lambda_geo", "0"],
+  "geo00875": ["--lambda_geo", "0.00875"],
+  "geo0175": ["--lambda_geo", "0.0175"]
+ }}
