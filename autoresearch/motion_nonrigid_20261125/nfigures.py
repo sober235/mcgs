@@ -2,12 +2,13 @@
 """Figures of the third version (amax, CPU; reads only). No clock value appears on any figure.
 
     nfigures.py --all                 every figure, from <root>/eval/summary.json and the runs' files
-    nfigures.py --only recovered trains field images
+    nfigures.py --only recovered trains field images lesion
 
 The charts are in the Nature style of the second version's mfigures.py (183 mm wide, Arial 5-7 pt, bold panel
 letters, no title inside the figure, the legend in <stem>_legend.txt, PNG at 600 dpi and a PDF). The image figures
 are the second version's record figure with this study's columns: ZF, MC-GS unchanged (B0), echo-train weights (B2),
-rigid state poses (B123), the truth arm (On) and, last, this study's method (N4).
+rigid state poses (B123), the truth arm (On) and, last, this study's method (N4); the lesion figure (NcL) has only
+the columns that were run there (ZF, B0, N4) and is drawn on the slice through the lesion that decides criterion N4.
 """
 import argparse
 import json
@@ -192,43 +193,86 @@ slices), the quantity of criterion N3.""")
         return mf._save(fig, out_png, dpi)
 
 
-def image_figures():
+IMG_TITLE = ("Non-rigid motion inside the T2W scan: T1W + T2W, acceleration factor 12, interleaved echo-train order"
+             "   --   Transverse {k}")
+
+
+def _record_setup():
+    """This study's columns and row names for the second version's record figure (the row name must fit the panel)."""
     mf.REC_COLS = ("ZF", "MC-GS", "B2 weights", "B123 rigid", "True motion", "MC-GS + M4")
     mf.REC_TRUTH = ("True motion",)
     mf.REC_ARMS_OF = {"MC-GS": ("B0",), "B2 weights": ("B2",), "B123 rigid": ("B123",),
                       "True motion": ("On",), "MC-GS + M4": ("N4",)}
     mf.REC_TAG = {"On": "true states, weights, field (arm On)"}
-    mf.COND_NAME = {**mf.COND_NAME, "Na": "Brief deformation (Na)", "Nc": "Lasting deformation (Nc)",
-                    "Ncs": "Lasting, half size (Ncs)", "NcL": "Nc with lesions (NcL)"}
-    title = ("Non-rigid motion inside the T2W scan: T1W + T2W, acceleration factor 12, interleaved echo-train order"
-             "   --   Transverse {k}")
-    done = []
-    for name, conds in (("fig_images_record", ("Na", "Nc")), ("fig_images_lesion", ("NcL",))):
-        p = mf.record_from_runs(ORDER, conds, OUT / f"{name}.png", title=title)
-        if p is not None:
-            done.append(p)
-    return done
+    mf.COND_NAME = {**mf.COND_NAME, "Na": "Brief deform. (Na)", "Nc": "Lasting deform. (Nc)",
+                    "Ncs": "Lasting, half (Ncs)", "NcL": "Nc + lesions (NcL)"}
+
+
+def image_figures():
+    """Record figure of Na and Nc: all six columns, on the slice where unchanged MC-GS has the largest T2W error."""
+    _record_setup()
+    p = mf.record_from_runs(ORDER, ("Na", "Nc"), OUT / "fig_images_record.png", title=IMG_TITLE)
+    return [] if p is None else [p]
+
+
+def lesion_figure(summary, out_png, box=64):
+    """Record figure of NcL (ZF, unchanged MC-GS, this study's method) on the slice through one lesion: the lesion
+    whose contrast recovery with N4 is lowest relative to B0 (the lesion that decides criterion N4), with the box
+    centred on that lesion and the arrow at it. None when the lesion runs or their numbers are missing."""
+    _record_setup()
+    per = ((summary.get("criteria") or {}).get("N4") or {}).get("recovery_vs_B0", {}).get("per_lesion") or []
+    if not per:
+        return None
+    worst = min(per, key=lambda p: p["n4"] - p["b0"])
+    size = {x["label"]: x["diameter_mm"] for x in summary["lesions"]["N4"]}[worst["label"]]
+    rows = mf.record_rows(ORDER, ("NcL",))
+    cols = ("ZF", "MC-GS", "MC-GS + M4")
+    if not rows or any(c not in r["cells"] for r in rows for c in cols[1:]):
+        return None
+    cdir = DATA3 / ORDER / "NcL"
+    mask = np.load(cdir / ("lesion_mask_T2.npy" if worst["contrast"] == "T2" else "lesion_mask_canon.npy")) == worst["label"]
+    cz, cy, cx = (float(v.mean()) for v in np.nonzero(mask))
+    k = int(round(cz))
+    yx = tuple(int(min(max(round(c) - box // 2, 0), n - box)) for c, n in zip((cy, cx), mask.shape[1:]))
+    other = "T1W" if worst["contrast"] == "T2" else "T2W"
+    caption = [p for p in mf.record_caption(box, k) if not p.startswith("red arrow")] + [
+        f"slice and box: through the centre of lesion L{worst['label']} (in {worst['contrast']}W only, diameter {size:g} mm), "
+        f"the lesion whose contrast recovery with N4 is lowest relative to B0 ({worst['n4']:.3f} against {worst['b0']:.3f})",
+        f"red arrow in the magnified image box: the tip is at the lower right edge of that lesion; in the {other} row it "
+        "marks the same place, where the lesion must not appear"]
+    # the arrow of the record figure marks the lesion here: tip just outside the lesion, tail away from it
+    d = min(float(np.sqrt(mask[k].sum() / np.pi)) + 1.5, 4.0) / np.sqrt(2.0)
+    tip = (cx - yx[1] + d, cy - yx[0] + d, 0.0)
+    keep, mf.arrow_point = mf.arrow_point, lambda *a, **kw: tip
+    try:
+        title = f"Non-rigid motion inside the T2W scan, with lesions (NcL): acceleration factor 12   --   Transverse {k}"
+        return mf.record_figure(rows, cols, k, yx, box, title, caption, out_png, truth_cols=mf.REC_TRUTH)
+    finally:
+        mf.arrow_point = keep
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", action="store_true")
-    ap.add_argument("--only", nargs="*", default=[], choices=["recovered", "trains", "field", "images"])
+    ap.add_argument("--only", nargs="*", default=[], choices=["recovered", "trains", "field", "images", "lesion"])
     args = ap.parse_args()
-    what = ["recovered", "trains", "field", "images"] if args.all else args.only
+    what = ["recovered", "trains", "field", "images", "lesion"] if args.all else args.only
     if not what:
         ap.error("nothing to do")
     OUT.mkdir(parents=True, exist_ok=True)
     mf.PDF_DPI = 600
     done = []
+    summary = json.loads((ROOT3 / "eval" / "summary.json").read_text()) if {"recovered", "lesion"} & set(what) else None
     if "recovered" in what:
-        done.append(recovered_figure(json.loads((ROOT3 / "eval" / "summary.json").read_text()), OUT / "fig_recovered.png"))
+        done.append(recovered_figure(summary, OUT / "fig_recovered.png"))
     if "trains" in what:
         done += trains_figures()
     if "field" in what:
         done.append(field_figure(OUT / "fig_field_Nc.png"))
     if "images" in what:
         done += image_figures()
+    if "lesion" in what:
+        done.append(lesion_figure(summary, OUT / "fig_images_lesion.png"))
     art = os.environ.get("MCGS_ARTIFACT_DIR")
     for p in [d for d in done if d is not None]:
         print(f"wrote {p.name}", flush=True)

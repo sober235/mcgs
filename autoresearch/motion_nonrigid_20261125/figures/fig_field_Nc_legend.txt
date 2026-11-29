@@ -1,0 +1,7 @@
+Displacement of the second motion state of condition Nc (the lasting deformation; T2W,
+acceleration factor 12, seed 42), relative to the reference state, on transverse slice 88 (the slice with the largest
+true displacement inside the brain), inside the head. Columns: size of the true displacement (mm), size of the
+displacement the run estimated (rigid state pose and, for N4 and On, the control-grid field), size of the vector
+difference between the two (colour bar ends at 1 mm). Rows: the arms. White line: outline of the brain mask of
+criterion N3. The numbers in the last column are the mean and the largest difference over the whole brain mask (all
+slices), the quantity of criterion N3.

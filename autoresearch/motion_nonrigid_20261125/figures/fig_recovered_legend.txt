@@ -1,0 +1,9 @@
+Non-rigid motion inside the T2W scan (T1W + T2W, acceleration factor 12, seed 42, interleaved
+echo-train order, simulated deformation): share of the T2 head PSNR loss that each arm recovers. Loss = PSNR of unchanged
+MC-GS without motion (36.306 dB) minus PSNR of unchanged MC-GS (B0) on the condition; share =
+(arm - B0) / loss, so 0 = unchanged MC-GS and 1 = the level without motion. Filled bars: methods (B2 = echo-train
+weights, blue; B123 = weights and rigid state poses, green; N4 = weights and states with a deformation field, red);
+outlined bars: truth upper bounds (Ow = true weights; On = true states, weights and the true field fitted to the
+control grid). Ncs and NcL were run with B0 and N4 only. The dashed line is criterion N2 for N4 on Na and Nc (at least
+0.5). T2 PSNR is the evaluation PSNR (for arms with weights or states only the kept lines of the
+reference state are inserted).
