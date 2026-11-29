@@ -31,9 +31,19 @@ ANALYSIS PLAN (written before any p value of the subset was computed; nothing be
 Figures (183 mm wide, 5-7 pt sans-serif, lower-case bold panel letters, no in-figure title, 600 dpi PNG + vector PDF; plain
 matplotlib; legends go to <stem>_legends.txt):
   fig1  mean over the scans, method x (metric, AF) heat maps, T1 and FLAIR; best cell of each column outlined
-  fig2  rank of every method in every (scan, AF) column, per contrast and metric
-  fig3  gain of MC-GS over each of the 10 other methods (one dot per scan, mean and 95 % interval); GS-single on its own axis
-  fig4  per-slice PSNR gain over GS-single per scan and AF (violins) and share of slices won against all ten methods
+  fig2  ranking heat map per contrast and metric: methods against rank, cell = number of (scan, AF) cells (amendment b)
+  fig3  gain of MC-GS over each of the 10 other methods (one dot per person, mean and 95 % interval over the persons);
+        GS-single on its own axis (amendment a)
+  fig4  per-slice PSNR gain over GS-single per scan and AF (violins) and share of slices won against GS-single
+
+AMENDMENT 2026-11-28 (review of the figures; made after the results were seen, the conclusion is unchanged)
+  a. Item 3 drew the interval over the scans (n = 5), but two of the five scans are one person and the unit named above is
+     the person. The figures and the report now show one value per person (a person's scans averaged first) and the mean
+     and 95 % t interval over the persons (n = 4). The scan-level numbers stay in the json (af_mean_scans, per_af).
+  b. fig2 is drawn in the published form of a ranking heat map (Wiesenfarth et al., Sci Rep 11, 2369 (2021), the challengeR
+     toolkit): methods against rank, cell = number of (scan, AF) cells in which the method takes that rank.
+  c. fig4 a, b: the violins had been drawn from values clipped to the 2.5-97.5 percentiles, which piles the outer 5 % of
+     the slices onto the two ends. The density is now estimated from all slices and only drawn between the percentiles.
 
 Reads: OUT/stats_cache (read only; asserted unchanged), the result files collect_stats reads, and this folder's table.json
 (the re-scored numbers must equal it). Writes only to MCGS_ARTIFACT_DIR and, with --save_dir, to that server folder.
@@ -178,17 +188,20 @@ def analyse(cells, scans):
             fr[f"{c}|{m}"] = ent
     st["friedman"] = fr
     # 3. MC-GS against each other method
-    G, gain = {}, {}
+    G, GP, gain = {}, {}, {}                        # G: (scan, AF); GP: (person, AF), a person's scans averaged
     for c in CONTRASTS:
         for m in METRICS:
             for o in OTHERS:
                 d = CS.improvement(m, V[c][m][:, :, mc], V[c][m][:, :, LABELS.index(o)])   # (scan, AF)
                 G[(c, m, o)] = d
+                dp = np.array([d[[scans.index(s) for s in persons[p]]].mean(axis=0) for p in pnames])
+                GP[(c, m, o)] = dp
                 afm = d.mean(axis=1)
-                per = [float(np.mean([afm[scans.index(s)] for s in persons[p]])) for p in pnames]
+                per = dp.mean(axis=1)
                 gain[f"{c}|{m}|{o}"] = dict(
                     af_mean_scans=summary(afm, scans), af_mean_persons=summary(per, pnames),
                     per_af={str(af): summary(d[:, a], scans) for a, af in enumerate(AFS)},
+                    per_af_persons={str(af): summary(dp[:, a], pnames) for a, af in enumerate(AFS)},
                     cells_won=[int((d > 0).sum()), int(d.size)])
     st["gain"] = gain
     # 4. slice level, within a scan
@@ -211,7 +224,7 @@ def analyse(cells, scans):
                             viol[(s, af, c)] = d
                     sl[f"{s}|{af}|{c}|{o}"] = ent
     st["slice"] = sl
-    return st, V, R, G, viol
+    return st, V, R, G, GP, viol
 
 
 # ===================================================================== figures
@@ -277,44 +290,68 @@ def fig_means(V, art, stem):
     save(fig, art, stem)
 
 
+def rank_order(R):
+    """methods by their mean rank over every (scan, AF) cell, contrast and metric; best first"""
+    mr = np.mean([R[c][m].mean(axis=(0, 1)) for c in CONTRASTS for m in METRICS], axis=0)
+    return [int(i) for i in np.argsort(mr, kind="stable")]
+
+
 def fig_ranks(R, scans, art, stem):
-    """rank of every method in every (scan, AF) column; six panels (contrast x metric)"""
-    ns, nl, gap = len(scans), len(LABELS), 0.7
-    cols = [RED, BLUE] + [matplotlib.colors.to_hex(c) for c in
-                          LinearSegmentedColormap.from_list("g", ["#8fa1c7", "#f1f1f1"])(np.linspace(0, 1, nl - 2))]
-    cmap = ListedColormap(cols)
-    norm = BoundaryNorm(np.arange(0.5, nl + 1), nl)
-    fig = plt.figure(figsize=(183 * MM, 92 * MM))
-    gs = fig.add_gridspec(2, 3, left=0.105, right=0.915, top=0.925, bottom=0.085, wspace=0.07, hspace=0.24)
-    for i, c in enumerate(CONTRASTS):
-        for j, m in enumerate(METRICS):
+    """ranking heat map (form of Wiesenfarth et al. 2021): x = method, y = rank, cell = number of (scan, AF) cells"""
+    nl, ncell = len(LABELS), len(scans) * len(AFS)
+    idx = rank_order(R)
+    names = [LABELS[i] for i in idx]
+    cmap = LinearSegmentedColormap.from_list("rk", ["#eef0f6", BLUE])
+    # a metric whose ranks equal those of an earlier metric in every cell would repeat that panel: it is not drawn
+    shown = []
+    for m in METRICS:
+        if not any(all(np.array_equal(R[c][m], R[c][q]) for c in CONTRASTS) for q in shown):
+            shown.append(m)
+    panels = [(c, m) for c in CONTRASTS for m in shown]
+    nrow, ncol = (len(CONTRASTS), len(shown)) if len(shown) == len(METRICS) else (1, len(panels))
+    if nrow == 1:                                    # one row of panels
+        fig = plt.figure(figsize=(183 * MM, 66 * MM))
+        gs = fig.add_gridspec(1, ncol, left=0.066, right=0.905, top=0.90, bottom=0.27, wspace=0.07)
+    else:
+        fig = plt.figure(figsize=(183 * MM, 133 * MM))
+        gs = fig.add_gridspec(nrow, ncol, left=0.062, right=0.905, top=0.955, bottom=0.125, wspace=0.07, hspace=0.13)
+    for k, (c, m) in enumerate(panels):
+        i, j = divmod(k, ncol)
+        if True:
             ax = fig.add_subplot(gs[i, j])
-            for a in range(len(AFS)):
-                x0 = a * (ns + gap)
-                ax.pcolormesh(x0 + np.arange(ns + 1), np.arange(nl + 1), R[c][m][:, a, :].T, cmap=cmap, norm=norm,
-                              edgecolors="white", linewidth=0.4)
-            ax.set_xlim(0, len(AFS) * ns + (len(AFS) - 1) * gap)
+            for x, mi in enumerate(idx):
+                for r in range(1, nl + 1):
+                    cnt = int((R[c][m][:, :, mi] == r).sum())
+                    ax.add_patch(Rectangle((x, r - 1), 1, 1, facecolor=cmap(cnt / ncell) if cnt else "#fafafa", edgecolor="white", lw=0.5))
+                    if cnt:
+                        ax.text(x + 0.5, r - 0.48, str(cnt), ha="center", va="center", fontsize=5.2 if nrow > 1 else 5.0,
+                                color="white" if cnt > 0.5 * ncell else INK)
+            ax.set_xlim(0, nl)
             ax.set_ylim(nl, 0)
-            ax.set_xticks([a * (ns + gap) + ns / 2 for a in range(len(AFS))])
-            ax.set_xticklabels([f"AF{af}" for af in AFS] if i == 1 else [])
-            ax.set_yticks(np.arange(nl) + 0.5)
-            ax.set_yticklabels(LABELS if j == 0 else [])
-            for t, l in zip(ax.get_yticklabels(), LABELS):
+            ax.set_aspect("equal")
+            ax.set_xticks(np.arange(nl) + 0.5)
+            ax.set_xticklabels(names if i == nrow - 1 else [], rotation=90)
+            for t, l in zip(ax.get_xticklabels(), names):
                 method_label(t, l)
+            ax.set_yticks(np.arange(nl) + 0.5)
+            ax.set_yticklabels([str(r) for r in range(1, nl + 1)] if j == 0 else [])
+            if j == 0:
+                ax.set_ylabel("Rank (1 = best)")
             ax.tick_params(length=0, pad=2)
             for sp in ax.spines.values():
                 sp.set_visible(False)
-            ax.text(0.0, 1.035, f"{c}, {MNAME[m]}", transform=ax.transAxes, fontsize=6.5, ha="left", va="bottom")
+            ax.text(0.0, 1.02, f"{c}, {MNAME[m]}", transform=ax.transAxes, fontsize=6.5, ha="left", va="bottom")
             p = ax.get_position()
-            fig.text(p.x0 - (0.097 if j == 0 else 0.016), p.y1 + 0.012, "abcdef"[3 * i + j], fontsize=8, fontweight="bold",
-                     ha="left", va="bottom")
-    cax = fig.add_axes([0.935, 0.25, 0.011, 0.50])
-    cb = matplotlib.colorbar.ColorbarBase(cax, cmap=cmap, norm=norm, ticks=np.arange(1, nl + 1))
-    cb.ax.invert_yaxis()
+            fig.text(p.x0 - (0.052 if j == 0 else 0.016), p.y1 + (0.008 if nrow > 1 else 0.02), "abcdefgh"[k], fontsize=8,
+                     fontweight="bold", ha="left", va="bottom")
+    cax = fig.add_axes([0.925, 0.36, 0.011, 0.36] if nrow > 1 else [0.925, 0.33, 0.011, 0.52])
+    cb = matplotlib.colorbar.ColorbarBase(cax, cmap=cmap, norm=matplotlib.colors.Normalize(0, ncell),
+                                          ticks=np.linspace(0, ncell, 5).round().astype(int))
     cb.outline.set_linewidth(0.4)
-    cb.ax.tick_params(length=0, labelsize=5.5)
-    cb.set_label("Rank among the 11 methods (1 = best)", fontsize=6)
+    cb.ax.tick_params(length=1.5, width=0.4, labelsize=5.5)
+    cb.set_label(f"Number of (scan, AF) cells (of {ncell})", fontsize=6)
     save(fig, art, stem)
+    return names, shown
 
 
 def forest_order(st):
@@ -322,11 +359,12 @@ def forest_order(st):
     return sorted([o for o in OTHERS if o != "GS-single"], key=key)
 
 
-def fig_gains(st, G, scans, art, stem):
-    """gain of MC-GS over each other method: dot per scan (mean over the AFs), mean and 95 % interval; GS-single on its own axis"""
+def fig_gains(st, GP, scans, art, stem):
+    """gain of MC-GS over each other method: dot per person (mean over the AFs), mean and 95 % interval over the persons;
+    GS-single on its own axis"""
     order = forest_order(st)
     xl = {"head_psnr": "PSNR gain of MC-GS (dB)", "head_ssim": "SSIM gain of MC-GS", "head_nmse": "NMSE reduction by MC-GS (%)"}
-    ns = len(scans)
+    ns = len(st["persons"])
     fig = plt.figure(figsize=(183 * MM, 128 * MM))
     outer = fig.add_gridspec(2, 3, left=0.105, right=0.988, top=0.935, bottom=0.075, wspace=0.09, hspace=0.21)
 
@@ -334,11 +372,13 @@ def fig_gains(st, G, scans, art, stem):
         vals = []
         for y, o in enumerate(rows):
             e = st["gain"][f"{c}|{m}|{o}"]
-            d = G[(c, m, o)].mean(axis=1)
-            vals += list(d) + e["af_mean_scans"]["ci95"]
-            ax.plot(e["af_mean_scans"]["ci95"], [y, y], color=RED, lw=1.0, solid_capstyle="butt", zorder=3)
+            d = GP[(c, m, o)].mean(axis=1)
+            ep = e["af_mean_persons"]
+            assert abs(float(d.mean()) - ep["mean"]) < 1e-12
+            vals += list(d) + ep["ci95"]
+            ax.plot(ep["ci95"], [y, y], color=RED, lw=1.0, solid_capstyle="butt", zorder=3)
             ax.scatter(d, y + np.linspace(-0.24, 0.24, ns), s=7, facecolors="white", edgecolors=INK2, linewidths=0.5, zorder=4)
-            ax.scatter([e["af_mean_scans"]["mean"]], [y], s=15, marker="D", color=RED, linewidths=0, zorder=5)
+            ax.scatter([ep["mean"]], [y], s=15, marker="D", color=RED, linewidths=0, zorder=5)
             ax.text(0.995, y, "{}/{}".format(*e["cells_won"]), transform=ax.get_yaxis_transform(), ha="right", va="center",
                     fontsize=5.2, color=INK2)
         lo, hi = min(vals + [0.0]), max(vals + [0.0])
@@ -364,16 +404,19 @@ def fig_gains(st, G, scans, art, stem):
             fig.text(p.x0 - (0.097 if j == 0 else 0.016), p.y1 + 0.014, "abcdef"[3 * i + j], fontsize=8, fontweight="bold",
                      ha="left", va="bottom")
             top.text(0.0, 1.22, f"{c}, {MNAME[m]}", transform=top.transAxes, fontsize=6.5, ha="left", va="bottom")
+            top.text(0.995, 1.22, "cells won", transform=top.transAxes, fontsize=5.2, color=INK2, ha="right", va="bottom")
     save(fig, art, stem)
     return order
 
 
 def fig_slices(st, viol, scans, order, art, stem):
-    """a, b: per-slice PSNR gain over GS-single per scan and AF; c, d: share of slices won against each method"""
+    """a, b: per-slice PSNR gain over GS-single per scan and AF; c: share of slices won against GS-single.
+    The share against the nine other methods is 92-100 % everywhere (a table of them would be all one colour): it is given
+    in the legend and the source data, not drawn."""
     ns = len(scans)
-    fig = plt.figure(figsize=(183 * MM, 142 * MM))
+    fig = plt.figure(figsize=(183 * MM, 100 * MM))
     for j, c in enumerate(CONTRASTS):
-        ax = fig.add_axes([0.075 + j * 0.495, 0.70, 0.42, 0.235])
+        ax = fig.add_axes([0.075 + j * 0.495, 0.47, 0.42, 0.41])
         trims = np.array([np.percentile(viol[(s, af, c)], [2.5, 97.5]) for s in scans for af in AFS])
         lo, hi = min(0.0, float(trims[:, 0].min())), float(trims[:, 1].max())     # every violin is drawn whole
         for a, af in enumerate(AFS):
@@ -381,9 +424,10 @@ def fig_slices(st, viol, scans, order, art, stem):
                 d = viol[(s, af, c)]
                 pos = a + (k - (ns - 1) / 2) * 0.165
                 q0, q1, med, q3, q4 = np.percentile(d, [2.5, 25, 50, 75, 97.5])
-                body = ax.violinplot(np.clip(d, q0, q4), positions=[pos], widths=0.15, showextrema=False)
-                for pc in body["bodies"]:
-                    pc.set_facecolor(SCAN_COL[k]); pc.set_edgecolor(SCAN_COL[k]); pc.set_alpha(0.55); pc.set_linewidth(0.3)
+                yy = np.linspace(q0, q4, 200)                       # density of ALL slices, drawn between the percentiles
+                dens = gaussian_kde(d)(yy)
+                w = 0.075 * dens / dens.max()
+                ax.fill_betweenx(yy, pos - w, pos + w, facecolor=SCAN_COL[k], edgecolor=SCAN_COL[k], alpha=0.55, linewidth=0.3)
                 ax.plot([pos, pos], [q1, q3], color=INK, lw=0.7, solid_capstyle="round", zorder=3)
                 ax.scatter([pos], [med], s=4.5, color="white", edgecolor=INK, lw=0.4, zorder=4)
         ax.axhline(0, color=INK2, lw=0.5, ls=(0, (3, 2)), zorder=1)
@@ -400,33 +444,30 @@ def fig_slices(st, viol, scans, order, art, stem):
         fig.text(p.x0 - (0.068 if j == 0 else 0.032), p.y1 + 0.008, "ab"[j], fontsize=8, fontweight="bold", ha="left", va="bottom")
     h = [Line2D([], [], marker="s", ls="", ms=4, mfc=SCAN_COL[k], mec=SCAN_COL[k], alpha=0.75, label=SHORT(s)) for k, s in enumerate(scans)]
     fig.legend(handles=h, loc="upper center", ncol=ns, bbox_to_anchor=(0.53, 0.995), fontsize=6, handletextpad=0.2, columnspacing=1.4)
-    rows = ["GS-single"] + order
     cmap = LinearSegmentedColormap.from_list("d", [BLUE, "#ffffff", RED])
-    gap = 0.6
-    for i, c in enumerate(CONTRASTS):
-        ax = fig.add_axes([0.105, 0.365 - i * 0.325, 0.82, 0.265])
-        for a, af in enumerate(AFS):
-            x0 = a * (ns + gap)
-            for k, s in enumerate(scans):
-                for y, o in enumerate(rows):
-                    w = 100 * st["slice"][f"{s}|{af}|{c}|{o}"]["head_psnr"]["win_share"]
-                    ax.add_patch(Rectangle((x0 + k, y), 1, 1, facecolor=cmap(w / 100), edgecolor="white", lw=0.5))
-                    ax.text(x0 + k + 0.5, y + 0.52, f"{w:.0f}", ha="center", va="center", fontsize=5.2,
-                            color="white" if abs(w - 50) > 30 else INK)
-                ax.text(x0 + k + 0.5, len(rows) + 0.5, SHORT(s), ha="center", va="center", fontsize=5.2, color=INK2)
-            ax.text(x0 + ns / 2, -0.5, f"AF{af}", ha="center", va="center", fontsize=6)
-        for y, o in enumerate(rows):
-            ax.text(-0.15, y + 0.52, o, ha="right", va="center", fontsize=6)
-        ax.text(-0.15, -0.5, c, ha="right", va="center", fontsize=6.5)
-        ax.set_xlim(-0.02, len(AFS) * ns + (len(AFS) - 1) * gap + 0.02)
-        ax.set_ylim(len(rows) + 1.0, -1.0)
-        ax.axis("off")
-        fig.text(0.008, 0.365 - i * 0.325 + 0.265, "cd"[i], fontsize=8, fontweight="bold", ha="left", va="top")
-    cax = fig.add_axes([0.945, 0.12, 0.011, 0.42])
+    gap, nc = 0.6, len(CONTRASTS)
+    ax = fig.add_axes([0.105, 0.035, 0.79, 0.27])
+    for a, af in enumerate(AFS):
+        x0 = a * (ns + gap)
+        for k, s in enumerate(scans):
+            for y, c in enumerate(CONTRASTS):
+                w = 100 * st["slice"][f"{s}|{af}|{c}|GS-single"]["head_psnr"]["win_share"]
+                ax.add_patch(Rectangle((x0 + k, y), 1, 1, facecolor=cmap(w / 100), edgecolor="white", lw=0.5))
+                ax.text(x0 + k + 0.5, y + 0.52, f"{w:.0f}", ha="center", va="center", fontsize=5.6,
+                        color="white" if abs(w - 50) > 30 else INK)
+            ax.text(x0 + k + 0.5, nc + 0.38, SHORT(s), ha="center", va="center", fontsize=5.2, color=INK2)
+        ax.text(x0 + ns / 2, -0.4, f"AF{af}", ha="center", va="center", fontsize=6)
+    for y, c in enumerate(CONTRASTS):
+        ax.text(-0.15, y + 0.52, c, ha="right", va="center", fontsize=6.5)
+    ax.set_xlim(-0.02, len(AFS) * ns + (len(AFS) - 1) * gap + 0.02)
+    ax.set_ylim(nc + 0.8, -0.8)
+    ax.axis("off")
+    fig.text(0.008, 0.035 + 0.27, "c", fontsize=8, fontweight="bold", ha="left", va="top")
+    cax = fig.add_axes([0.915, 0.075, 0.011, 0.19])
     cb = matplotlib.colorbar.ColorbarBase(cax, cmap=cmap, norm=matplotlib.colors.Normalize(0, 100), ticks=[0, 25, 50, 75, 100])
     cb.outline.set_linewidth(0.4)
     cb.ax.tick_params(length=1.5, width=0.4, labelsize=5.5)
-    cb.set_label("Slices with higher PSNR for MC-GS (%)", fontsize=6)
+    cb.set_label("Slices with MC-GS\nhigher (%)", fontsize=6)
     save(fig, art, stem)
 
 
@@ -444,25 +485,33 @@ def write_legends(st, order, art, stem):
     dis = disclosure(st)
     n, npers = len(st["scans"]), len(st["persons"])
     f1, t1 = st["first_total"]
+    wmin = {c: min(100 * st["slice"][f"{s}|{af}|{c}|{o}"]["head_psnr"]["win_share"] for s in st["scans"] for af in AFS
+                   for o in OTHERS if o != "GS-single") for c in CONTRASTS}
     L = [
         f"{stem}_fig1_means: Mean head PSNR, SSIM and NMSE over the {n} scans of every method at AF12 / 16 / 20 / 24, T1 (a) and "
         f"FLAIR (b). Colour: one scale per metric block, darker = better (ZF clipped). Outlined bold cell: best method of the "
         f"column. One seed. {dis}",
-        f"{stem}_fig2_ranks: Rank of every method (1 = best) in every (scan, AF) column for PSNR, SSIM and NMSE, T1 (a-c) and "
-        f"FLAIR (d-f). Within each AF group the columns are the scans {', '.join(SHORT(s) for s in st['scans'])}. MC-GS is "
-        f"first in {f1} of {t1} columns. Friedman test over the 11 methods (blocks = scans, mean over the four AFs, "
+        f"{stem}_fig2_ranks: Ranking heat map (form of Wiesenfarth et al., Sci. Rep. 11, 2369 (2021)) for "
+        f"{' and '.join(MNAME[m] for m in st['rank_metrics_shown'])}, T1 and FLAIR (panel headings)"
+        + ("" if len(st["rank_metrics_shown"]) == len(METRICS) else
+           "; " + ", ".join(MNAME[m] for m in METRICS if m not in st["rank_metrics_shown"]) + " gives the same rank as PSNR in every cell and is not drawn")
+        + f": number of the {n * len(AFS)} (scan, AF) cells in which a method takes a rank (1 = best); "
+        f"empty cell = never. Methods ordered by their mean rank over all panels. MC-GS is first in {f1} of {t1} columns "
+        f"(cell x contrast x metric). The cells are {n} scans of {npers} persons at four AFs and are not independent: the "
+        f"map describes consistency. Friedman test over the 11 methods (blocks = persons, mean over the four AFs, "
         f"permutation p) and Kendall's W are given in the statistics file; they show that the methods differ and rank "
-        f"consistently between scans, not that MC-GS beats a particular method. {dis}",
+        f"consistently between persons, not that MC-GS beats a particular method. {dis}",
         f"{stem}_fig3_gains: Gain of MC-GS over each of the 10 other methods in head PSNR (a, d), SSIM (b, e) and NMSE "
-        f"(relative reduction; c, f), T1 (a-c) and FLAIR (d-f). Open circle: one scan (mean over the four AFs); red diamond and "
-        f"bar: mean and 95% interval (t distribution, n = {n} scans; {npers} persons). GS-single has its own axis. Numbers at the "
-        f"right: (scan, AF) cells in which MC-GS is better. Dashed line: no difference. Rows in one order for all panels: the PSNR gain averaged over T1 and FLAIR. "
+        f"(relative reduction; c, f), T1 (a-c) and FLAIR (d-f). Open circle: one person (mean over the four AFs; the scans of one person "
+        f"averaged first); red diamond and bar: mean and 95% interval over the persons (t distribution, n = {npers} persons, "
+        f"{n} scans). GS-single has its own axis. Numbers at the right: (scan, AF) cells in which MC-GS is better, of {n * len(AFS)}. Dashed line: no difference. Rows in one order for all panels: the PSNR gain averaged over T1 and FLAIR. "
         f"The exact two-sided Wilcoxon signed-rank p cannot be below {2 / 2 ** n:.4g} with {n} scans or {2 / 2 ** npers:.4g} "
         f"with {npers} persons, so no pairwise p value is shown. {dis}",
         f"{stem}_fig4_slices: a, b, Per-slice head PSNR gain of MC-GS over GS-single for every scan and AF (slices whose head "
         f"covers at least 5% of the slice, three planes pooled), T1 (a) and FLAIR (b). Dot, median; bar, interquartile range; "
-        f"violin, central 95% of the slices (2.5-97.5 percentiles). c, d, Share of slices (%) on which MC-GS has the higher PSNR than each "
-        f"other method, per scan and AF, T1 (c) and FLAIR (d). Slices of one volume are not independent: this shows the "
+        f"violin, kernel density of all slices drawn between the 2.5 and 97.5 percentiles, every violin scaled to the same width. c, Share of slices (%) on which MC-GS has the higher PSNR than "
+        f"GS-single, per scan and AF. Against each of the nine other methods this share is at least {wmin['T1']:.0f}% (T1) and "
+        f"{wmin['FLAIR']:.0f}% (FLAIR) in every scan and AF (source data). Slices of one volume are not independent: this shows the "
         f"consistency within a scan, not a significance test. {dis}",
     ]
     (art / f"{stem}_legends.txt").write_text("\n\n".join(L) + "\n", encoding="utf-8")
@@ -506,19 +555,20 @@ def write_md(st, order, art, stem):
             cell = lambda x: f"{x['chi2']:.1f}，{x['kendall_w']:.3f}，{'< 0.0001' if x['p_perm'] < 1e-4 else format(x['p_perm'], '.4f')}（N = {x['n_blocks']}）"
             L.append(f"| {c} | {MNAME[m]} | {cell(e['scans'])} | {cell(e['persons'])} | {e['scans']['mean_rank']['MC-GS']:.2f} |")
     L += ["", f"置换 p 的下限是 1 / {NPERM + 1}。这个检验说明 11 个方法有差别、各扫描之间名次一致，不说明 MC-GS 胜过某个特定方法。", "",
-          "## 3. MC-GS 对其余 10 个方法（每次扫描先对四个加速倍数取平均）", ""]
+          "## 3. MC-GS 对其余 10 个方法（先对四个加速倍数取平均，同一个人的扫描再取平均；单位是人）", ""]
     for m in METRICS:
         L += [f"### {MNAME[m]}{'（相对降低 %）' if m == 'head_nmse' else '（' + unit[m] + '）' if unit[m] else ''}", "",
-              f"| 对比度 | 对照 | 平均差 | 95% 区间（t，n = {n}） | 为正的扫描 | 为正的人 | 胜出的格子（扫描 × AF） | Wilcoxon 精确 p（扫描 / 人） |", "|---|---|---|---|---|---|---|---|"]
+              f"| 对比度 | 对照 | 平均差（按人） | 95% 区间（t，n = {npers} 人） | 为正的人 | 为正的扫描 | 胜出的格子（扫描 × AF） | Wilcoxon 精确 p（人 / 扫描） |", "|---|---|---|---|---|---|---|---|"]
         for c in CONTRASTS:
             for o in ["GS-single"] + order:
                 e = st["gain"][f"{c}|{m}|{o}"]
                 a, p = e["af_mean_scans"], e["af_mean_persons"]
-                L.append(f"| {c} | {o} | {fmtv[m].format(a['mean'])} | {fmtv[m].format(a['ci95'][0])} 到 {fmtv[m].format(a['ci95'][1])} | "
-                         f"{a['n_positive']} / {a['n']} | {p['n_positive']} / {p['n']} | {e['cells_won'][0]} / {e['cells_won'][1]} | "
-                         f"{a['wilcoxon_p_exact']:.4f} / {p['wilcoxon_p_exact']:.3f} |")
+                L.append(f"| {c} | {o} | {fmtv[m].format(p['mean'])} | {fmtv[m].format(p['ci95'][0])} 到 {fmtv[m].format(p['ci95'][1])} | "
+                         f"{p['n_positive']} / {p['n']} | {a['n_positive']} / {a['n']} | {e['cells_won'][0]} / {e['cells_won'][1]} | "
+                         f"{p['wilcoxon_p_exact']:.3f} / {a['wilcoxon_p_exact']:.4f} |")
         L.append("")
-    L += [f"{n} 次扫描时精确双侧 Wilcoxon p 最小是 {2 / 2 ** n:.4f}，{npers} 个人时最小是 {2 / 2 ** npers:.3f}：任何成对检验都到不了 0.05，"
+    L += [f"2026-11-28 修订：区间原来按 {n} 次扫描算，其中两次扫描是同一个人；现在按 {npers} 个人算（区间略宽，结论不变）。按扫描的数值仍在 json 里（`af_mean_scans`）。", "",
+          f"{n} 次扫描时精确双侧 Wilcoxon p 最小是 {2 / 2 ** n:.4f}，{npers} 个人时最小是 {2 / 2 ** npers:.3f}：任何成对检验都到不了 0.05，"
           "所以结论靠效应量和一致性，不写显著性。", "",
           "## 4. 逐层面（只在一次扫描之内）", "", "MC-GS 的 PSNR 高于对照的层面占比（各扫描 × 加速倍数的最小值到最大值）：", "",
           "| 对照 | T1 | FLAIR |", "|---|---|---|"]
@@ -557,14 +607,14 @@ def main():
     art = Path(os.environ.get("MCGS_ARTIFACT_DIR", "subset_out")).resolve()
     art.mkdir(parents=True, exist_ok=True)
     cells, ref = gather()
-    st, V, R, G, viol = analyse(cells, scans)
+    st, V, R, G, GP, viol = analyse(cells, scans)
     # the rank-1 count must equal the one in table.json for these scans
     want = sum(ref[f"{s}|{af}|{c}"]["first"][m] for s in scans for af in AFS for c in CONTRASTS for m in METRICS)
     assert st["first_total"][0] == want, (st["first_total"], want)
     style()
     fig_means(V, art, f"{stem}_fig1_means")
-    fig_ranks(R, scans, art, f"{stem}_fig2_ranks")
-    order = fig_gains(st, G, scans, art, f"{stem}_fig3_gains")
+    st["rank_order"], st["rank_metrics_shown"] = fig_ranks(R, scans, art, f"{stem}_fig2_ranks")
+    order = fig_gains(st, GP, scans, art, f"{stem}_fig3_gains")
     fig_slices(st, viol, scans, order, art, f"{stem}_fig4_slices")
     st["forest_order"] = order
     st["disclosure"] = disclosure(st)
@@ -601,6 +651,6 @@ if __name__ == "__main__":
     from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap, ListedColormap
     from matplotlib.lines import Line2D
     from matplotlib.patches import Rectangle
-    from scipy.stats import rankdata
+    from scipy.stats import gaussian_kde, rankdata
     from scipy.stats import t as tdist
     main()
