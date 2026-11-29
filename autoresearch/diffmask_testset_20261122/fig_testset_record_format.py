@@ -4,8 +4,9 @@ transverse slice, in the article format of the tuning-subject figure the user ap
 (diffmask_af16_masks_20261111/fig_masks_record_format.py --box_select --err_cmap inferno --arrow --arrow_mode own
 --arrow_inner 28 --arrow_margin 8 --arrow_on zoom --role ...). This file is a copy of that script with another loader.
 
-Rows: uniform density T1, uniform density FLAIR, pseudo-radial T1, pseudo-radial FLAIR (the vd-Poisson pattern belongs
-to the acceleration-factor test-set study and is not drawn here). Columns: GT, ZF, nine comparison methods, MC-GS.
+Rows: uniform density T1, uniform density FLAIR, pseudo-radial T1, pseudo-radial FLAIR. With --vdp the vd-Poisson AF 16
+pattern of the acceleration-factor test-set study is drawn as two more rows on top (its stored volumes are read through
+a child process; nothing is retrained). Columns: GT, ZF, nine comparison methods, MC-GS.
 
 Volumes, ground truth and head mask are those of the study's common rescoring (collect_stats.availability, the
 uniform-density clone's t1t2_common.Pair, diag_artefact.headonly.head_mask), so the volume head PSNR printed here must
@@ -28,6 +29,8 @@ from pathlib import Path
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--scan_name", required=True, help="test scan, a key of ts_common.SCANS")
+ap.add_argument("--vdp", action="store_true", help="add the variable-density Poisson AF 16 row of the AF test-set study "
+                "(t1flair_af_testset_20261121) as the first pattern; its volumes are read, nothing is retrained")
 ap.add_argument("--scan_label", default=None, help="name written in the title and the file names instead of --scan_name "
                 "(edition without subject names, e.g. vol1)")
 ap.add_argument("--tra", type=int, default=-1, help="transverse slice (axis 0); -1 = the slice with the largest head area of the T1 GT")
@@ -116,6 +119,23 @@ from run_arms import topic_dir  # noqa: E402
 assert args.scan_name in TSC.SCANS, args.scan_name
 assert not args.save_topic, "--save_topic is not used for the test scans"
 TOPICS = [(TSC.LABEL[af], af) for af in TSC.AFS]          # (row name, pattern key)
+VDP = None
+if args.vdp:
+    # the other study has modules of the same names (ts_common, collect_stats, run_arms): ask it in a child process
+    import subprocess
+    AFDIR = Path(__file__).resolve().parent.parent / "t1flair_af_testset_20261121"
+    code = ("import json, sys\nsys.path.insert(0, sys.argv[1])\nimport ts_common as T\nimport collect_stats as C\n"
+            "from make_topics import topic_dir\nav = C.availability()\nit = {}\n"
+            "for (scan, af, c, lab), v in av.items():\n"
+            "    if scan == sys.argv[2] and af == 16:\n"
+            "        assert isinstance(v, dict), (scan, c, lab, v)\n"
+            "        it[c + '|' + lab] = dict(file=str(v['file']), member=v['member'], logged=v['logged'])\n"
+            "print('VDP' + json.dumps(dict(mask=str(T.MASK(16)), topic=str(topic_dir(sys.argv[2], 16, T.OUT)), items=it)))\n")
+    o = subprocess.run([sys.executable, "-c", code, str(AFDIR), args.scan_name], capture_output=True, text=True, cwd=str(AFDIR))
+    assert o.returncode == 0, o.stderr[-3000:]
+    VDP = json.loads([l for l in o.stdout.splitlines() if l.startswith("VDP")][0][3:])
+    assert len(VDP["items"]) == 22, len(VDP["items"])
+    TOPICS = [("vd-Poisson", "vdp")] + TOPICS
 OUT_TOPIC = None
 CONTRASTS = ("T1", "FLAIR")
 MC = "MC-GS"
@@ -208,13 +228,16 @@ NEED = sorted({args.tra} | (set(range(args.scan[0], args.scan[1] + 1)) if args.s
 record = dict(format="fig_masks_record_format.py article format, test scan: sampling patterns as rows",
               scan=args.scan_name, group=TSC.SCANS[args.scan_name]["group"], person=TSC.SCANS[args.scan_name]["person"],
               slice=args.tra, zoom_box=dict(centre_JK=list(args.center), edge_voxels=args.box),
-              topics={n: str(topic_dir(args.scan_name, af, TSC.OUT)) for n, af in TOPICS}, scoring_clone=str(T_SCORE),
+              topics={n: (VDP["topic"] if af == "vdp" else str(topic_dir(args.scan_name, af, TSC.OUT))) for n, af in TOPICS}, scoring_clone=str(T_SCORE),
               volumes={}, rows=[])
 av = CS.availability()
+if VDP:
+    for k_, v_ in VDP["items"].items():
+        av[(args.scan_name, "vdp", *k_.split("|"))] = v_
 worst = 0.0
 log("volume head PSNR (this script) | the logged head PSNR | file")
 for name, af in TOPICS:
-    with h5py.File(TSC.MASK(af), "r") as f:
+    with h5py.File(VDP["mask"] if af == "vdp" else TSC.MASK(af), "r") as f:
         mask3 = np.array(f["mask"]) > 0
     assert np.all(mask3 == mask3[:1]), f"{af}: expected a 3-D mask with the readout (axis 0) fully sampled"
     KMASK[name], NSAMP[name] = mask3[mask3.shape[0] // 2], int(mask3[0].sum())
@@ -394,7 +417,7 @@ eh = half * ZOOM["h"] / ZOOM["w"]
 fw = ncol * pw + (ncol - 1) * gap + cbpad + cbw + cbroom
 
 TITLE = (f"{args.role or 'Different sampling masks'}: {LABEL_SCAN} ({TSC.SCANS[args.scan_name]['group']} scan), T1 + FLAIR, "
-         f"acceleration factor 16   --   uniform density / pseudo-radial   --   Transverse {args.tra}"
+         f"acceleration factor 16   --   " + " / ".join(n if n.startswith("vd") else n.lower() for n, _ in TOPICS) + f"   --   Transverse {args.tra}"
          + (f" ({args.what})" if args.what else ""))
 win = "slice P99.9" + (f" / {args.brightness:g}" if args.brightness != 1 else "")
 CAP = ["head-masked slice PSNR / SSIM (7x7 window) / NMSE in each panel, the best of each row in bold",
