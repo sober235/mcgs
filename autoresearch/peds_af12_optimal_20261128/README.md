@@ -9,16 +9,51 @@ This folder holds that edition. Nothing was retrained; only the figure is new.
 - Data: one 16-year-old patient with tuberous sclerosis (TSC), T1w + T2*, acceleration factor 12 (2635 of 31616
   phase-encoding points, one mask for both contrasts). Topic on amax:
   `/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro` (read only).
-- Planes: transverse 46 / coronal 149 / sagittal 171, the planes through the right subependymal nodules = the figure of
-  the paper (topic README, user 2026-09-18).
+- Planes: transverse 46 / coronal 149 / sagittal 171 = the lesion planes of the paper's figure (topic README, user
+  2026-09-18).
 - Zoom box: 48 x 48 x 24 voxels = 33.6 x 33.6 x 32.4 mm, centred between the two nodules (RO 157 / PE 171 / SPE 46,
   the centre of the paper figure's box; the paper figure used 48 x 48 x 16 voxels, here 24 along SPE so that the
   magnified box is square on the page as in the other optimal figures).
 - Columns: GT, ZF, CG-SENSE, CS-SENSE, Joint SENSE, L1-SPIRiT, ZS-SSDU, 3D-DIP, 3D-INR, MC-INR, GS-single, MC-GS.
   MC-GS = `gs_joint_p5` (stage 5); GS-single = `gs_single_p3f` on T1w, `gs_single_ar` on T2*.
 - Look: both contrasts in one figure (record format with zoom rows), error map inferno [0, 0.08], panel text in a corner
-  clear of the outlined box, red arrows only in the magnified weighted-image boxes, in every panel at the largest
-  error of that panel's own error box (at least 19.6 mm inside the head outline, 5.6 mm inside the box frame).
+  clear of the outlined box, red arrows only in the magnified weighted-image boxes.
+
+## Version 2 (2026-11-29): arrows at the nodules — the current edition
+
+The user asked whether version 1 was clinically reasonable. Three points were not, and version 2 (user: "yeah")
+changes them. The numbers, planes, box, windows and colours are those of version 1.
+
+1. **Arrows.** Version 1 put the arrow of every panel at that panel's own largest error (the rule of the
+   different-mask figure, a volunteer without a lesion). In a patient figure an arrow is read as "the lesion is here":
+   on transverse T1w only about 5 of 12 arrows were on the ring nodule, and on transverse T2* nearly all pointed at the
+   other void. Version 2 draws the same arrows in all twelve panels of a row and in both contrasts, with the head at
+   the rim of each nodule that the plane cuts (`--arrow_mode lesion`, the default; `--arrow_mode own` redraws version 1).
+2. **Side.** The title said "right subependymal nodules" (copied from the topic README). The nodules lie on the
+   image-right side of the transverse panel, the reference data carry no orientation record, and under the
+   radiological display convention image right is the patient's left. The side is not known; the title no longer
+   names one.
+3. **Diagnosis wording.** The topic README states that the lesion appearances are visual, not a radiological reading.
+   The title now says "ventricular-wall nodules consistent with subependymal nodules".
+
+What the arrows mark (`probe_nodules.py`: connected components of T2* < 0.5 x the box median in the reference):
+
+| lesion | centre RO / PE / SPE | size | T1w | T2* | cut by |
+|---|---|---|---|---|---|
+| A | 165.6 / 173.9 / 46.5 | 4.9 x 4.9 x 5.4 mm, 40 mm3 | bright ring, dark centre | round void | transverse 46 only |
+| B | 147.7 / 172.8 / 44.7 | 5.6 x 6.3 x 4.1 mm, 32 mm3 | no ring, slightly dark | void, elongated left-right | transverse 46, coronal 149, sagittal 171 |
+
+- A is the convincing nodule (ring on T1w, void on T2*). The coronal and the sagittal plane of the paper's set do not
+  pass through it: they pass through B, 12 mm away. Whether B is a calcified nodule or a vein cannot be told from
+  these two contrasts by me; it needs a radiologist.
+- Planes through A would be coronal 165-167 and sagittal 172-176. In the topic's per-slice record MC-GS is first on
+  both contrasts at coronal 165-167, but on sagittal 172-176 T1w it is 0.002 to 0.028 dB behind the best GS-single
+  run (T2* ahead by 0.13 to 0.21 dB). The planes were not changed: they are the user's set of 2026-09-18.
+- Not changed, to be decided by the user: the column name "GT" (the reference is GRAPPA-completed 2x data, not a
+  fully sampled truth) and the title head "Pediatric case (16 y, tuberous sclerosis)".
+- What the figure supports: at 12-fold acceleration both nodules stay visible in MC-GS (and in several other methods;
+  not in ZF, blurred in 3D-DIP). It does not support "diagnostically better": the PSNR leads are hundredths to
+  tenths of a dB, on one subject, without a reader study.
 
 ## Result
 
@@ -39,7 +74,8 @@ GS-single run that was ever made on this subject (the numbers quoted in the topi
 
 Caveats (from the topic README): one subject; MC-GS and the GS-single arms were tuned on this subject against its
 reference; ZS-SSDU, 3D-DIP, 3D-INR and MC-INR were not tuned; the reference is GRAPPA-completed 2x data; the T1w leads
-are hundredths of a dB. The arrows are placed with the help of GT and are for display only.
+are hundredths of a dB. The arrows are placed with the help of GT and are for display only; the lesion positions
+are my visual reading of the reference, not a radiologist's.
 
 ## Files
 
@@ -48,11 +84,16 @@ are hundredths of a dB. The arrows are placed with the help of GT and are for di
   Derived from `../peds_af12_lead_fig_20261111/fig_peds_prepost_format.py`; the arrow rule is that of
   `../diffmask_af16_masks_20261111/fig_masks_record_format.py --arrow_mode own`, with distances in mm because the
   voxels here are 0.7 x 0.7 x 1.35 mm.
-- `figures/peds_af12_optimal_46_149_171_T1w_T2s_preview.jpg` — 2400-pixel preview.
-- `figures/record_peds_af12_optimal_46_149_171_T1w_T2s.json` — every number, every volume's path and SHA-256, the
-  arrow positions.
-- `figures/MANIFEST.json` — the server folder's file list with sizes and SHA-256.
+- `probe_nodules.py` — lists the T2* signal voids inside the zoom box and which planes cut them (the source of
+  `LESIONS` in the figure script).
+- `figures/peds_af12_optimal_46_149_171_T1w_T2s_lesionarrow_preview.jpg` — 2400-pixel preview of version 2;
+  `figures/record_..._lesionarrow.json` — every number, every volume's path and SHA-256, the arrow positions;
+  `figures/MANIFEST_v2.json` — the server folder's file list with sizes and SHA-256.
+- Version 1 (arrows at each panel's own largest error): `figures/peds_af12_optimal_46_149_171_T1w_T2s_preview.jpg`,
+  `figures/record_peds_af12_optimal_46_149_171_T1w_T2s.json`, `figures/MANIFEST.json`. Kept for the record; not the
+  edition to show.
 - Full resolution (not in git): amax
-  `/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_peds_af12_optimal_20261128/v1_lesion_46_149_171/`
-  with the 600-dpi PNG, the PDF (vector text, panels at 600 dpi), `..._data.npz` (every drawn slice), the record JSON
-  and the script as run. A 200-dpi viewing PNG is in the local `figures/` folder (ignored by git).
+  `/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_peds_af12_optimal_20261128/` with
+  `v2_lesion_arrows_46_149_171/` (current) and `v1_lesion_46_149_171/`, each with the 600-dpi PNG, the PDF (vector
+  text, panels at 600 dpi), `..._data.npz` (every drawn slice), the record JSON and the script as run. 200-dpi viewing
+  PNGs are in the local `figures/` folder (ignored by git).

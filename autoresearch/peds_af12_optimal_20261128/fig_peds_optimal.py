@@ -13,10 +13,14 @@ Layout (the plain-scan / enhanced record format, as peds_af12_lead_fig_20261111/
 What the optimal look adds (user rules of 2026-11-22 ... 2026-11-26)
   error map inferno [0, 0.08] instead of jet [0, 0.1]
   panel text in the corner that clears the outlined box (--text_corner auto)
-  a red arrow ONLY in the magnified weighted-image box, in every panel at the largest error of THAT panel's own error
-  box (local mean over about 5 x 5 mm), kept --arrow_inner_mm inside the head outline and --arrow_margin_mm inside
-  the box frame; never on the slice, never in the error map. GT panel: the largest median error of the ten
-  reconstructions. The arrow is chosen against GT and is for display only.
+  red arrows ONLY in the magnified weighted-image box, never on the slice, never in the error map
+    --arrow_mode lesion (default since 2026-11-29; user approved after the clinical check of version 1): the same
+      arrows in all twelve panels of a row and in both contrasts, at the rim of the nodules (LESIONS) that the plane
+      cuts. A patient figure marks the finding; an arrow at "the largest error" is read as "the lesion is here".
+    --arrow_mode own (version 1): per panel the largest error of THAT panel's own error box (local mean over about
+      5 x 5 mm), kept --arrow_inner_mm inside the head outline and --arrow_margin_mm inside the box frame; GT panel:
+      the largest median error of the ten reconstructions.
+    Either way the arrows are placed with the help of the reference and are for display only.
   --out_dir: a NEW server folder with the 600-dpi PNG, the PDF (vector text, panels at 600 dpi), the drawn slices
   (<stem>_data.npz), the record JSON, MANIFEST.json and this script as run
 
@@ -26,8 +30,10 @@ What stays this topic's own (Peds_TSC_MTP_AF12_retro)
   voxels 0.7 x 0.7 x 1.35 mm, panels at true proportions; grey window: slice P99.9
   metric arithmetic: head = |GT| > 0.05 P99.9 of the volume, PSNR at max|GT|, 7x7 SSIM map averaged over the head
   pixels, head NMSE
-  zoom box: 48 x 48 x 24 voxels = 33.6 x 33.6 x 32.4 mm (square on the page), centred between the two right
-  subependymal nodules (RO 157 / PE 171 / SPE 46, the centre of the paper figure's box)
+  zoom box: 48 x 48 x 24 voxels = 33.6 x 33.6 x 32.4 mm (square on the page), centred between the two nodules
+  (RO 157 / PE 171 / SPE 46, the centre of the paper figure's box)
+  wording (2026-11-29): no side in the title -- the data carry no orientation record, so the patient's left / right
+  is not known; "consistent with subependymal nodules" -- the lesions were not read by a radiologist
 
 Check: every drawn PSNR (and SSIM where recorded) is compared with the topic's per-slice record
 logs/find_slice_all_first_<c>.json and the script stops on a difference. Read-only on the topic. CPU only.
@@ -49,7 +55,9 @@ ap.add_argument("--slices", type=int, nargs=3, default=[46, 149, 171], metavar=(
 ap.add_argument("--box", type=int, nargs=3, default=[48, 48, 24], metavar=("RO", "PE", "SPE"), help="zoom box extent in voxels")
 ap.add_argument("--box_center", type=int, nargs=3, default=[157, 171, 46], metavar=("RO", "PE", "SPE"),
                 help="centre of the zoom box (default: between the two nodules, as the paper figure); -1 = the slice index")
-ap.add_argument("--what", default="planes through the right subependymal nodules", help="words after the slice numbers in the title")
+ap.add_argument("--what", default="planes through ventricular-wall nodules consistent with subependymal nodules",
+                help="words after the slice numbers in the title (2026-11-29: no side -- the data carry no orientation "
+                     "record, so patient left / right is not known; 'consistent with' -- the lesions were not read by a radiologist)")
 ap.add_argument("--role", default="Pediatric case (16 y, tuberous sclerosis)", help="head of the title")
 ap.add_argument("--err_vmax", type=float, default=0.08)
 ap.add_argument("--err_cmap", default="inferno")
@@ -57,6 +65,11 @@ ap.add_argument("--brightness", type=float, default=1.0, help="display only: win
 ap.add_argument("--text_corner", default="auto", choices=["tl", "auto"],
                 help="corner of the panel text: auto = per row the first of tl, tr, bl, br that clears the outlined box")
 ap.add_argument("--no_arrow", action="store_true")
+ap.add_argument("--arrow_mode", default="lesion", choices=["lesion", "own"],
+                help="lesion (default since 2026-11-29, user: a patient figure marks the lesion): the same arrows in all "
+                     "twelve panels of a row, at the rim of every lesion of LESIONS that the plane cuts; own: per panel the "
+                     "largest error of its own error box (the rule of the different-mask figure, version 1 of this figure)")
+ap.add_argument("--arrow_len_mm", type=float, default=7.0, help="lesion mode: length of the arrow")
 ap.add_argument("--arrow_color", default="#FF1A1A")
 ap.add_argument("--arrow_inner_mm", type=float, default=19.6,
                 help="the arrow keeps this distance from the head outline (19.6 mm = the 28 voxels of the different-mask figure)")
@@ -285,7 +298,52 @@ def odd(n):
     return max(3, n if n % 2 else n - 1)
 
 
-if ARROW:
+# The two T2* signal voids at the wall of the lateral ventricle inside the zoom box (probe_nodules.py: components of
+# T2* < 0.5 x the box median in the reference; centre and extent in volume voxels RO, PE, SPE). Visual, not a
+# radiological reading. A: ring on T1w + round void on T2*, 40 mm3 -- cut by the transverse plane only. B: void of
+# 32 mm3 without a T1w ring -- the one that all three planes of the paper's set cut. Per plane that cuts a lesion:
+# the direction of the arrow tail seen from the lesion centre (degrees on the page, 0 = right, 90 = up) and the
+# distance from the centre at which the arrow head stops (the rim).
+LESIONS = [
+    dict(name="A", centre=(165.6, 173.9, 46.5), extent=((163, 169), (172, 178), (45, 48)),
+         arrows={"Transverse": dict(tail_deg=-40.0, rim_mm=3.2)}),
+    dict(name="B", centre=(147.7, 172.8, 44.7), extent=((143, 150), (168, 176), (44, 46)),
+         arrows={"Transverse": dict(tail_deg=135.0, rim_mm=1.8), "Coronal": dict(tail_deg=105.0, rim_mm=2.3),
+                 "Sagittal": dict(tail_deg=90.0, rim_mm=2.2)}),
+]
+
+if ARROW and args.arrow_mode == "lesion":
+    # the same arrows in every panel of a row: head at the rim of each lesion the plane cuts
+    record["arrows"] = []
+    for r in rows:
+        axis, z = r["axis"], r["zoom"]
+        ra, ca = {0: (2, 1), 1: (2, 0), 2: (0, 1)}[axis]             # volume axes along displayed rows, columns
+        bh_mm, bw_mm = phys(axis, (z["h"], z["w"]))
+        r["arrow_lesion"] = []
+        for L in LESIONS:
+            cut = L["extent"][axis][0] <= r["idx"] <= L["extent"][axis][1]
+            assert cut == (r["pname"] in L["arrows"]), f"lesion {L['name']}: {r['pname']} {r['idx']} cut = {cut}, but arrows = {list(L['arrows'])}"
+            if not cut:
+                continue
+            spec, p3 = L["arrows"][r["pname"]], L["centre"]
+            fx, fy = (p3[ca] - z["x0"] + 0.5) / z["w"], 1 - (p3[ra] - z["y0"] + 0.5) / z["h"]
+            u = np.array([np.cos(np.deg2rad(spec["tail_deg"])), np.sin(np.deg2rad(spec["tail_deg"]))])
+            tip = (fx + u[0] * spec["rim_mm"] / bw_mm, fy + u[1] * spec["rim_mm"] / bh_mm)
+            far = spec["rim_mm"] + args.arrow_len_mm
+            tail = (fx + u[0] * far / bw_mm, fy + u[1] * far / bh_mm)
+            assert all(0.03 <= v <= 0.97 for v in (*tip, *tail)), f"{r['pname']}: the arrow at lesion {L['name']} leaves the box (tip {tip}, tail {tail})"
+            r["arrow_lesion"].append((tip, tail))
+            if r["c"] == CONTRASTS[0]:
+                record["arrows"].append(dict(plane=r["pname"], index=r["idx"], lesion=L["name"], centre_ro_pe_spe=list(p3),
+                                             centre_crop_xy=[p3[ca] - z["x0"], p3[ra] - z["y0"]], **spec,
+                                             tip_axes_fraction=list(tip), tail_axes_fraction=list(tail)))
+        assert r["arrow_lesion"], f"{r['pname']} {r['idx']}: no lesion of LESIONS is cut by this plane"
+        if r["c"] == CONTRASTS[0]:
+            log(f"  arrows {r['pname']:<10} {r['idx']}: {len(r['arrow_lesion'])} lesion(s), the same in all panels of both contrasts")
+    record["arrow_rule"] = dict(mode="lesion", on="zoom", lesions=LESIONS, arrow_len_mm=args.arrow_len_mm,
+                                note="positions read from the reference volumes (T2* signal voids at the ventricular wall, "
+                                     "probe_nodules.py); visual, not a radiological reading; for display only")
+if ARROW and args.arrow_mode == "own":
     record["arrows"] = []
     for r in rows:
         axis, z, c = r["axis"], r["zoom"], r["c"]
@@ -345,7 +403,11 @@ CAP = ["head-masked slice PSNR / SSIM (7x7 window) / NMSE in each panel = comput
        f"in every panel, the {BOX_MM[0]:.1f} x {BOX_MM[1]:.1f} x {BOX_MM[2]:.1f} mm box ({2 * hb[0]} x {2 * hb[1]} x {2 * hb[2]} voxels) "
        f"centred at RO {cen[0]} / PE {cen[1]} / SPE {cen[2]} is outlined on the slice and magnified in the row below",
        f"grey bar: intensity as a fraction of each row's own window ({win})"]
-if ARROW:
+if ARROW and args.arrow_mode == "lesion":
+    CAP.append("red arrows in the magnified image boxes: the nodules at the ventricular wall (T2* signal voids; appearance "
+               "consistent with calcified subependymal nodules -- visual, not a radiological reading), at the same position "
+               "in all twelve panels of a row and in both contrasts; positions taken from the reference, for display only")
+if ARROW and args.arrow_mode == "own":
     CAP.append(f"red arrow in each magnified image box: the largest error of that panel's own error box (local mean over about "
                f"{args.arrow_smooth_mm:g} mm), at least {args.arrow_inner_mm:g} mm inside the head outline and {args.arrow_margin_mm:g} mm "
                "inside the box; GT panel: the largest median error of the ten reconstructions; chosen against GT, for display only")
@@ -440,6 +502,18 @@ def arrow_at(a, pt, z):
                arrowprops=dict(arrowstyle="-|>", color=args.arrow_color, lw=1.8, mutation_scale=13, shrinkA=0, shrinkB=1))
 
 
+def panel_arrows(a, r, lab, z):
+    """the arrows of one magnified image box (lab None = the GT panel)"""
+    if not ARROW:
+        return
+    if args.arrow_mode == "own":
+        arrow_at(a, (r["arrow_gt"] if lab is None else r["arrow_own"][lab])[0], z)
+        return
+    for tip, tail in r["arrow_lesion"]:
+        a.annotate("", xy=tip, xytext=tail, xycoords="axes fraction", textcoords="axes fraction",
+                   arrowprops=dict(arrowstyle="-|>", color=args.arrow_color, lw=1.8, mutation_scale=13, shrinkA=0, shrinkB=0))
+
+
 IMKW = dict(origin="upper", aspect="auto")
 y, im = top_in, None
 for k, (r, h, eh) in enumerate(zip(rows, hs, ehs)):
@@ -458,8 +532,7 @@ for k, (r, h, eh) in enumerate(zip(rows, hs, ehs)):
             label(a, SHOW[c], bold=True, line=1, fs=13, hh=h, corner=tc, nlines=2)
             bL.imshow(crop(D(r["g2"], axis), z), **gkw)
             zframe(bL)
-            if ARROW:
-                arrow_at(bL, r["arrow_gt"][0], z)
+            panel_arrows(bL, r, None, z)
             bR.set_facecolor("black")
             kplane = D(mask3.take(kcen[axis], axis=axis), axis)
             if axis == 1:
@@ -480,8 +553,7 @@ for k, (r, h, eh) in enumerate(zip(rows, hs, ehs)):
         bL.imshow(crop(D(v, axis), z), **gkw)
         im = bR.imshow(crop(emap, z), cmap=args.err_cmap, vmin=0.0, vmax=args.err_vmax, **IMKW)
         zframe(bL); zframe(bR)
-        if ARROW:
-            arrow_at(bL, r["arrow_own"][lab][0], z)
+        panel_arrows(bL, r, lab, z)
         if k == 0:
             a.set_title(lab if "SPIRiT" in lab else lab.upper(), fontsize=args.title_fs, pad=4)
     if k == 0:           # one grey bar in units of each row's own window, one error bar (same scale in every row)
@@ -499,7 +571,7 @@ for k, (r, h, eh) in enumerate(zip(rows, hs, ehs)):
 fig.suptitle(TITLE, fontsize=13, fontweight="bold", y=1 - 0.10 / fh, va="top")
 fig.text(0.5, 1 - cap_y / fh, "\n".join(cap_lines), ha="center", va="top", fontsize=11, linespacing=1.32)
 
-stem = f"peds_af12_optimal_{t_}_{c_}_{s_}_T1w_T2s{args.tag}"
+stem = f"peds_af12_optimal_{t_}_{c_}_{s_}_T1w_T2s{'_lesionarrow' if ARROW and args.arrow_mode == 'lesion' else ''}{args.tag}"
 from PIL import Image  # noqa: E402
 Image.MAX_IMAGE_PIXELS = None
 log(f"figure {fw:.2f} x {fh:.2f} in; viewing PNG at {args.png_dpi} dpi -> {art / (stem + '.png')}")
@@ -564,7 +636,8 @@ if args.out_dir:
     files[hi_pdf].update(image_dpi=args.hi_dpi, text="vector (TrueType embedded)")
     man = dict(what="pediatric TSC T1w + T2* AF12 (Peds_TSC_MTP_AF12_retro): the paper's lesion planes "
                     f"transverse {t_} / coronal {c_} / sagittal {s_} in the optimal-result look "
-                    f"({args.err_cmap} [0, {args.err_vmax:g}], zoom-box arrows at each panel's own largest error)",
+                    f"({args.err_cmap} [0, {args.err_vmax:g}], zoom-box arrows "
+                    + ("at the nodules, the same in all panels)" if args.arrow_mode == "lesion" else "at each panel's own largest error)"),
                note=args.note, columns=["GT"] + LABELS, zoom_box=record["zoom_box"], gt_sha256=record["gt_sha256"],
                per_row={f"{r_['plane']} {r_['index']} {r_['contrast']}": dict(
                    mcgs_psnr=round(r_["numbers"][MC]["psnr"], 3), lead_psnr=round(r_["mcgs_margin"]["psnr"], 3),
