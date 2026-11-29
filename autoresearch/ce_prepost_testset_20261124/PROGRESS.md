@@ -337,6 +337,14 @@ do not collide), card 0 = `run_subject.py --rest` (`j-20261129T054524-b5e75f68`:
 of both scans; the chain job skips these stages when it finds them finished). If the chain's worker stage ends
 while the second worker still runs a grid-edge job, the table is made only after both have ended.
 
+Hand-over, 2026-11-28 22:20 to 23:50 PST: diff-mask had 54 trainings waiting (four active studies, cap 6), so this
+study went back to two cards. `stop_at_boundary.py` (CPU job `j-20261129T062039-1058d153`) waited for the running
+job of the card-7 worker (ZS-SSDU plain scan, exit 0, result kept) and then ended that worker; card 7 was empty at
+about 23:50 PST and went to multi-part / diff-mask. The job the worker had started in that second was ended with it
+(its claim is taken over by the card-3 worker). State 23:52 PST: card 3 = chain worker in the CS-SENSE grid of the
+enhanced scan; card 0 = tuned MC-GS done (head PSNR 36.502 / 37.641, SSIM 0.9503 / 0.9595; registered recipe
+enhanced 37.280 / 0.9562), 3D-DIP / 3D-INR running.
+
 ## 11. Files of this folder
 
 | file | purpose |
@@ -355,4 +363,5 @@ while the second worker still runs a grid-edge job, the table is made only after
 | `lesion_find.py` | (CPU) truth montages and enhancing blobs, to find a lesion by eye |
 | `lesion_roi.py` | (CPU) the lesion region of each test subject from the truth (seed + threshold) |
 | `lesion_subtraction.py`, `lesion/` | (CPU) lesion-region scores, subtraction image, cross-scan leak; tables and numbers |
+| `stop_at_boundary.py` | (CPU) ends one of this study's own workers when its running job has finished, to hand a card over |
 | `view_truth.py` | three-plane picture of a subject's truth |
