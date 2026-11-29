@@ -1,6 +1,6 @@
 # Plain-scan / enhanced test set — progress
 
-State of 2026-11-28 06:05 PST — resumed after the power loss (clock of the local Mac; no server time is recorded anywhere).
+State of 2026-11-28 18:35 PST (clock of the local Mac; no server time is recorded anywhere).
 Session `plain-enhan`. Plan and pipeline: [README.md](README.md).
 
 ## 1. Task
@@ -23,9 +23,9 @@ Choices made by the user:
 | 0. probe of the data (CPU) | done |
 | 1. k-space, prospective mask, coil maps (CPU) | done for all three subjects |
 | 2. truth = CS-SENSE of all acquired lines, lambda on held-out lines (GPU) | done for all three subjects |
-| 3. AF12 mask + simulated k-space per subject | 9003136585 and 9002944080 done (mask identical to the record's AF12 mask, truth residual reproduced); 9000103445 not started |
-| 4. eleven methods | 9003136585: all 11 done, every stage exit 0; 9002944080: running again (job `j-20261128T134216-fb611315`, card 3), 25 of 51 worker jobs were kept; 9000103445 not started |
-| 5. tables | 9003136585: `tables/table_9003136585.md` (`subject_table.py`); figures not started |
+| 3. AF12 mask + simulated k-space per subject | done for all three (232 x 176: mask identical to the record's AF12 mask; 232 x 190: 3673 points, AF 12.001; truth residual reproduced in all) |
+| 4. eleven methods | 9003136585: all 11 done, every stage exit 0; 9002944080: all 11 done, every stage exit 0; 9000103445: running (job `j-20261128T134216-fb611315`, card 3) |
+| 5. tables | `tables/table_9003136585.md`, `tables/table_9002944080.md` (`subject_table.py`); figures not started |
 
 ## 3. Subjects
 
@@ -148,6 +148,35 @@ grid by head PSNR, as in the AF12 study (all optima lie inside the grids). One s
 - Full table with NMSE and HFEN: [tables/table_9003136585.md](tables/table_9003136585.md). MC-GS (tuned) is first on
   all four head metrics in both scans (HFEN: second is 3D-INR with support). The figure is still to be made.
 
+## 8b. Results: 9002944080 at AF12 (all eleven methods)
+
+Full table: [tables/table_9002944080.md](tables/table_9002944080.md). Head PSNR (dB) / SSIM:
+
+| method | plain scan | enhanced |
+|---|---|---|
+| CS-SENSE | 35.781 / 0.9378 | 35.157 / 0.9286 |
+| ZS-SSDU | 35.235 / 0.9316 | 35.333 / 0.9323 |
+| 3D-INR (support version) | 35.803 / 0.9353 | 35.226 / 0.9291 |
+| GS-single | 36.588 / 0.9407 | 36.222 / 0.9384 |
+| MC-GS, registered recipe | 36.841 / 0.9448 | 36.398 / 0.9412 |
+| MC-GS, tuned final config | 36.788 / 0.9447 | 36.340 / 0.9408 |
+
+- MC-GS (tuned) is first among the eleven methods on head PSNR, SSIM, NMSE and HFEN in both scans; over GS-single
+  +0.20 dB (plain scan) and +0.12 dB (enhanced).
+- The tuned config does NOT improve on the registered recipe here: -0.05 dB (plain scan) and -0.06 dB (enhanced) in
+  PSNR, SSIM and NMSE slightly worse, HFEN better. On 9003136585 it was +0.12 / +0.17 dB. One seed each.
+- Joint SENSE: optimum on the upper grid end (0.002), one extension step (0.0028) was lower; 0.002 stands.
+
+## 8c. Head mask and wrapped tissue (`view_headmask.py`)
+
+The scorer's head mask (`diag_artefact.headonly.head_mask`, unchanged) is a foreground mask of the truth. Share of the
+volume inside it (plain scan / enhanced): 9003136585 0.398 / 0.404, 9000103445 0.482 / 0.487, 9002944080
+0.538 / 0.549. In 9002944080 the bright wrapped tissue at the volume's edges (seen in the
+truth picture) lies INSIDE the mask, so the "head" scores of this subject include it. It is acquired signal (present in
+the k-space of both scans), the same for every method, and the evaluator is the study's fixed one, so nothing is
+changed; the scores of this subject are therefore less purely "brain" than those of the others. A brain-only score
+would need a new mask and is not part of the fixed evaluation.
+
 ## 9. Server power-off announced on 2026-11-27, and how to resume
 
 Update 2026-11-27 11:35 PST: the server was still on; the job finished 9003136585 completely, built the topic of
@@ -236,4 +265,5 @@ card and runs its jobs there one after another (truth: card 4; steps 3 and 4: ca
 | `run_subject.py` | the eleven methods on one subject's topic |
 | `chain.py` | one job: `subject_topic.py` then `run_subject.py --all` for each subject |
 | `subject_table.py`, `tables/` | (CPU) eleven-method table per subject from the finished result files; its output |
+| `view_headmask.py` | (CPU) the scorer's head mask drawn on a subject's truth |
 | `view_truth.py` | three-plane picture of a subject's truth |
