@@ -1,7 +1,7 @@
 # 测试集 T1 + FLAIR 不同加速倍数：总结（24 / 24 全部完成，2026-11-27）
 
 时间均为本机时钟（PST），不含服务器上的任何时间。作业只写编号后 8 位。
-本文件是会话 diff-af 到 2026-11-27 18:05 为止的工作整理，2026-11-28 加了第 5a 节（五次扫描的统计）和第 5b 节（图的审查与修订）；数字来自同目录的 `table.json` / `stats.json` / `RESULTS.md`（统计作业 a8b5c72d，24 / 24；ebc1cb4e 重跑后数字完全相同），运行细节见 `RUNLOG.md`。
+本文件是会话 diff-af 到 2026-11-27 18:05 为止的工作整理，2026-11-28 加了第 5a 节（五次扫描的统计）、第 5b 节（图的审查与修订）和第 5c 节（用户指定的记录：不同加速倍数的统计图）；数字来自同目录的 `table.json` / `stats.json` / `RESULTS.md`（统计作业 a8b5c72d，24 / 24；ebc1cb4e 重跑后数字完全相同），运行细节见 `RUNLOG.md`。
 
 ## 1. 任务
 
@@ -228,6 +228,7 @@
 | `subset_five_fig3_gains` | MC-GS 对每个方法的增益大小和把握程度 | 森林图（每人一个点，平均值和 95% 区间） |
 | `subset_five_fig4_slices` | 一次扫描之内，增益在多少层面上成立 | 小提琴图加占比热图 |
 | `subset_five_adv_fig5_gs_single` | 对最接近的对照 GS-single：各加速倍数下的增益；探索性的随加速倍数变化 | 点图加平均值和 95% 区间（每人一个点） |
+| `subset_five_fig6_table_mean_sd`（2026-11-28 晚加，脚本 `stats_table_fig.py`；**用户指定的记录，见第 5c 节**） | 各方法在四个加速倍数下的 PSNR、SSIM、NMSE：平均值 ± 标准差（5 次扫描之间的样本标准差，只作描述）；右侧面板 b 画 MC-GS、GS-single 和其余 9 个方法中最优者在四个加速倍数下的数值，以及 MC-GS 对 GS-single 的配对增益；画法与平扫 / 增强测试集的统计图一致（柱 = 平均值，竖线 = 标准差，白点 = 每次扫描） | 表格图加柱状图 |
 
 **修订后的主要数字（按人，n = 4）：**
 
@@ -242,6 +243,48 @@
 
 **文件：** 脚本 `stats_subset.py`（修订说明写在开头）和 `stats_subset_adv.py`；报告、数字、图注在 `subset_five/`；服务器副本 `codex_artifacts/mcgs_t1flair_af_testset_subset5_reviewed_20261128`。已推送的 51b32b5 对应的是修订前的版本（服务器 `…subset5_20261128`）；06:41 的两张组合图已撤下（服务器 `…subset5_adv_20261128` 留作记录）。
 
+## 5c. 记录：不同加速倍数的统计图（用户 2026-11-28 21:40 指定为现阶段最优）
+
+**用户原话：** "recording this graph as a statistical figures of different acceleration factors is considered the optimal solution at the stage"，并要求把统计指标和对应的 600 dpi 图存到 GPU 服务器，整理后提交并推送到 `diff-af`。
+
+**记录的图：** `figures/subset_five_fig6_table_mean_sd.png`（600 dpi，4322 × 3354 像素，宽 183 mm）和同名 PDF；图注 `subset_five/subset_five_fig6_table_mean_sd_legend.txt`。图片不入库，在服务器和本机。
+
+- **a（表格）：** 11 个方法在 AF12、16、20、24 下的头部 PSNR（dB）、SSIM、NMSE（%），T1 和 FLAIR 并排；每格是平均值 ± 标准差（5 次扫描之间的样本标准差）。每列平均值最优的加粗，MC-GS 在 24 / 24 列最优。
+- **b（柱状图）：** 画法与平扫 / 增强测试集的统计图一致（柱 = 平均值，黑色竖线 = 标准差，白点 = 每次扫描）。上面的图是 MC-GS、GS-single 和其余 9 个方法中平均值最优者；下面的图是每次扫描内 MC-GS 对 GS-single 的配对增益。
+
+**范围：** 五次扫描（vol1、vol2、vol4、vol5、vol6；4 个人），不含 vol7（用户 2026-11-27 决定；原因不查，用户 2026-11-28 决定）。一个随机种子。
+
+**记录中的主要数字（MC-GS，平均值 ± 标准差）：**
+
+| 对比度 | 指标 | AF12 | AF16 | AF20 | AF24 |
+|---|---|---|---|---|---|
+| T1 | PSNR（dB） | 35.99 ± 1.01 | 34.66 ± 1.00 | 33.73 ± 1.00 | 32.59 ± 0.99 |
+| T1 | SSIM | 0.951 ± 0.008 | 0.939 ± 0.009 | 0.928 ± 0.010 | 0.912 ± 0.012 |
+| T1 | NMSE（%） | 0.85 ± 0.10 | 1.15 ± 0.14 | 1.43 ± 0.17 | 1.86 ± 0.21 |
+| FLAIR | PSNR（dB） | 34.91 ± 1.22 | 33.54 ± 1.22 | 32.79 ± 1.21 | 31.86 ± 1.21 |
+| FLAIR | SSIM | 0.926 ± 0.009 | 0.907 ± 0.010 | 0.893 ± 0.011 | 0.872 ± 0.013 |
+| FLAIR | NMSE（%） | 1.14 ± 0.07 | 1.56 ± 0.09 | 1.85 ± 0.09 | 2.30 ± 0.10 |
+
+全部 11 个方法的数值在 `subset_five/subset_five_fig6_table_mean_sd.csv`；配对增益在 `subset_five/subset_five_fig6_table_mean_sd_gain_vs_gs_single.csv`。
+
+**读这张图时要注意：** 标准差描述的是扫描之间的差别（约 1 dB），不是置信区间，也没有附带检验；其中 vol2 和 vol6 是同一个人。方法之间的比较看配对差值：图中 b 的下面一行，以及按人计算区间的 `subset_five_fig3_gains`（第 5b 节）。
+
+**服务器上的记录文件夹：** `codex_artifacts/mcgs_t1flair_af_testset_stats_record_20261128`，8 个文件，与本机逐个 sha256 一致：
+
+| 文件 | 内容 |
+|---|---|
+| `subset_five_fig6_table_mean_sd.png` / `.pdf` | 600 dpi 图和矢量版（PNG sha256 `4dd3ae79…`，PDF `45b2a199…`） |
+| `subset_five_fig6_table_mean_sd_legend.txt` | 图注 |
+| `subset_five_fig6_table_mean_sd.csv` | 表格的平均值和标准差 |
+| `subset_five_fig6_table_mean_sd_gain_vs_gs_single.csv` | 配对增益（平均值、标准差、每次扫描的值）和其余 9 个方法中的最优者 |
+| `subset_five_source_volume.csv` | 每次扫描 × 加速倍数 × 对比度 × 方法的分数（统计的来源） |
+| `stats_table_fig.py` | 画图脚本（只读上面的来源文件，不重新算分） |
+| `README.txt`、`SHA256SUMS` | 说明和校验值 |
+
+**重画：** `gpu.py run --cpu -- @python autoresearch/t1flair_af_testset_20261121/stats_table_fig.py`。
+
+**这张图的来历：** 用户先要一张"PSNR、SSIM、NMSE 各带标准差"的统计表图，再要求在右侧加趋势图，认为第一版太小、不够精致后重排了版面，最后要求画法与平扫 / 增强的统计图一致。各版见 `RUNLOG.md`。
+
 ## 6. 文件
 
 | 文件 | 内容 |
@@ -254,6 +297,7 @@
 | `run_gs.py` / `run_arms.py` | GS 行和对比方法行的运行脚本 |
 | `stats_subset.py` | 选定扫描子集的统计和图（第 5a 节）；只读 `table.json`，不改六次扫描的表 |
 | `stats_subset_adv.py` | MC-GS 对 GS-single 的补充图（第 5b 节），调用 `stats_subset.py` 的计算 |
+| `stats_table_fig.py` | **记录图**（第 5c 节）：各加速倍数下平均值 ± 标准差的表格和柱状图，读 `subset_five/subset_five_source_volume.csv` |
 | `subset_five/` | 五次扫描统计的报告、数字、图注和源数据 |
 | `interim_gs_pair.py` | MC-GS 减 GS-single 的中间图脚本 |
 | `figures/` | 图（不入库） |

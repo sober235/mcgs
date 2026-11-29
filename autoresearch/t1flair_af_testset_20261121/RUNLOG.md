@@ -47,6 +47,11 @@
 | 6781885f | `stats_subset.py --save_dir`，本机 07:10 启动，07:12 取回 | **审查后终版（图 1 到图 4）。** 服务器 `codex_artifacts/mcgs_t1flair_af_testset_subset5_reviewed_20261128`；图 1 与已推送版本逐字节相同。2026-11-28 17:31 提交并推送 |
 | 6fe09e5d | `stats_subset_adv.py --save_dir`，本机 07:14 取回 | 图 5 含逐层面均值-差值密度图的一版；最后核对时发现那两个面板说明不了问题（四个加速倍数混在一起，加速倍数既影响层面 PSNR 又影响增益），撤下；本会话删除了服务器文件夹里这一版的 6 个 adv 文件 |
 | 2287b7a3 | `stats_subset_adv.py --save_dir`，本机 07:17 启动，07:19 取回 | **审查后终版（图 5，三个面板）。** 同一服务器文件夹；两个终版作业共 18 个文件，本机取回的与服务器的 sha256 相同。2026-11-28 17:31 提交并推送 |
+| c1f340b4 | `stats_table_fig.py --save_dir`（用户 2026-11-28 要求加一张各加速倍数的统计表图：PSNR、SSIM、NMSE 的平均值 ± 标准差），本机 21:02 取回 | 图 6 `subset_five_fig6_table_mean_sd`：读 `subset_five_source_volume.csv`，不重新算分；标准差是 5 次扫描之间的样本标准差；MC-GS 的平均值在 24 / 24 列最优；服务器 `…subset5_reviewed_20261128`，sha256 一致。这一版（没有面板 c）已被下一行替换，本会话删除了服务器上它的 4 个文件 |
+| f5c618cb | `stats_table_fig.py --save_dir`（用户要求在右侧加一个小的面板 c 直观显示趋势），本机 21:13 取回 | 图 6 第二版：表格收窄，右侧面板 c 画表中 PSNR 平均值随加速倍数的变化（MC-GS 红、GS-single 蓝、其余灰），不含表外的数字；同一服务器文件夹，sha256 一致。用户认为面板 c 太小、不够精致，这一版已被下一行替换，本会话删除了服务器上它的 4 个文件 |
+| 102a146b | `stats_table_fig.py --save_dir`（重新排版），本机 21:21 取回 | 图 6 第三版：a 为表格，按指标分三块，每块里 T1 和 FLAIR 并排；b 为每块右侧的图，上面是表中平均值随加速倍数的变化（MC-GS 红、GS-single 蓝、其余 8 个方法灰，ZF 超出范围不画），下面是每次扫描内 MC-GS 对 GS-single 的配对增益（平均值 ± 5 次扫描的标准差）；增益数值另存 `_gain_vs_gs_single.csv`；同一服务器文件夹，5 个文件 sha256 一致。用户要求画法与平扫 / 增强的统计图一致，这一版已被下一行替换，本会话删除了服务器上它的 5 个文件 |
+| 6e613ca9 | `stats_table_fig.py --save_dir`（面板 b 按 `ce_prepost_testset_20261124/stats_fig.py` 的画法重画），本机 21:38 取回 | 图 6 终版：表格 a 不变；b 改为柱状图，柱 = 平均值，黑色竖线 = 标准差，白点 = 每次扫描，青色 #4DBBD5 和红色 #E64B35 与平扫 / 增强图相同；上面的图画其余 9 个方法中平均值最优者（T1 为 CS-SENSE，FLAIR 为 Joint SENSE，FLAIR SSIM 在 AF12 和 AF16 为 ZS-SSDU）、GS-single、MC-GS，下面的图画对 GS-single 的配对增益；同一服务器文件夹，5 个文件 sha256 一致 |
+| （无作业） | 本机 2026-11-28 21:43：用户把图 6 指定为不同加速倍数统计图的现阶段最优结果 | 服务器新建记录文件夹 `codex_artifacts/mcgs_t1flair_af_testset_stats_record_20261128`：600 dpi PNG、PDF、图注、两个统计表、逐扫描来源数据、脚本、README、SHA256SUMS；8 个文件与本机 sha256 一致。见 `STATUS.md` 第 5c 节 |
 
 ## 掩膜（用户 2026-11-21 23:53 确认）
 
