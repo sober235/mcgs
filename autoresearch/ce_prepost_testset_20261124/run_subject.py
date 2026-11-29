@@ -9,8 +9,11 @@ Nothing is re-implemented. Three existing programs are run with the subject's to
                   as often as stated): topic path, grid and point target, experiment / config names, no AF16 column in
                   the table, --setup refused, and the topic's unsupported 3D-DIP / 3D-INR jobs left out (the figure of
                   record uses the support versions below).
-  --support SCAN  ../ce_af12_rerun_20261112/af12_cmp_support.py (3D-DIP and 3D-INR with output support, the versions of
-                  the optimal figure), text changes: topic path, output folder, and its record-only loader check.
+  --support SCAN [dip|inr]  ../ce_af12_rerun_20261112/af12_cmp_support.py (3D-DIP and 3D-INR with output support, the
+                  versions of the optimal figure), text changes: topic path, output folder, and its record-only loader
+                  check. With a method name only that method runs (a second card beside a running --support: the
+                  script refuses to overwrite a started method, so the other process stops there with exit 1 after it
+                  has written the record of its own method).
   --tuned         MC-GS with the tuned final config of ../ce_af12_tune_20261122 (registered recipe P3 + OV, seed 42) in
                   the trainer copy that study used; the finished run is linked into the September snapshot's
                   results_arc under its own name and converted / scored by the topic's extract_gs_volumes.py, i.e. by
@@ -159,11 +162,13 @@ elif argv[:1] == ["--rest"]:               # a second card beside a running --wo
 elif argv[:1] == ["--tuned"]:
     tuned()
 elif argv[:1] == ["--support"]:
-    done = all((Path(os.environ["TS_SUPPORT"]) / f"logs/record_{m}_{argv[1]}.json").exists() for m in ("dip", "inr"))
+    want = argv[2:] or ["dip", "inr"]       # optional method list: one method on a second card beside a running --support
+    assert set(want) <= {"dip", "inr"}, want
+    done = all((Path(os.environ["TS_SUPPORT"]) / f"logs/record_{m}_{argv[1]}.json").exists() for m in want)
     if done:
-        log(f"support {argv[1]}: both results exist, nothing to do")
+        log(f"support {argv[1]} {want}: results exist, nothing to do")
         sys.exit(0)
-    todo = [m for m in ("dip", "inr") if not (Path(os.environ["TS_SUPPORT"]) / f"logs/record_{m}_{argv[1]}.json").exists()]
+    todo = [m for m in want if not (Path(os.environ["TS_SUPPORT"]) / f"logs/record_{m}_{argv[1]}.json").exists()]
     run_ported(SUPPORT, PORT_SUP, ["--scan", argv[1], "--methods", *todo])
 else:
     run_ported(RUN_AF12, PORT_RUN, argv)

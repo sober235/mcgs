@@ -24,10 +24,10 @@ Choices made by the user:
 | 1. k-space, prospective mask, coil maps (CPU) | done for all three subjects |
 | 2. truth = CS-SENSE of all acquired lines, lambda on held-out lines (GPU) | done for all three subjects |
 | 3. AF12 mask + simulated k-space per subject | done for all three (232 x 176: mask identical to the record's AF12 mask; 232 x 190: 3673 points, AF 12.001; truth residual reproduced in all) |
-| 4. eleven methods | 9003136585: all 11 done, every stage exit 0; 9002944080: all 11 done, every stage exit 0; 9000103445: running on three cards since 2026-11-28 21:45 PST (section 10) |
-| 5. tables | `tables/table_9003136585.md`, `tables/table_9002944080.md` (`subject_table.py`) |
-| 6. statistics over subjects | `stats_fig.py`: mean ± SD of head PSNR / SSIM / NMSE per method, n = 2 so far (section 8d); to be redrawn at n = 3 |
-| 7. lesions and subtraction image | lesion found by eye in all three test subjects (section 8e); lesion-region scores, subtraction image and cross-scan leak for the record subject, 9003136585 and 9002944080 (section 8f); 9000103445 follows when its methods are done |
+| 4. eleven methods | all three test subjects complete (9003136585, 9002944080, 9000103445): eleven methods in both scans; all GPU work of the study finished 2026-11-29 06:59 PST |
+| 5. tables | `tables/table_9003136585.md`, `tables/table_9002944080.md`, `tables/table_9000103445.md` (`subject_table.py`); MC-GS (tuned) first on head PSNR, SSIM, NMSE and HFEN in both scans of all three |
+| 6. statistics over subjects | `stats_fig.py`: mean ± SD of head PSNR / SSIM / NMSE per method, n = 3 (section 8d) |
+| 7. lesions and subtraction image | lesion found by eye in all three test subjects (section 8e); lesion-region scores, subtraction image and cross-scan leak for the record subject and all three test subjects (section 8f) |
 
 ## 3. Subjects
 
@@ -169,6 +169,30 @@ Full table: [tables/table_9002944080.md](tables/table_9002944080.md). Head PSNR 
   PSNR, SSIM and NMSE slightly worse, HFEN better. On 9003136585 it was +0.12 / +0.17 dB. One seed each.
 - Joint SENSE: optimum on the upper grid end (0.002), one extension step (0.0028) was lower; 0.002 stands.
 
+## 8b2. Results: 9000103445 at AF12 (all eleven methods)
+
+Full table: [tables/table_9000103445.md](tables/table_9000103445.md). Head PSNR (dB) / SSIM:
+
+| method | plain scan | enhanced |
+|---|---|---|
+| CS-SENSE | 35.026 / 0.9347 (lambda 0.001) | 35.902 / 0.9419 (lambda 0.0007) |
+| Joint SENSE | 34.929 / 0.9307 (lambda 0.001) | 35.693 / 0.9388 (lambda 0.001) |
+| L1-SPIRiT (kernel 5) | 34.584 / 0.9195 (lambda 0.001) | 35.856 / 0.9382 (lambda 0.001) |
+| ZS-SSDU | 34.428 / 0.9394 | 35.102 / 0.9460 |
+| 3D-DIP (support version) | 31.393 / 0.8940 | 31.966 / 0.8872 |
+| 3D-INR (support version) | 34.618 / 0.9266 | 35.518 / 0.9368 |
+| MC-INR | 31.048 / 0.8127 | 32.256 / 0.8430 |
+| GS-single | 36.239 / 0.9466 | 37.153 / 0.9546 |
+| MC-GS, registered recipe | 36.301 / 0.9479 | 37.280 / 0.9562 |
+| **MC-GS, tuned final config** | **36.502 / 0.9503** | **37.641 / 0.9595** |
+
+- MC-GS (tuned) is first among the eleven methods on head PSNR, SSIM, NMSE and HFEN in both scans; over GS-single
+  +0.26 dB (plain scan) and +0.49 dB (enhanced); over the registered recipe +0.20 / +0.36 dB.
+- All swept optima lie inside the grids (no grid-end flag). One seed (42).
+- How it was run: section 10. The chain job reports exit 1 for this subject only because its two 3D-DIP / 3D-INR
+  stages met methods that a parallel job of this study had already started (`refusing to overwrite`, the script's own
+  guard); every method has exactly one result, written by the job that started it.
+
 ## 8c. Head mask and wrapped tissue (`view_headmask.py`)
 
 The scorer's head mask (`diag_artefact.headonly.head_mask`, unchanged) is a foreground mask of the truth. Share of the
@@ -185,10 +209,23 @@ Asked by the user on 2026-11-28: a figure of the statistical table, PSNR ± SD, 
 reads `tables/table_<subject>.json` (nothing is rescored), takes only subjects whose eleven methods are complete in
 both scans, and draws mean ± sample SD over subjects (ddof 1) per method and scan, every subject as a dot. The record
 subject is left out (MC-GS was tuned on it). Output on the server: `<OUT>/stats/stats_methods.png` / `.pdf` (600 dpi,
-183 mm), numbers in `stats/stats_methods.md` / `.json` here. State: n = 2 (9003136585, 9002944080); with two subjects
-the SD is only the spread of two values. MC-GS has the best mean in all six columns (head PSNR 35.81 ± 1.39 /
-36.69 ± 0.49 dB); the spread between subjects (about 1.4 dB in the plain scan) is far larger than the gap to
-GS-single (0.25 dB), while inside each subject MC-GS is first.
+183 mm), numbers in `stats/stats_methods.md` / `.json` here. State: n = 3 (9003136585, 9002944080, 9000103445),
+redrawn 2026-11-29.
+
+| | plain scan: PSNR (dB) / SSIM / NMSE | enhanced: PSNR (dB) / SSIM / NMSE |
+|---|---|---|
+| MC-GS | 36.04 ± 1.06 / 0.9435 ± 0.0074 / 0.00765 ± 0.00013 | 37.01 ± 0.65 / 0.9487 ± 0.0097 / 0.00804 ± 0.00113 |
+| GS-single | 35.78 ± 1.10 / 0.9392 ± 0.0082 / 0.00811 ± 0.00019 | 36.68 ± 0.47 / 0.9448 ± 0.0086 / 0.00863 ± 0.00098 |
+| CS-SENSE | 34.65 ± 1.35 / 0.9291 ± 0.0124 / 0.01055 ± 0.00090 | 35.47 ± 0.39 / 0.9324 ± 0.0083 / 0.01142 ± 0.00136 |
+| 3D-INR | 34.65 ± 1.14 / 0.9266 ± 0.0086 / 0.01058 ± 0.00131 | 35.43 ± 0.18 / 0.9309 ± 0.0053 / 0.01148 ± 0.00064 |
+| ZS-SSDU | 34.34 ± 0.94 / 0.9319 ± 0.0073 / 0.01132 ± 0.00108 | 34.96 ± 0.46 / 0.9353 ± 0.0095 / 0.01294 ± 0.00250 |
+
+- MC-GS has the best mean in all six columns and is first inside every subject in all six (18 of 18).
+- The spread between subjects (SD about 1.1 dB in the plain scan) is far larger than the gap between the means of
+  MC-GS and GS-single, so the error bars of the two overlap; the comparison that carries the result is the paired
+  one: MC-GS minus GS-single per subject = +0.30 / +0.20 / +0.26 dB in the plain scan (mean +0.25, SD 0.05) and
+  +0.36 / +0.12 / +0.49 dB in the enhanced scan (mean +0.32, SD 0.19), positive in 3 of 3 for PSNR, SSIM and NMSE.
+- Three subjects and one seed: no significance test is given, the numbers are descriptive.
 
 ## 8e. Lesions in the test subjects (`lesion_find.py`, `lesion_roi.py`)
 
@@ -214,7 +251,7 @@ scans (phase correlation): at most 0.22 voxel (9002944080, A-P). Raw bright-tiss
 
 Question: is the lesion kept, is its enhancement kept, and does the joint model carry signal from one scan into the
 other? The saved volumes of the tables are read (gate: the head PSNR recomputed from each volume equals its table
-value within 0.01 dB; passed for 18 + 24 + 24 volumes). Definitions are in the script's header: lesion region LR =
+value within 0.01 dB; passed for 18 + 24 + 24 + 24 volumes). Definitions are in the script's header: lesion region LR =
 lesion + 8 voxels around it; D = enhanced / ref - plain / ref (unit: the bright-tissue level); E = strongly enhancing
 voxels of the head (smoothed truth D > 0.5: vessels, sinuses, enhancing tumour); leak into the plain scan = mean
 plain-scan error on E / mean truth D on E; GS-single (two separate reconstructions) is the no-coupling control.
@@ -226,6 +263,7 @@ MC-GS (tuned) against GS-single and the best of the other nine, and its rank amo
 | record (development case) | T1-dark | 40.46 / 43.87, 39.74 / 43.00, CS-SENSE 40.07 / 42.71 | 1 / 1 | 5.86, 6.39, CS-SENSE 6.06 | 1 |
 | 9003136585 | enhancing mass | 36.13 / 36.54, 35.90 / 36.27, ZS-SSDU 35.33 / 3D-INR 35.26 | 1 / 1 | 13.44, 13.77, 3D-INR 15.39 | 1 |
 | 9002944080 | T1-dark | 41.27 / 40.72, 40.62 / 40.45, 3D-DIP 42.56 / 41.02 | 5 / 5 | 8.11, 8.48, Joint SENSE 6.62 | 5 |
+| 9000103445 | T1-dark | 40.98 / 42.15, 40.61 / 41.60, 3D-DIP 40.64 / ZS-SSDU 40.72 | 1 / 1 | 6.81, 7.21, CS-SENSE 7.42 | 1 |
 
 Cross-scan leak and enhancement (truth: recovery 100 %, leak 0 %):
 
@@ -234,21 +272,23 @@ Cross-scan leak and enhancement (truth: recovery 100 %, leak 0 %):
 | record (development case) | 97.3 / 97.2 | -1.1 / -1.6 | -3.8 / -4.4 | 2.0 / 1.6 / 1.5 |
 | 9003136585 | 96.9 / 96.7 | -0.8 / -1.4 | -3.9 / -4.7 | 315.8 / 314.7 / 314.5 |
 | 9002944080 | 96.9 / 96.9 | -0.6 / -1.3 | -3.7 / -4.4 | -0.9 / -0.8 / -1.0 |
+| 9000103445 | 98.0 / 97.9 | -1.2 / -1.7 | -3.1 / -3.8 | 8.3 / 8.2 / 8.2 |
 
-Reading:
+Reading (four cases: the record subject and the three test subjects):
 - No sign of enhancement being carried into the plain scan: on the strongly enhancing voxels the plain scan of MC-GS
-  is off by -0.6 to -1.1 % of the true enhancement, closer to zero than GS-single (-1.3 to -1.6 %). If the whole
-  difference to GS-single were counted as leak, it would be 0.5 to 0.7 % of the enhancement.
-- The enhancement is not weakened by the coupling: MC-GS loses 3.7 to 3.9 % in the enhanced scan, GS-single 4.4 to
+  is off by -0.6 to -1.2 % of the true enhancement, closer to zero than GS-single in every case (-1.3 to -1.7 %). If
+  the whole difference to GS-single were counted as leak, it would be 0.5 to 0.7 % of the enhancement.
+- The enhancement is not weakened by the coupling: MC-GS loses 3.1 to 3.9 % in the enhanced scan, GS-single 3.8 to
   4.7 %; the enhancing mass keeps 99.6 % of its mean enhancement (314.7 of 315.8), and the non-enhancing lesions stay
-  non-enhancing (2.0 -> 1.6, -0.9 -> -0.8).
-- Lesion-region image quality: first of eleven in the record subject and in 9003136585, but only FIFTH in
-  9002944080 (behind 3D-DIP, Joint SENSE, CS-SENSE and 3D-INR by up to 1.3 dB in the plain scan), although MC-GS is
-  first on the whole head there. That lesion lies in the dark frontal part of the receive field, where the image is
-  noise-dominated: the smoothing methods score higher there and the two GS reconstructions show grain. Caveat for
-  this comparison: the truth is itself a CS-SENSE reconstruction, so in low-signal regions its texture is nearest to
-  the CS-type methods.
-- One seed (42) per subject; three cases so far, one of them the development case.
+  non-enhancing (2.0 -> 1.6, -0.9 -> -0.8, 8.3 -> 8.2).
+- Lesion-region image quality: first of eleven in the record subject, in 9003136585 and in 9000103445 (PSNR, SSIM
+  and NMSE of both scans, and the subtraction error), but only FIFTH in 9002944080 (behind 3D-DIP, Joint SENSE,
+  CS-SENSE and 3D-INR by up to 1.3 dB in the plain scan), although MC-GS is first on the whole head there. That
+  lesion lies in the dark frontal part of the receive field, where the image is noise-dominated: the smoothing
+  methods score higher there and the two GS reconstructions show grain. Caveat for this comparison: the truth is
+  itself a CS-SENSE reconstruction, so in low-signal regions its texture is nearest to the CS-type methods.
+- One seed (42) per subject; four cases, one of them the development case; only one case (9003136585) has a
+  clearly enhancing lesion.
 
 Figures (one transverse plane through the lesion, truth + eleven methods; rows: plain scan, enhanced, subtraction,
 subtraction error; 600 dpi PNG and PDF): `<OUT>/lesion_analysis/sub_<subject>.png`. Tables and numbers:
@@ -344,6 +384,16 @@ about 23:50 PST and went to multi-part / diff-mask. The job the worker had start
 (its claim is taken over by the card-3 worker). State 23:52 PST: card 3 = chain worker in the CS-SENSE grid of the
 enhanced scan; card 0 = tuned MC-GS done (head PSNR 36.502 / 37.641, SSIM 0.9503 / 0.9595; registered recipe
 enhanced 37.280 / 0.9562), 3D-DIP / 3D-INR running.
+
+End of the GPU work, 2026-11-29: the card-0 job finished the tuned MC-GS and the plain-scan 3D-DIP / 3D-INR and was
+released (empty at 05:21 PST). The chain's worker finished its queue; its own support stages then met the methods
+the card-0 job had started and stopped with `refusing to overwrite` (exit 1, nothing overwritten), and it ran the
+enhanced-scan 3D-DIP on card 3. The enhanced-scan 3D-INR ran beside it on card 4
+(`j-20261129T132532-3ab0fdde`, `run_subject.py --support post inr`, launched 05:25 PST after two checks; card
+agreed with diff-mask). Both ended by 06:59 PST; since then this study holds no card.
+New rule (user, 2026-11-29 05:25 PST, workspace `CLAUDE.md`): the project cap is 3 cards again and jobs of the mcgs
+project may share a card. The two jobs above were running rows and finished under the transition clause; nothing
+was relaunched.
 
 ## 11. Files of this folder
 

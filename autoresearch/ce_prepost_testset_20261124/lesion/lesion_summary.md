@@ -32,3 +32,13 @@
 | 9002944080 | t1dark | leak into plain (%); truth 0.0 | -0.6 | -1.3 | - | - |
 | 9002944080 | t1dark | loss in enh. (%); truth 0.0 | -3.7 | -4.4 | - | - |
 | 9002944080 | t1dark | mean D in lesion (%); truth -0.9 | -0.8 | -1.0 | - | - |
+| 9000103445 | t1dark | LR PSNR plain (dB) | 40.98 | 40.61 | 3D-DIP 40.64 | 1 |
+| 9000103445 | t1dark | LR PSNR enh. (dB) | 42.15 | 41.60 | ZS-SSDU 40.72 | 1 |
+| 9000103445 | t1dark | LR SSIM plain | 0.9501 | 0.9453 | 3D-DIP 0.9455 | 1 |
+| 9000103445 | t1dark | LR SSIM enh. | 0.9623 | 0.9567 | ZS-SSDU 0.9483 | 1 |
+| 9000103445 | t1dark | D-RMSE LR (%) | 6.81 | 7.21 | CS-SENSE 7.42 | 1 |
+| 9000103445 | t1dark | D-RMSE head (%) | 11.86 | 12.24 | CS-SENSE 13.28 | 1 |
+| 9000103445 | t1dark | recovery on E (%); truth 100.0 | 98.0 | 97.9 | - | - |
+| 9000103445 | t1dark | leak into plain (%); truth 0.0 | -1.2 | -1.7 | - | - |
+| 9000103445 | t1dark | loss in enh. (%); truth 0.0 | -3.1 | -3.8 | - | - |
+| 9000103445 | t1dark | mean D in lesion (%); truth 8.3 | 8.2 | 8.2 | - | - |
