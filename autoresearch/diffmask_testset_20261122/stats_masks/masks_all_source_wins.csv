@@ -1,0 +1,121 @@
+metric,other_method,pattern,contrast,scans_won_by_mcgs,n_scans
+PSNR,GS-single,vdpoisson,T1,5,6
+PSNR,GS-single,vdpoisson,FLAIR,5,6
+PSNR,GS-single,uniform,T1,6,6
+PSNR,GS-single,uniform,FLAIR,6,6
+PSNR,GS-single,radial,T1,6,6
+PSNR,GS-single,radial,FLAIR,6,6
+SSIM,GS-single,vdpoisson,T1,6,6
+SSIM,GS-single,vdpoisson,FLAIR,6,6
+SSIM,GS-single,uniform,T1,6,6
+SSIM,GS-single,uniform,FLAIR,6,6
+SSIM,GS-single,radial,T1,6,6
+SSIM,GS-single,radial,FLAIR,6,6
+PSNR,ZS-SSDU,vdpoisson,T1,6,6
+PSNR,ZS-SSDU,vdpoisson,FLAIR,6,6
+PSNR,ZS-SSDU,uniform,T1,6,6
+PSNR,ZS-SSDU,uniform,FLAIR,5,6
+PSNR,ZS-SSDU,radial,T1,2,6
+PSNR,ZS-SSDU,radial,FLAIR,6,6
+SSIM,ZS-SSDU,vdpoisson,T1,6,6
+SSIM,ZS-SSDU,vdpoisson,FLAIR,6,6
+SSIM,ZS-SSDU,uniform,T1,6,6
+SSIM,ZS-SSDU,uniform,FLAIR,1,6
+SSIM,ZS-SSDU,radial,T1,5,6
+SSIM,ZS-SSDU,radial,FLAIR,4,6
+PSNR,L1-SPIRiT,vdpoisson,T1,6,6
+PSNR,L1-SPIRiT,vdpoisson,FLAIR,6,6
+PSNR,L1-SPIRiT,uniform,T1,6,6
+PSNR,L1-SPIRiT,uniform,FLAIR,6,6
+PSNR,L1-SPIRiT,radial,T1,6,6
+PSNR,L1-SPIRiT,radial,FLAIR,6,6
+SSIM,L1-SPIRiT,vdpoisson,T1,6,6
+SSIM,L1-SPIRiT,vdpoisson,FLAIR,6,6
+SSIM,L1-SPIRiT,uniform,T1,6,6
+SSIM,L1-SPIRiT,uniform,FLAIR,6,6
+SSIM,L1-SPIRiT,radial,T1,6,6
+SSIM,L1-SPIRiT,radial,FLAIR,6,6
+PSNR,CS-SENSE,vdpoisson,T1,6,6
+PSNR,CS-SENSE,vdpoisson,FLAIR,6,6
+PSNR,CS-SENSE,uniform,T1,6,6
+PSNR,CS-SENSE,uniform,FLAIR,6,6
+PSNR,CS-SENSE,radial,T1,6,6
+PSNR,CS-SENSE,radial,FLAIR,6,6
+SSIM,CS-SENSE,vdpoisson,T1,6,6
+SSIM,CS-SENSE,vdpoisson,FLAIR,6,6
+SSIM,CS-SENSE,uniform,T1,6,6
+SSIM,CS-SENSE,uniform,FLAIR,6,6
+SSIM,CS-SENSE,radial,T1,6,6
+SSIM,CS-SENSE,radial,FLAIR,6,6
+PSNR,Joint SENSE,vdpoisson,T1,6,6
+PSNR,Joint SENSE,vdpoisson,FLAIR,6,6
+PSNR,Joint SENSE,uniform,T1,6,6
+PSNR,Joint SENSE,uniform,FLAIR,6,6
+PSNR,Joint SENSE,radial,T1,6,6
+PSNR,Joint SENSE,radial,FLAIR,6,6
+SSIM,Joint SENSE,vdpoisson,T1,6,6
+SSIM,Joint SENSE,vdpoisson,FLAIR,6,6
+SSIM,Joint SENSE,uniform,T1,6,6
+SSIM,Joint SENSE,uniform,FLAIR,6,6
+SSIM,Joint SENSE,radial,T1,6,6
+SSIM,Joint SENSE,radial,FLAIR,6,6
+PSNR,3D-DIP,vdpoisson,T1,6,6
+PSNR,3D-DIP,vdpoisson,FLAIR,6,6
+PSNR,3D-DIP,uniform,T1,6,6
+PSNR,3D-DIP,uniform,FLAIR,6,6
+PSNR,3D-DIP,radial,T1,6,6
+PSNR,3D-DIP,radial,FLAIR,6,6
+SSIM,3D-DIP,vdpoisson,T1,6,6
+SSIM,3D-DIP,vdpoisson,FLAIR,6,6
+SSIM,3D-DIP,uniform,T1,6,6
+SSIM,3D-DIP,uniform,FLAIR,6,6
+SSIM,3D-DIP,radial,T1,6,6
+SSIM,3D-DIP,radial,FLAIR,6,6
+PSNR,CG-SENSE,vdpoisson,T1,6,6
+PSNR,CG-SENSE,vdpoisson,FLAIR,6,6
+PSNR,CG-SENSE,uniform,T1,6,6
+PSNR,CG-SENSE,uniform,FLAIR,6,6
+PSNR,CG-SENSE,radial,T1,6,6
+PSNR,CG-SENSE,radial,FLAIR,6,6
+SSIM,CG-SENSE,vdpoisson,T1,6,6
+SSIM,CG-SENSE,vdpoisson,FLAIR,6,6
+SSIM,CG-SENSE,uniform,T1,6,6
+SSIM,CG-SENSE,uniform,FLAIR,6,6
+SSIM,CG-SENSE,radial,T1,6,6
+SSIM,CG-SENSE,radial,FLAIR,6,6
+PSNR,MC-INR,vdpoisson,T1,6,6
+PSNR,MC-INR,vdpoisson,FLAIR,6,6
+PSNR,MC-INR,uniform,T1,6,6
+PSNR,MC-INR,uniform,FLAIR,6,6
+PSNR,MC-INR,radial,T1,6,6
+PSNR,MC-INR,radial,FLAIR,6,6
+SSIM,MC-INR,vdpoisson,T1,6,6
+SSIM,MC-INR,vdpoisson,FLAIR,6,6
+SSIM,MC-INR,uniform,T1,6,6
+SSIM,MC-INR,uniform,FLAIR,6,6
+SSIM,MC-INR,radial,T1,6,6
+SSIM,MC-INR,radial,FLAIR,6,6
+PSNR,3D-INR,vdpoisson,T1,6,6
+PSNR,3D-INR,vdpoisson,FLAIR,6,6
+PSNR,3D-INR,uniform,T1,6,6
+PSNR,3D-INR,uniform,FLAIR,6,6
+PSNR,3D-INR,radial,T1,6,6
+PSNR,3D-INR,radial,FLAIR,6,6
+SSIM,3D-INR,vdpoisson,T1,6,6
+SSIM,3D-INR,vdpoisson,FLAIR,6,6
+SSIM,3D-INR,uniform,T1,6,6
+SSIM,3D-INR,uniform,FLAIR,6,6
+SSIM,3D-INR,radial,T1,6,6
+SSIM,3D-INR,radial,FLAIR,6,6
+PSNR,ZF,vdpoisson,T1,6,6
+PSNR,ZF,vdpoisson,FLAIR,6,6
+PSNR,ZF,uniform,T1,6,6
+PSNR,ZF,uniform,FLAIR,6,6
+PSNR,ZF,radial,T1,6,6
+PSNR,ZF,radial,FLAIR,6,6
+SSIM,ZF,vdpoisson,T1,6,6
+SSIM,ZF,vdpoisson,FLAIR,6,6
+SSIM,ZF,uniform,T1,6,6
+SSIM,ZF,uniform,FLAIR,6,6
+SSIM,ZF,radial,T1,6,6
+SSIM,ZF,radial,FLAIR,6,6
