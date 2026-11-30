@@ -4,6 +4,21 @@ User, 2026-11-28 (session "Children"): the pediatric data had a paper figure (le
 "optimal result of the stage" edition like the plain-scan / enhanced, different-mask and acceleration studies.
 This folder holds that edition. Nothing was retrained; only the figure is new.
 
+## RECORD (user, 2026-11-30 05:56 PST)
+
+**Version 2 is the optimal result for the children's data** (user: "Record v2 as the optimal solution for children.
+Then the corresponding original data and the 600 dpi pdf are saved to this GPU server.").
+
+- Figure to show: `figures/peds_af12_optimal_46_149_171_T1w_T2s_lesionarrow.png` (200 dpi, local, ignored by git).
+- Server (amax): `/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_peds_af12_optimal_20261128/`
+  - `RECORD.md` — which edition is the record and what the folder holds;
+  - `peds_af12_optimal_600dpi.pdf`, `peds_af12_optimal_600dpi.png` — the record under fixed names;
+  - `v2_lesion_arrows_46_149_171/` — the record: 600-dpi PDF (vector text, 218 panels at 600 ppi) and PNG, the drawn
+    slices (`*_data.npz`), the record JSON, the script as run, and `recon_data/` = the original data: the full 3-D
+    volumes of all twelve columns for both contrasts and the sampling mask (25 files, see `recon_data/MANIFEST.json`),
+    each equal to the SHA-256 in the figure's record JSON (`save_record_set.py`).
+- Still open, the user's to decide: planes through lesion A for the coronal / sagittal rows; "GT" or "Reference".
+
 ## What it shows
 
 - Data: one 16-year-old patient with tuberous sclerosis (TSC), T1w + T2*, acceleration factor 12 (2635 of 31616
@@ -19,7 +34,7 @@ This folder holds that edition. Nothing was retrained; only the figure is new.
 - Look: both contrasts in one figure (record format with zoom rows), error map inferno [0, 0.08], panel text in a corner
   clear of the outlined box, red arrows only in the magnified weighted-image boxes.
 
-## Version 2 (2026-11-29): arrows at the nodules — the current edition
+## Version 2 (2026-11-29): arrows at the nodules — the record
 
 The user asked whether version 1 was clinically reasonable. Three points were not, and version 2 (user: "yeah")
 changes them. The numbers, planes, box, windows and colours are those of version 1.
@@ -84,6 +99,8 @@ are my visual reading of the reference, not a radiologist's.
   Derived from `../peds_af12_lead_fig_20261111/fig_peds_prepost_format.py`; the arrow rule is that of
   `../diffmask_af16_masks_20261111/fig_masks_record_format.py --arrow_mode own`, with distances in mm because the
   voxels here are 0.7 x 0.7 x 1.35 mm.
+- `save_record_set.py` — copies the full volumes behind the figure into the record's server folder and checks them
+  against the figure's record JSON; writes the fixed-name copies and `RECORD.md`.
 - `probe_nodules.py` — lists the T2* signal voids inside the zoom box and which planes cut them (the source of
   `LESIONS` in the figure script).
 - `figures/peds_af12_optimal_46_149_171_T1w_T2s_lesionarrow_preview.jpg` — 2400-pixel preview of version 2;
