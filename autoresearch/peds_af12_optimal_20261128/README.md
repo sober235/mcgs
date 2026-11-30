@@ -19,6 +19,40 @@ Then the corresponding original data and the 600 dpi pdf are saved to this GPU s
     each equal to the SHA-256 in the figure's record JSON (`save_record_set.py`).
 - Still open, the user's to decide: planes through lesion A for the coronal / sagittal rows; "GT" or "Reference".
 
+## Version 3 (2026-11-30): the planes through nodule A
+
+User, 2026-11-30, on the two points left open in the record: "Still use GT to draw the section passing through
+nodule A." -> the column name "GT" stays; the coronal and the sagittal plane now pass through nodule A.
+
+- Planes: transverse 46 / coronal 166 / sagittal 174. 166 and 174 are the planes nearest the centre of nodule A
+  (RO 165.6 / PE 173.9); they were chosen on that, not on the ranking. All three planes now cut the same nodule;
+  the transverse and the sagittal plane also cut lesion B, which is marked there too. A third T2* void in the lower
+  right of the sagittal box (RO 174 / PE 172.5 / SPE 51) is not marked: its nature is unknown.
+- Everything else is version 2: box, windows, colours, arrow rule, title without a side, "consistent with".
+- MC-GS is first on PSNR, SSIM and NMSE in all six rows among the eleven drawn methods (18 of 18); the 110 drawn
+  PSNR / SSIM values that the topic's per-slice record holds equal it (difference 0).
+
+| plane | contrast | MC-GS PSNR (dB) | lead over the drawn GS-single (dB) | lead over the best of all single runs (dB) |
+|---|---|---|---|---|
+| transverse 46 | T1w | 39.813 | +0.051 | +0.040 |
+| transverse 46 | T2* | 34.739 | +0.220 | +0.220 |
+| coronal 166 | T1w | 39.489 | +0.006 | +0.002 |
+| coronal 166 | T2* | 33.964 | +0.078 | +0.078 |
+| sagittal 174 | T1w | 39.302 | +0.001 | **-0.010** |
+| sagittal 174 | T2* | 34.049 | +0.168 | +0.168 |
+
+  On sagittal 174 T1w MC-GS leads the drawn GS-single by 0.001 dB and is 0.010 dB behind another GS-single run of
+  the topic that is not drawn (`run:p5_single_T1w_n96_i6000`). These are ties, not differences.
+- Files: `figures/peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow.png` (200 dpi, local), `..._preview.jpg`,
+  `figures/record_..._46_166_174_..._lesionarrow.json`, `figures/MANIFEST_v3.json`; server
+  `.../mcgs_peds_af12_optimal_20261128/v3_through_nodule_A_46_166_174/` (600-dpi PDF with 218 panels at 600 ppi and
+  embedded fonts, 600-dpi PNG, drawn slices, record, script). Its 24 volumes are the ones already saved in
+  `v2_lesion_arrows_46_149_171/recon_data/` (same SHA-256), so the original data were not copied a second time.
+- Run: `gpu.py run --cpu -- @python autoresearch/peds_af12_optimal_20261128/fig_peds_optimal.py --slices 46 166 174
+  --what "three planes through the same ventricular-wall nodule, consistent with a subependymal nodule"`.
+- Status: drawn at the user's instruction; the user-designated record is still version 2 until the user says that
+  version 3 replaces it.
+
 ## What it shows
 
 - Data: one 16-year-old patient with tuberous sclerosis (TSC), T1w + T2*, acceleration factor 12 (2635 of 31616

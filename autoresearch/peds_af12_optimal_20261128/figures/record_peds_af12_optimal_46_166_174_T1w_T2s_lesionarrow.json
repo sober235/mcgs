@@ -1,0 +1,889 @@
+{
+  "topic": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro",
+  "format": "plain-scan / enhanced record format (zoom rows, single bars) in the optimal look",
+  "mcgs_key": "gs_joint_p5",
+  "single_key": {
+    "T1w": "gs_single_p3f",
+    "T2s": "gs_single_ar"
+  },
+  "slices": {
+    "transverse": 46,
+    "coronal": 166,
+    "sagittal": 174
+  },
+  "volumes": {
+    "T1w": {
+      "ZF": {
+        "key": "zf",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/zf_T1w_complex.npy",
+        "sha256": "8c30b78db725fb465da76accd402551cffa181c1d69450c728497e1c2a8de353"
+      },
+      "CG-SENSE": {
+        "key": "cgsense",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/cgsense_T1w_complex.npy",
+        "sha256": "a79c12275d4ce9dc57df294c206269423426dfae0b0ad476d134dcd9023d572f"
+      },
+      "CS-SENSE": {
+        "key": "cssense_o200",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/cssense_o200_lam0.00035_T1w_complex.npy",
+        "sha256": "55e69eafd89ccd916a770e07baeeb149acf94af160464771fcd3589d6d75d57e"
+      },
+      "Joint SENSE": {
+        "key": "jcssense",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/jcssense_o200_lam0.0007_T1w_complex.npy",
+        "sha256": "4c8897c22ebd05902126a48c4a216fe1370e143df5cba6dc14658ef2dfe12f12"
+      },
+      "L1-SPIRiT": {
+        "key": "spirit",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/spirit_full24_ks5_lam0.00025_T1w_complex.npy",
+        "sha256": "a8335ffbe6169945fe9883afb43da5d8e87f2f9054ddaf1b3eb19430177ff9ae"
+      },
+      "ZS-SSDU": {
+        "key": "zsssdu",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/zsssdu_T1w_complex.npy",
+        "sha256": "8d60bf35ce0571f9c98f09ddb7990137feeb9805f3caa4b2d9f37e89dd8b9398"
+      },
+      "3D-DIP": {
+        "key": "dip",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/dip_T1w_complex.npy",
+        "sha256": "e099fc4ac6bf2e2908b231318b58b532c33cc2f3c5bebd3ed0cb61425d08114e"
+      },
+      "3D-INR": {
+        "key": "inr",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/inr_T1w_complex.npy",
+        "sha256": "c8cd5529e7505859f3effde4c6639f9eb309a1d7e093c3d22b6129fdc3a2310b"
+      },
+      "MC-INR": {
+        "key": "mcinr",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/mcinr_T1w_complex.npy",
+        "sha256": "f6a49fc68781aaac29622b62807922d49c88bbf561f5e7891a6767f49e3b24b1"
+      },
+      "GS-single": {
+        "key": "gs_single_p3f",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/gs_single_p3f_T1w_mag.npy",
+        "sha256": "045ba0a8559dcabf14d52d5caee71d4020f7a60a15e744e0c178168fd68ea475"
+      },
+      "MC-GS": {
+        "key": "gs_joint_p5",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/gs_joint_p5_T1w_mag.npy",
+        "sha256": "015ef92c2478d674b61c8ccd88d36560b86db6429c1929921b7e7302cd07c3c2"
+      }
+    },
+    "T2s": {
+      "ZF": {
+        "key": "zf",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/zf_T2s_complex.npy",
+        "sha256": "776df3f9111711d9c8476e9c4d60923c46acd208db3797f541d0fe24cbe6b290"
+      },
+      "CG-SENSE": {
+        "key": "cgsense",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/cgsense_T2s_complex.npy",
+        "sha256": "40bce351cf8f8bf6cf7d13c365106c39dbb64302c0d9632d0c3772554b62f474"
+      },
+      "CS-SENSE": {
+        "key": "cssense_o200",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/cssense_o200_lam0.001_T2s_complex.npy",
+        "sha256": "d4af67fe49f8dde1afa7d1bd9ad419cf3a86213121cae77c708d418333f1c08a"
+      },
+      "Joint SENSE": {
+        "key": "jcssense",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/jcssense_o200_lam0.0014_T2s_complex.npy",
+        "sha256": "fdc363781108c66437cfe9a068e6689ac4b4cb58ab199264218ac878f485b1e5"
+      },
+      "L1-SPIRiT": {
+        "key": "spirit",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/spirit_full24_ks3_lam0.0005_T2s_complex.npy",
+        "sha256": "d1b0eeb7885a7eb861a0c7dd64e10a88c970cb5aefa712e1c4db89b085509d17"
+      },
+      "ZS-SSDU": {
+        "key": "zsssdu",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/zsssdu_T2s_complex.npy",
+        "sha256": "73e76817284d2832dcb0678edbc921cd81062cd53e9f726ea52989a7fa62d898"
+      },
+      "3D-DIP": {
+        "key": "dip",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/dip_T2s_complex.npy",
+        "sha256": "aca3b6efd9f00556c575b4b5657d78320058f7dfc879a2b1dc9d5d088c149b94"
+      },
+      "3D-INR": {
+        "key": "inr",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/inr_T2s_complex.npy",
+        "sha256": "1858f44a7d861abffe3ab236ea75f622514af58c9a45257de5e4fc64d9a49499"
+      },
+      "MC-INR": {
+        "key": "mcinr",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/mcinr_T2s_complex.npy",
+        "sha256": "94eecbd5c4c2134f12c76993b4df474b662d83e425ec5e4e9698f8b3ad4e36fb"
+      },
+      "GS-single": {
+        "key": "gs_single_ar",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/gs_single_ar_T2s_mag.npy",
+        "sha256": "a3dd1a4fe99c61279f780363f2c07f106295e7b8e550a0368e1de09b44401089"
+      },
+      "MC-GS": {
+        "key": "gs_joint_p5",
+        "path": "/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro/recon/gs_joint_p5_T2s_mag.npy",
+        "sha256": "613eeb72658b5f7fe9eef9f6e69fc029bbf567be39410b403f01589bcc421f7d"
+      }
+    }
+  },
+  "gt_sha256": {
+    "T1w": "72d8d19a519ee7347d484e4538a6c248f3e8160d4af73b0481a7cc7c93a2795f",
+    "T2s": "db1bb3f50f4516ff095b161c2867c6ed59599d17d47b57523f55dd6032aa3343"
+  },
+  "rows": [
+    {
+      "plane": "Transverse",
+      "index": 46,
+      "contrast": "T1w",
+      "numbers": {
+        "ZF": {
+          "psnr": 26.076821276205827,
+          "ssim": 0.7589798469835507,
+          "nmse": 0.048820966139082336
+        },
+        "CG-SENSE": {
+          "psnr": 35.64049489470981,
+          "ssim": 0.9173293881621929,
+          "nmse": 0.005398076161846926
+        },
+        "CS-SENSE": {
+          "psnr": 38.817407759056834,
+          "ssim": 0.9563322214543769,
+          "nmse": 0.0025974531401142414
+        },
+        "Joint SENSE": {
+          "psnr": 38.17737551378375,
+          "ssim": 0.9505144126836763,
+          "nmse": 0.003009892230048306
+        },
+        "L1-SPIRiT": {
+          "psnr": 39.00042653038218,
+          "ssim": 0.9500810498176321,
+          "nmse": 0.002490266602419348
+        },
+        "ZS-SSDU": {
+          "psnr": 38.32262532983111,
+          "ssim": 0.9590171624273779,
+          "nmse": 0.0029108911401445293
+        },
+        "3D-DIP": {
+          "psnr": 32.39616059423706,
+          "ssim": 0.898013883949606,
+          "nmse": 0.011393900900036263
+        },
+        "3D-INR": {
+          "psnr": 31.93437433871129,
+          "ssim": 0.8338997329831536,
+          "nmse": 0.012672172127526183
+        },
+        "MC-INR": {
+          "psnr": 34.045024098247325,
+          "ssim": 0.8524774819918743,
+          "nmse": 0.0077944609825551705
+        },
+        "GS-single": {
+          "psnr": 39.76197581040281,
+          "ssim": 0.9636615508522441,
+          "nmse": 0.00208973355460388
+        },
+        "MC-GS": {
+          "psnr": 39.81262447490415,
+          "ssim": 0.9644123840090134,
+          "nmse": 0.0020655040446112822
+        }
+      },
+      "best": {
+        "psnr": "MC-GS",
+        "ssim": "MC-GS",
+        "nmse": "MC-GS"
+      },
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      },
+      "mcgs_margin": {
+        "psnr": 0.0506486645013382,
+        "ssim": 0.0007508331567692705,
+        "nmse": 2.422950999259781e-05
+      },
+      "best_other": {
+        "psnr": "GS-single",
+        "ssim": "GS-single",
+        "nmse": "GS-single"
+      },
+      "window": 0.9569766955375691,
+      "text_corner": "tl"
+    },
+    {
+      "plane": "Transverse",
+      "index": 46,
+      "contrast": "T2s",
+      "numbers": {
+        "ZF": {
+          "psnr": 24.435812712981058,
+          "ssim": 0.6017929002250213,
+          "nmse": 0.0681357356024232
+        },
+        "CG-SENSE": {
+          "psnr": 31.775013357858235,
+          "ssim": 0.815509741233728,
+          "nmse": 0.012573462315732833
+        },
+        "CS-SENSE": {
+          "psnr": 33.66979779977933,
+          "ssim": 0.8729232295607408,
+          "nmse": 0.008127864227585801
+        },
+        "Joint SENSE": {
+          "psnr": 33.78299608626461,
+          "ssim": 0.8750981932582843,
+          "nmse": 0.00791874962484691
+        },
+        "L1-SPIRiT": {
+          "psnr": 33.004665457854905,
+          "ssim": 0.8425745554794497,
+          "nmse": 0.009473046617300068
+        },
+        "ZS-SSDU": {
+          "psnr": 33.84221429770403,
+          "ssim": 0.8764269448061475,
+          "nmse": 0.007811506356632424
+        },
+        "3D-DIP": {
+          "psnr": 29.383321898096405,
+          "ssim": 0.7122737923630127,
+          "nmse": 0.02180841136226329
+        },
+        "3D-INR": {
+          "psnr": 28.474412129735565,
+          "ssim": 0.6480403111094748,
+          "nmse": 0.026885307452474496
+        },
+        "MC-INR": {
+          "psnr": 30.13858401129471,
+          "ssim": 0.7398666229437599,
+          "nmse": 0.01832727173702263
+        },
+        "GS-single": {
+          "psnr": 34.51816390758588,
+          "ssim": 0.8804735591581441,
+          "nmse": 0.006685591384838449
+        },
+        "MC-GS": {
+          "psnr": 34.73855473914067,
+          "ssim": 0.8875437093885005,
+          "nmse": 0.006354783311611087
+        }
+      },
+      "best": {
+        "psnr": "MC-GS",
+        "ssim": "MC-GS",
+        "nmse": "MC-GS"
+      },
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      },
+      "mcgs_margin": {
+        "psnr": 0.22039083155478778,
+        "ssim": 0.007070150230356398,
+        "nmse": 0.0003308080732273618
+      },
+      "best_other": {
+        "psnr": "GS-single",
+        "ssim": "GS-single",
+        "nmse": "GS-single"
+      },
+      "window": 0.9620792934894568,
+      "text_corner": "tl"
+    },
+    {
+      "plane": "Coronal",
+      "index": 166,
+      "contrast": "T1w",
+      "numbers": {
+        "ZF": {
+          "psnr": 23.90776244689045,
+          "ssim": 0.6646806243621499,
+          "nmse": 0.09596735733751334
+        },
+        "CG-SENSE": {
+          "psnr": 34.413447349233486,
+          "ssim": 0.9222288395152018,
+          "nmse": 0.008541911067215404
+        },
+        "CS-SENSE": {
+          "psnr": 38.07265628572676,
+          "ssim": 0.9547146776714232,
+          "nmse": 0.0036781899368762286
+        },
+        "Joint SENSE": {
+          "psnr": 37.08513455655783,
+          "ssim": 0.9464804288736245,
+          "nmse": 0.004617281202010872
+        },
+        "L1-SPIRiT": {
+          "psnr": 38.251711014035024,
+          "ssim": 0.9503584149799901,
+          "nmse": 0.0035296259119333923
+        },
+        "ZS-SSDU": {
+          "psnr": 36.2318640022759,
+          "ssim": 0.9535714681381247,
+          "nmse": 0.005619703212309435
+        },
+        "3D-DIP": {
+          "psnr": 29.249859462588788,
+          "ssim": 0.8455276692922195,
+          "nmse": 0.028048770835956912
+        },
+        "3D-INR": {
+          "psnr": 31.428517042886632,
+          "ssim": 0.8233161360090172,
+          "nmse": 0.016984316575019004
+        },
+        "MC-INR": {
+          "psnr": 33.729733871324036,
+          "ssim": 0.8813823034429528,
+          "nmse": 0.00999830528707473
+        },
+        "GS-single": {
+          "psnr": 39.48328555699297,
+          "ssim": 0.9640257431773142,
+          "nmse": 0.0026580994448949305
+        },
+        "MC-GS": {
+          "psnr": 39.48908993531142,
+          "ssim": 0.9646525495092136,
+          "nmse": 0.002654549248014532
+        }
+      },
+      "best": {
+        "psnr": "MC-GS",
+        "ssim": "MC-GS",
+        "nmse": "MC-GS"
+      },
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      },
+      "mcgs_margin": {
+        "psnr": 0.005804378318451597,
+        "ssim": 0.0006268063318994876,
+        "nmse": 3.5501968803984367e-06
+      },
+      "best_other": {
+        "psnr": "GS-single",
+        "ssim": "GS-single",
+        "nmse": "GS-single"
+      },
+      "window": 1.0587186497449863,
+      "text_corner": "bl"
+    },
+    {
+      "plane": "Coronal",
+      "index": 166,
+      "contrast": "T2s",
+      "numbers": {
+        "ZF": {
+          "psnr": 21.975237077328828,
+          "ssim": 0.521898453819378,
+          "nmse": 0.12719564609588094
+        },
+        "CG-SENSE": {
+          "psnr": 30.111014465034145,
+          "ssim": 0.8049558222190755,
+          "nmse": 0.01953864791033435
+        },
+        "CS-SENSE": {
+          "psnr": 32.498449565192736,
+          "ssim": 0.8664053688399205,
+          "nmse": 0.011275894319184061
+        },
+        "Joint SENSE": {
+          "psnr": 32.4581871775931,
+          "ssim": 0.8655915129402916,
+          "nmse": 0.011380916464535791
+        },
+        "L1-SPIRiT": {
+          "psnr": 31.293958378951157,
+          "ssim": 0.8250592859915075,
+          "nmse": 0.014879903527635074
+        },
+        "ZS-SSDU": {
+          "psnr": 32.22788900400502,
+          "ssim": 0.872964178001517,
+          "nmse": 0.012000713093876066
+        },
+        "3D-DIP": {
+          "psnr": 28.39256046727632,
+          "ssim": 0.7040675518837527,
+          "nmse": 0.029022839937386795
+        },
+        "3D-INR": {
+          "psnr": 28.22372583963064,
+          "ssim": 0.6748197520820259,
+          "nmse": 0.030173338813876672
+        },
+        "MC-INR": {
+          "psnr": 28.646123606664755,
+          "ssim": 0.7318089994323019,
+          "nmse": 0.027376857331574654
+        },
+        "GS-single": {
+          "psnr": 33.886733531937146,
+          "ssim": 0.8856294648892299,
+          "nmse": 0.0081907298146355
+        },
+        "MC-GS": {
+          "psnr": 33.964305816813415,
+          "ssim": 0.8900375360239327,
+          "nmse": 0.00804572846933909
+        }
+      },
+      "best": {
+        "psnr": "MC-GS",
+        "ssim": "MC-GS",
+        "nmse": "MC-GS"
+      },
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      },
+      "mcgs_margin": {
+        "psnr": 0.07757228487626833,
+        "ssim": 0.004408071134702762,
+        "nmse": 0.00014500134529641003
+      },
+      "best_other": {
+        "psnr": "GS-single",
+        "ssim": "GS-single",
+        "nmse": "GS-single"
+      },
+      "window": 1.0658876150846468,
+      "text_corner": "bl"
+    },
+    {
+      "plane": "Sagittal",
+      "index": 174,
+      "contrast": "T1w",
+      "numbers": {
+        "ZF": {
+          "psnr": 26.04957612603561,
+          "ssim": 0.7110797168387918,
+          "nmse": 0.06631940436166017
+        },
+        "CG-SENSE": {
+          "psnr": 34.9831401207779,
+          "ssim": 0.9179104321407572,
+          "nmse": 0.008477820509230648
+        },
+        "CS-SENSE": {
+          "psnr": 38.03177539796879,
+          "ssim": 0.9496332394767127,
+          "nmse": 0.004201657906425368
+        },
+        "Joint SENSE": {
+          "psnr": 37.10956565832221,
+          "ssim": 0.9403808109585094,
+          "nmse": 0.005195671249760176
+        },
+        "L1-SPIRiT": {
+          "psnr": 38.2996886112898,
+          "ssim": 0.948484843660582,
+          "nmse": 0.00395029353932202
+        },
+        "ZS-SSDU": {
+          "psnr": 37.40274613876476,
+          "ssim": 0.9516190506087528,
+          "nmse": 0.004856502489903913
+        },
+        "3D-DIP": {
+          "psnr": 31.796923310357258,
+          "ssim": 0.8638386381619628,
+          "nmse": 0.017656552031706216
+        },
+        "3D-INR": {
+          "psnr": 30.622898716251242,
+          "ssim": 0.7863769370506529,
+          "nmse": 0.023137069864939522
+        },
+        "MC-INR": {
+          "psnr": 34.512370960002265,
+          "ssim": 0.8771489225118735,
+          "nmse": 0.009448462279633236
+        },
+        "GS-single": {
+          "psnr": 39.30069298389141,
+          "ssim": 0.9602291267183654,
+          "nmse": 0.0031371041063924434
+        },
+        "MC-GS": {
+          "psnr": 39.301859976021476,
+          "ssim": 0.9608097496245076,
+          "nmse": 0.0031362612488085267
+        }
+      },
+      "best": {
+        "psnr": "MC-GS",
+        "ssim": "MC-GS",
+        "nmse": "MC-GS"
+      },
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      },
+      "mcgs_margin": {
+        "psnr": 0.0011669921300665465,
+        "ssim": 0.0005806229061422474,
+        "nmse": 8.428575839166709e-07
+      },
+      "best_other": {
+        "psnr": "GS-single",
+        "ssim": "GS-single",
+        "nmse": "GS-single"
+      },
+      "window": 0.9101114350396371,
+      "text_corner": "bl"
+    },
+    {
+      "plane": "Sagittal",
+      "index": 174,
+      "contrast": "T2s",
+      "numbers": {
+        "ZF": {
+          "psnr": 23.21587707555197,
+          "ssim": 0.5602873488589528,
+          "nmse": 0.09964694706150204
+        },
+        "CG-SENSE": {
+          "psnr": 30.214975267238934,
+          "ssim": 0.8059022174401153,
+          "nmse": 0.01988630877153337
+        },
+        "CS-SENSE": {
+          "psnr": 32.507445404677476,
+          "ssim": 0.8592342009231659,
+          "nmse": 0.011730247205234537
+        },
+        "Joint SENSE": {
+          "psnr": 32.592629652940765,
+          "ssim": 0.8621314853570937,
+          "nmse": 0.011502407244098822
+        },
+        "L1-SPIRiT": {
+          "psnr": 31.699766609760825,
+          "ssim": 0.8273598046778011,
+          "nmse": 0.014127816457379313
+        },
+        "ZS-SSDU": {
+          "psnr": 32.80194611226866,
+          "ssim": 0.868009009605964,
+          "nmse": 0.010961174554297876
+        },
+        "3D-DIP": {
+          "psnr": 28.79228480301035,
+          "ssim": 0.689378026225651,
+          "nmse": 0.027594544192718437
+        },
+        "3D-INR": {
+          "psnr": 27.219349230832886,
+          "ssim": 0.6166000441871392,
+          "nmse": 0.039638460793538624
+        },
+        "MC-INR": {
+          "psnr": 29.297478488855603,
+          "ssim": 0.7480648417825324,
+          "nmse": 0.024564269653496718
+        },
+        "GS-single": {
+          "psnr": 33.88134095028599,
+          "ssim": 0.8773835986207974,
+          "nmse": 0.008549045136696458
+        },
+        "MC-GS": {
+          "psnr": 34.048939728459324,
+          "ssim": 0.8847222583760721,
+          "nmse": 0.008225413360389022
+        }
+      },
+      "best": {
+        "psnr": "MC-GS",
+        "ssim": "MC-GS",
+        "nmse": "MC-GS"
+      },
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      },
+      "mcgs_margin": {
+        "psnr": 0.16759877817333546,
+        "ssim": 0.007338659755274701,
+        "nmse": 0.0003236317763074363
+      },
+      "best_other": {
+        "psnr": "GS-single",
+        "ssim": "GS-single",
+        "nmse": "GS-single"
+      },
+      "window": 0.9798771098735952,
+      "text_corner": "bl"
+    }
+  ],
+  "zoom_box": {
+    "centre_ro_pe_spe": [
+      157,
+      171,
+      46
+    ],
+    "extent_voxels": [
+      48,
+      48,
+      24
+    ],
+    "extent_mm": [
+      33.599999999999994,
+      33.599999999999994,
+      32.400000000000006
+    ]
+  },
+  "check": {
+    "n_compared": 110,
+    "max_abs_diff": {
+      "psnr": 0.0,
+      "ssim": 0.0
+    },
+    "tolerance": {
+      "psnr": 1e-06,
+      "ssim": 1e-07
+    }
+  },
+  "arrows": [
+    {
+      "plane": "Transverse",
+      "index": 46,
+      "lesion": "A",
+      "centre_ro_pe_spe": [
+        165.6,
+        173.9,
+        46.5
+      ],
+      "centre_crop_xy": [
+        26.900000000000006,
+        32.599999999999994
+      ],
+      "tail_deg": -40.0,
+      "rim_mm": 3.2,
+      "tip_axes_fraction": [
+        0.6437899469637123,
+        0.24919879907747255
+      ],
+      "tail_axes_fraction": [
+        0.803382539280166,
+        0.11528471372611021
+      ]
+    },
+    {
+      "plane": "Transverse",
+      "index": 46,
+      "lesion": "B",
+      "centre_ro_pe_spe": [
+        147.7,
+        172.8,
+        44.7
+      ],
+      "centre_crop_xy": [
+        25.80000000000001,
+        14.699999999999989
+      ],
+      "tail_deg": 135.0,
+      "rim_mm": 1.8,
+      "tip_axes_fraction": [
+        0.510035946245959,
+        0.7212140537540415
+      ],
+      "tail_axes_fraction": [
+        0.3627220334987616,
+        0.8685279665012389
+      ]
+    },
+    {
+      "plane": "Coronal",
+      "index": 166,
+      "lesion": "A",
+      "centre_ro_pe_spe": [
+        165.6,
+        173.9,
+        46.5
+      ],
+      "centre_crop_xy": [
+        26.900000000000006,
+        12.5
+      ],
+      "tail_deg": 60.0,
+      "rim_mm": 3.2,
+      "tip_axes_fraction": [
+        0.6184523809523811,
+        0.5438667065466113
+      ],
+      "tail_axes_fraction": [
+        0.7226190476190477,
+        0.7309709604506565
+      ]
+    },
+    {
+      "plane": "Sagittal",
+      "index": 174,
+      "lesion": "A",
+      "centre_ro_pe_spe": [
+        165.6,
+        173.9,
+        46.5
+      ],
+      "centre_crop_xy": [
+        32.599999999999994,
+        12.5
+      ],
+      "tail_deg": 90.0,
+      "rim_mm": 3.2,
+      "tip_axes_fraction": [
+        0.6895833333333332,
+        0.5570987654320988
+      ],
+      "tail_axes_fraction": [
+        0.6895833333333332,
+        0.7731481481481481
+      ]
+    },
+    {
+      "plane": "Sagittal",
+      "index": 174,
+      "lesion": "B",
+      "centre_ro_pe_spe": [
+        147.7,
+        172.8,
+        44.7
+      ],
+      "centre_crop_xy": [
+        14.699999999999989,
+        10.700000000000003
+      ],
+      "tail_deg": 90.0,
+      "rim_mm": 2.2,
+      "tip_axes_fraction": [
+        0.31666666666666643,
+        0.6012345679012344
+      ],
+      "tail_axes_fraction": [
+        0.31666666666666643,
+        0.8172839506172838
+      ]
+    }
+  ],
+  "arrow_rule": {
+    "mode": "lesion",
+    "on": "zoom",
+    "lesions": [
+      {
+        "name": "A",
+        "centre": [
+          165.6,
+          173.9,
+          46.5
+        ],
+        "extent": [
+          [
+            163,
+            169
+          ],
+          [
+            172,
+            178
+          ],
+          [
+            45,
+            48
+          ]
+        ],
+        "arrows": {
+          "Transverse": {
+            "tail_deg": -40.0,
+            "rim_mm": 3.2
+          },
+          "Coronal": {
+            "tail_deg": 60.0,
+            "rim_mm": 3.2
+          },
+          "Sagittal": {
+            "tail_deg": 90.0,
+            "rim_mm": 3.2
+          }
+        }
+      },
+      {
+        "name": "B",
+        "centre": [
+          147.7,
+          172.8,
+          44.7
+        ],
+        "extent": [
+          [
+            143,
+            150
+          ],
+          [
+            168,
+            176
+          ],
+          [
+            44,
+            46
+          ]
+        ],
+        "arrows": {
+          "Transverse": {
+            "tail_deg": 135.0,
+            "rim_mm": 1.8
+          },
+          "Coronal": {
+            "tail_deg": 105.0,
+            "rim_mm": 2.3
+          },
+          "Sagittal": {
+            "tail_deg": 90.0,
+            "rim_mm": 2.2
+          }
+        }
+      }
+    ],
+    "arrow_len_mm": 7.0,
+    "note": "positions read from the reference volumes (T2* signal voids at the ventricular wall, probe_nodules.py); visual, not a radiological reading; for display only"
+  },
+  "error_display": {
+    "vmax": 0.08,
+    "cmap": "inferno"
+  },
+  "mcgs_first_on_every_row_and_metric": true,
+  "figure": "peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow.png",
+  "figure_inches": [
+    32.615,
+    21.685483500417714
+  ],
+  "figure_hi": {
+    "png": "peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow_600dpi.png",
+    "pdf": "peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow_600dpi.pdf",
+    "px": [
+      19569,
+      13011
+    ],
+    "dpi": 600
+  }
+}

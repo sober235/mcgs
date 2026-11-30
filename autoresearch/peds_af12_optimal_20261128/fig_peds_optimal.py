@@ -300,13 +300,16 @@ def odd(n):
 
 # The two T2* signal voids at the wall of the lateral ventricle inside the zoom box (probe_nodules.py: components of
 # T2* < 0.5 x the box median in the reference; centre and extent in volume voxels RO, PE, SPE). Visual, not a
-# radiological reading. A: ring on T1w + round void on T2*, 40 mm3 -- cut by the transverse plane only. B: void of
-# 32 mm3 without a T1w ring -- the one that all three planes of the paper's set cut. Per plane that cuts a lesion:
-# the direction of the arrow tail seen from the lesion centre (degrees on the page, 0 = right, 90 = up) and the
-# distance from the centre at which the arrow head stops (the rim).
+# radiological reading. A: ring on T1w + round void on T2*, 40 mm3. B: void of 32 mm3 without a T1w ring. A plane
+# cuts a lesion if its index lies inside the lesion's extent along the plane's axis:
+#   planes 46 / 149 / 171 (version 2, the paper's set): transverse A + B, coronal B, sagittal B
+#   planes 46 / 166 / 174 (version 3, user 2026-11-30: through nodule A): transverse A + B, coronal A, sagittal A + B
+# Per plane: the direction of the arrow tail seen from the lesion centre (degrees on the page, 0 = right, 90 = up)
+# and the distance from the centre at which the arrow head stops (the rim).
 LESIONS = [
     dict(name="A", centre=(165.6, 173.9, 46.5), extent=((163, 169), (172, 178), (45, 48)),
-         arrows={"Transverse": dict(tail_deg=-40.0, rim_mm=3.2)}),
+         arrows={"Transverse": dict(tail_deg=-40.0, rim_mm=3.2), "Coronal": dict(tail_deg=60.0, rim_mm=3.2),
+                 "Sagittal": dict(tail_deg=90.0, rim_mm=3.2)}),
     dict(name="B", centre=(147.7, 172.8, 44.7), extent=((143, 150), (168, 176), (44, 46)),
          arrows={"Transverse": dict(tail_deg=135.0, rim_mm=1.8), "Coronal": dict(tail_deg=105.0, rim_mm=2.3),
                  "Sagittal": dict(tail_deg=90.0, rim_mm=2.2)}),
@@ -321,10 +324,8 @@ if ARROW and args.arrow_mode == "lesion":
         bh_mm, bw_mm = phys(axis, (z["h"], z["w"]))
         r["arrow_lesion"] = []
         for L in LESIONS:
-            cut = L["extent"][axis][0] <= r["idx"] <= L["extent"][axis][1]
-            assert cut == (r["pname"] in L["arrows"]), f"lesion {L['name']}: {r['pname']} {r['idx']} cut = {cut}, but arrows = {list(L['arrows'])}"
-            if not cut:
-                continue
+            if not L["extent"][axis][0] <= r["idx"] <= L["extent"][axis][1]:
+                continue                                              # this plane does not cut the lesion
             spec, p3 = L["arrows"][r["pname"]], L["centre"]
             fx, fy = (p3[ca] - z["x0"] + 0.5) / z["w"], 1 - (p3[ra] - z["y0"] + 0.5) / z["h"]
             u = np.array([np.cos(np.deg2rad(spec["tail_deg"])), np.sin(np.deg2rad(spec["tail_deg"]))])
@@ -339,7 +340,8 @@ if ARROW and args.arrow_mode == "lesion":
                                              tip_axes_fraction=list(tip), tail_axes_fraction=list(tail)))
         assert r["arrow_lesion"], f"{r['pname']} {r['idx']}: no lesion of LESIONS is cut by this plane"
         if r["c"] == CONTRASTS[0]:
-            log(f"  arrows {r['pname']:<10} {r['idx']}: {len(r['arrow_lesion'])} lesion(s), the same in all panels of both contrasts")
+            cut_ = [L["name"] for L in LESIONS if L["extent"][axis][0] <= r["idx"] <= L["extent"][axis][1]]
+            log(f"  arrows {r['pname']:<10} {r['idx']}: lesion(s) {' + '.join(cut_)}, the same in all panels of both contrasts")
     record["arrow_rule"] = dict(mode="lesion", on="zoom", lesions=LESIONS, arrow_len_mm=args.arrow_len_mm,
                                 note="positions read from the reference volumes (T2* signal voids at the ventricular wall, "
                                      "probe_nodules.py); visual, not a radiological reading; for display only")
@@ -634,8 +636,9 @@ if args.out_dir:
             files[f.name] = dict(bytes=f.stat().st_size, sha256=sha(f))
     files[hi_png].update(px=hi_px, dpi=args.hi_dpi)
     files[hi_pdf].update(image_dpi=args.hi_dpi, text="vector (TrueType embedded)")
-    man = dict(what="pediatric TSC T1w + T2* AF12 (Peds_TSC_MTP_AF12_retro): the paper's lesion planes "
-                    f"transverse {t_} / coronal {c_} / sagittal {s_} in the optimal-result look "
+    man = dict(what="pediatric TSC T1w + T2* AF12 (Peds_TSC_MTP_AF12_retro): "
+                    + ("the paper's lesion planes " if slices == [46, 149, 171] else "planes ")
+                    + f"transverse {t_} / coronal {c_} / sagittal {s_} in the optimal-result look "
                     f"({args.err_cmap} [0, {args.err_vmax:g}], zoom-box arrows "
                     + ("at the nodules, the same in all panels)" if args.arrow_mode == "lesion" else "at each panel's own largest error)"),
                note=args.note, columns=["GT"] + LABELS, zoom_box=record["zoom_box"], gt_sha256=record["gt_sha256"],

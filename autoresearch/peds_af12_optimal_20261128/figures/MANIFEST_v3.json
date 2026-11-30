@@ -1,0 +1,138 @@
+{
+  "what": "pediatric TSC T1w + T2* AF12 (Peds_TSC_MTP_AF12_retro): planes transverse 46 / coronal 166 / sagittal 174 in the optimal-result look (inferno [0, 0.08], zoom-box arrows at the nodules, the same in all panels)",
+  "note": "user 2026-11-30 (session Children): 'Still use GT to draw the section passing through nodule A' -- version 3: coronal 166 and sagittal 174 pass through nodule A (version 2: coronal 149 / sagittal 171, the paper's set, through lesion B); column name GT kept; slices chosen as the planes nearest the centre of nodule A (RO 165.6 / PE 173.9), not by ranking",
+  "columns": [
+    "GT",
+    "ZF",
+    "CG-SENSE",
+    "CS-SENSE",
+    "Joint SENSE",
+    "L1-SPIRiT",
+    "ZS-SSDU",
+    "3D-DIP",
+    "3D-INR",
+    "MC-INR",
+    "GS-single",
+    "MC-GS"
+  ],
+  "zoom_box": {
+    "centre_ro_pe_spe": [
+      157,
+      171,
+      46
+    ],
+    "extent_voxels": [
+      48,
+      48,
+      24
+    ],
+    "extent_mm": [
+      33.599999999999994,
+      33.599999999999994,
+      32.400000000000006
+    ]
+  },
+  "gt_sha256": {
+    "T1w": "72d8d19a519ee7347d484e4538a6c248f3e8160d4af73b0481a7cc7c93a2795f",
+    "T2s": "db1bb3f50f4516ff095b161c2867c6ed59599d17d47b57523f55dd6032aa3343"
+  },
+  "per_row": {
+    "Transverse 46 T1w": {
+      "mcgs_psnr": 39.813,
+      "lead_psnr": 0.051,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Transverse 46 T2s": {
+      "mcgs_psnr": 34.739,
+      "lead_psnr": 0.22,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Coronal 166 T1w": {
+      "mcgs_psnr": 39.489,
+      "lead_psnr": 0.006,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Coronal 166 T2s": {
+      "mcgs_psnr": 33.964,
+      "lead_psnr": 0.078,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Sagittal 174 T1w": {
+      "mcgs_psnr": 39.302,
+      "lead_psnr": 0.001,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Sagittal 174 T2s": {
+      "mcgs_psnr": 34.049,
+      "lead_psnr": 0.168,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    }
+  },
+  "mcgs_first_on_every_row_and_metric": true,
+  "volumes": "every column's file and SHA-256: record_peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow.json",
+  "caveats": "one subject; MC-GS and the GS-single arms were tuned on this subject against its reference; the reference is GRAPPA-completed 2x data; the T1w leads are hundredths of a dB",
+  "regenerate": "gpu.py run --cpu -- @python autoresearch/peds_af12_optimal_20261128/fig_peds_optimal.py --slices 46 166 174 --box_center 157 171 46 --err_vmax 0.08 --out_dir <new folder>",
+  "files": {
+    "fig_peds_optimal.py": {
+      "bytes": 39548,
+      "sha256": "99c237c6adc6f50d5372f8afe1173d893819be7cefd5c6e38ad8f9eeaa5a7b7f"
+    },
+    "peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow_600dpi.pdf": {
+      "bytes": 7640081,
+      "sha256": "d60ef8a4ef8e99be25e5522a1b910fb5a8d0af291182b62ef28faa1a059cbe23",
+      "image_dpi": 600,
+      "text": "vector (TrueType embedded)"
+    },
+    "peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow_600dpi.png": {
+      "bytes": 12150560,
+      "sha256": "29b36512db2a716cf8af6ed1fab08ed7e4f12b6827d028a47d0329d127a1af35",
+      "px": [
+        19569,
+        13011
+      ],
+      "dpi": 600
+    },
+    "peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow_data.npz": {
+      "bytes": 14127603,
+      "sha256": "4e830f3684d00daf534ece952c1f55944513c87ebeb1d6354481b3deb175702e"
+    },
+    "peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow_preview.jpg": {
+      "bytes": 1322337,
+      "sha256": "fd94433cb5bb2a8f235634b6b2cc994daeb286941cc724bb3e79c5985d4b82d5"
+    },
+    "record_peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow.json": {
+      "bytes": 24470,
+      "sha256": "90e3af8b36bbc2a116bd65cac1f973f23d5d682282bc31d58f8c690b15a7f2ac"
+    }
+  }
+}

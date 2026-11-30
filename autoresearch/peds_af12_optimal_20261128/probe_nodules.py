@@ -4,8 +4,9 @@ three drawn planes (transverse 46 / coronal 149 / sagittal 171) cut them? Displa
 fig_peds_optimal.py --arrow_mode lesion. Reads the reference volumes only (read-only, CPU); nothing here enters a
 reconstruction.
 
-  gpu.py run --cpu -- @python autoresearch/peds_af12_optimal_20261128/probe_nodules.py
+  gpu.py run --cpu -- @python autoresearch/peds_af12_optimal_20261128/probe_nodules.py [--slices TRA COR SAG]
 """
+import argparse
 import json
 import os
 from pathlib import Path
@@ -21,7 +22,9 @@ art = Path(os.environ.get("MCGS_ARTIFACT_DIR", "probe_out")).resolve()
 art.mkdir(parents=True, exist_ok=True)
 VOXEL = (0.7, 0.7, 1.35)
 CEN, HB = (157, 171, 46), (24, 24, 12)
-SL = (46, 149, 171)                                   # transverse (SPE), coronal (RO), sagittal (PE)
+ap = argparse.ArgumentParser()
+ap.add_argument("--slices", type=int, nargs=3, default=[46, 149, 171], metavar=("TRA", "COR", "SAG"))
+SL = tuple(ap.parse_args().slices)                    # transverse (SPE), coronal (RO), sagittal (PE)
 gt = {c: np.abs(np.load(R / f"recon/gt_{c}_complex.npy")).astype(np.float32) for c in ("T1w", "T2s")}
 lo = [c - h for c, h in zip(CEN, HB)]
 box = tuple(slice(c - h, c + h) for c, h in zip(CEN, HB))
