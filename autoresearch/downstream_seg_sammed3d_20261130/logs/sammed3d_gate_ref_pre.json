@@ -1,0 +1,2178 @@
+{
+ "mode": "gate_ref",
+ "scan": "pre",
+ "kref": 10,
+ "seed": 233,
+ "ckpt": "/home/congcongliu/models/sam-med3d/sam_med3d_turbo.pth",
+ "ckpt_sha256": "899a46d04d3b70f723282ceb489149373558bf0aaba389a346f5ab57da5cdd3c",
+ "sammed3d_repo_commit": "f3de1fa10da98e46f49f176773d2b1e306ba131f",
+ "spacing": 1.5,
+ "crop": 128,
+ "k_max": 5,
+ "interior": 2.0,
+ "clicks": "label-only: deepest voxel, then farthest-point sampling",
+ "support": "truth non-zero support applied to every arm",
+ "postprocess": "none",
+ "rows": [
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "tc",
+   "image": "truth",
+   "k": 1,
+   "click": [
+    [
+     64,
+     66,
+     65
+    ],
+    1
+   ],
+   "vox": 16094,
+   "expert_vox": 23265,
+   "dice_expert": 0.6686653624329887,
+   "hd95_expert": 8.06225774829855
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "tc",
+   "image": "truth",
+   "k": 2,
+   "click": [
+    [
+     72,
+     59,
+     64
+    ],
+    1
+   ],
+   "vox": 19866,
+   "expert_vox": 23265,
+   "dice_expert": 0.7339036887621433,
+   "hd95_expert": 6.4031242374328485
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "tc",
+   "image": "truth",
+   "k": 3,
+   "click": [
+    [
+     68,
+     74,
+     60
+    ],
+    1
+   ],
+   "vox": 23394,
+   "expert_vox": 23265,
+   "dice_expert": 0.7794423369553569,
+   "hd95_expert": 4.898979485566356
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "tc",
+   "image": "truth",
+   "k": 4,
+   "click": [
+    [
+     67,
+     61,
+     53
+    ],
+    0
+   ],
+   "vox": 23549,
+   "expert_vox": 23265,
+   "dice_expert": 0.7933096936813774,
+   "hd95_expert": 4.58257569495584
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "tc",
+   "image": "truth",
+   "k": 5,
+   "click": [
+    [
+     61,
+     60,
+     56
+    ],
+    1
+   ],
+   "vox": 24143,
+   "expert_vox": 23265,
+   "dice_expert": 0.8016368545393182,
+   "hd95_expert": 4.123105625617661
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "tc",
+   "image": "truth",
+   "k": 6,
+   "click": [
+    [
+     72,
+     63,
+     56
+    ],
+    1
+   ],
+   "vox": 25243,
+   "expert_vox": 23265,
+   "dice_expert": 0.7971880926857425,
+   "hd95_expert": 4.358898943540674
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "tc",
+   "image": "truth",
+   "k": 7,
+   "click": [
+    [
+     62,
+     71,
+     55
+    ],
+    0
+   ],
+   "vox": 25051,
+   "expert_vox": 23265,
+   "dice_expert": 0.7967960923917543,
+   "hd95_expert": 4.47213595499958
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "tc",
+   "image": "truth",
+   "k": 8,
+   "click": [
+    [
+     68,
+     51,
+     66
+    ],
+    0
+   ],
+   "vox": 23865,
+   "expert_vox": 23265,
+   "dice_expert": 0.7946106513897729,
+   "hd95_expert": 4.335647292256417
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "tc",
+   "image": "truth",
+   "k": 9,
+   "click": [
+    [
+     74,
+     63,
+     60
+    ],
+    1
+   ],
+   "vox": 23386,
+   "expert_vox": 23265,
+   "dice_expert": 0.7812908619322201,
+   "hd95_expert": 5.0
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "tc",
+   "image": "truth",
+   "k": 10,
+   "click": [
+    [
+     59,
+     57,
+     54
+    ],
+    1
+   ],
+   "vox": 23489,
+   "expert_vox": 23265,
+   "dice_expert": 0.7662659879368611,
+   "hd95_expert": 5.744562646538029
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "wt",
+   "image": "truth",
+   "k": 1,
+   "click": [
+    [
+     64,
+     79,
+     71
+    ],
+    1
+   ],
+   "vox": 41714,
+   "expert_vox": 41919,
+   "dice_expert": 0.6605765666662681,
+   "hd95_expert": 9.219544457292887
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "wt",
+   "image": "truth",
+   "k": 2,
+   "click": [
+    [
+     64,
+     50,
+     48
+    ],
+    0
+   ],
+   "vox": 43725,
+   "expert_vox": 41919,
+   "dice_expert": 0.6926112745784877,
+   "hd95_expert": 8.366600265340756
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "wt",
+   "image": "truth",
+   "k": 3,
+   "click": [
+    [
+     77,
+     67,
+     67
+    ],
+    1
+   ],
+   "vox": 44669,
+   "expert_vox": 41919,
+   "dice_expert": 0.714371506444311,
+   "hd95_expert": 7.810249675906654
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "wt",
+   "image": "truth",
+   "k": 4,
+   "click": [
+    [
+     60,
+     77,
+     56
+    ],
+    1
+   ],
+   "vox": 47114,
+   "expert_vox": 41919,
+   "dice_expert": 0.735345321397684,
+   "hd95_expert": 7.3484692283495345
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "wt",
+   "image": "truth",
+   "k": 5,
+   "click": [
+    [
+     73,
+     74,
+     61
+    ],
+    1
+   ],
+   "vox": 49936,
+   "expert_vox": 41919,
+   "dice_expert": 0.7562789178596702,
+   "hd95_expert": 7.280109889280518
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "wt",
+   "image": "truth",
+   "k": 6,
+   "click": [
+    [
+     55,
+     81,
+     75
+    ],
+    0
+   ],
+   "vox": 51040,
+   "expert_vox": 41919,
+   "dice_expert": 0.7653481642444518,
+   "hd95_expert": 7.0
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "wt",
+   "image": "truth",
+   "k": 7,
+   "click": [
+    [
+     56,
+     64,
+     64
+    ],
+    1
+   ],
+   "vox": 51237,
+   "expert_vox": 41919,
+   "dice_expert": 0.778157069861308,
+   "hd95_expert": 6.48074069840786
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "wt",
+   "image": "truth",
+   "k": 8,
+   "click": [
+    [
+     60,
+     51,
+     60
+    ],
+    0
+   ],
+   "vox": 49469,
+   "expert_vox": 41919,
+   "dice_expert": 0.790213157088458,
+   "hd95_expert": 5.830951894845301
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "wt",
+   "image": "truth",
+   "k": 9,
+   "click": [
+    [
+     68,
+     65,
+     78
+    ],
+    0
+   ],
+   "vox": 46612,
+   "expert_vox": 41919,
+   "dice_expert": 0.8010979205024229,
+   "hd95_expert": 5.385164807134504
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "wt",
+   "image": "truth",
+   "k": 10,
+   "click": [
+    [
+     66,
+     55,
+     54
+    ],
+    0
+   ],
+   "vox": 43238,
+   "expert_vox": 41919,
+   "dice_expert": 0.8047958476695986,
+   "hd95_expert": 5.196152422706632
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "et",
+   "image": "truth",
+   "k": 1,
+   "click": [
+    [
+     70,
+     58,
+     68
+    ],
+    1
+   ],
+   "vox": 21647,
+   "expert_vox": 15672,
+   "dice_expert": 0.5117500468930035,
+   "hd95_expert": 5.830951894845301
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "et",
+   "image": "truth",
+   "k": 2,
+   "click": [
+    [
+     62,
+     63,
+     62
+    ],
+    0
+   ],
+   "vox": 21889,
+   "expert_vox": 15672,
+   "dice_expert": 0.5062165544048348,
+   "hd95_expert": 6.164414002968976
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "et",
+   "image": "truth",
+   "k": 3,
+   "click": [
+    [
+     58,
+     70,
+     67
+    ],
+    0
+   ],
+   "vox": 20554,
+   "expert_vox": 15672,
+   "dice_expert": 0.5022911720863468,
+   "hd95_expert": 6.164414002968976
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "et",
+   "image": "truth",
+   "k": 4,
+   "click": [
+    [
+     59,
+     53,
+     61
+    ],
+    1
+   ],
+   "vox": 21498,
+   "expert_vox": 15672,
+   "dice_expert": 0.4907183212267958,
+   "hd95_expert": 6.324555320336759
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "et",
+   "image": "truth",
+   "k": 5,
+   "click": [
+    [
+     60,
+     73,
+     75
+    ],
+    0
+   ],
+   "vox": 21259,
+   "expert_vox": 15672,
+   "dice_expert": 0.4794346213208416,
+   "hd95_expert": 6.4031242374328485
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "et",
+   "image": "truth",
+   "k": 6,
+   "click": [
+    [
+     67,
+     54,
+     74
+    ],
+    0
+   ],
+   "vox": 19099,
+   "expert_vox": 15672,
+   "dice_expert": 0.4691265709930689,
+   "hd95_expert": 7.0
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "et",
+   "image": "truth",
+   "k": 7,
+   "click": [
+    [
+     65,
+     48,
+     62
+    ],
+    0
+   ],
+   "vox": 16538,
+   "expert_vox": 15672,
+   "dice_expert": 0.4590499844768705,
+   "hd95_expert": 7.681145747868608
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "et",
+   "image": "truth",
+   "k": 8,
+   "click": [
+    [
+     73,
+     65,
+     65
+    ],
+    1
+   ],
+   "vox": 15810,
+   "expert_vox": 15672,
+   "dice_expert": 0.45486309637253036,
+   "hd95_expert": 7.483314773547883
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "et",
+   "image": "truth",
+   "k": 9,
+   "click": [
+    [
+     68,
+     67,
+     60
+    ],
+    0
+   ],
+   "vox": 14121,
+   "expert_vox": 15672,
+   "dice_expert": 0.4238579532104857,
+   "hd95_expert": 9.0
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "target": "et",
+   "image": "truth",
+   "k": 10,
+   "click": [
+    [
+     63,
+     59,
+     63
+    ],
+    0
+   ],
+   "vox": 12434,
+   "expert_vox": 15672,
+   "dice_expert": 0.3951469437130862,
+   "hd95_expert": 9.486832980505138
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "tc",
+   "image": "truth",
+   "k": 1,
+   "click": [
+    [
+     68,
+     58,
+     64
+    ],
+    1
+   ],
+   "vox": 56129,
+   "expert_vox": 13774,
+   "dice_expert": 0.2259702730927142,
+   "hd95_expert": 38.21714219606654
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "tc",
+   "image": "truth",
+   "k": 2,
+   "click": [
+    [
+     56,
+     65,
+     56
+    ],
+    0
+   ],
+   "vox": 49106,
+   "expert_vox": 13774,
+   "dice_expert": 0.194529262086514,
+   "hd95_expert": 37.73592452822641
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "tc",
+   "image": "truth",
+   "k": 3,
+   "click": [
+    [
+     68,
+     43,
+     57
+    ],
+    0
+   ],
+   "vox": 34584,
+   "expert_vox": 13774,
+   "dice_expert": 0.2376028785309566,
+   "hd95_expert": 26.038433132583073
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "tc",
+   "image": "truth",
+   "k": 4,
+   "click": [
+    [
+     63,
+     62,
+     65
+    ],
+    1
+   ],
+   "vox": 25090,
+   "expert_vox": 13774,
+   "dice_expert": 0.3215829559489502,
+   "hd95_expert": 22.64950330581225
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "tc",
+   "image": "truth",
+   "k": 5,
+   "click": [
+    [
+     55,
+     61,
+     51
+    ],
+    0
+   ],
+   "vox": 16775,
+   "expert_vox": 13774,
+   "dice_expert": 0.43962159154145797,
+   "hd95_expert": 14.352700094407323
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "tc",
+   "image": "truth",
+   "k": 6,
+   "click": [
+    [
+     59,
+     60,
+     67
+    ],
+    1
+   ],
+   "vox": 13644,
+   "expert_vox": 13774,
+   "dice_expert": 0.5497118681158363,
+   "hd95_expert": 12.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "tc",
+   "image": "truth",
+   "k": 7,
+   "click": [
+    [
+     63,
+     70,
+     71
+    ],
+    1
+   ],
+   "vox": 13312,
+   "expert_vox": 13774,
+   "dice_expert": 0.6073986561323192,
+   "hd95_expert": 10.770329614269007
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "tc",
+   "image": "truth",
+   "k": 8,
+   "click": [
+    [
+     71,
+     58,
+     70
+    ],
+    0
+   ],
+   "vox": 13964,
+   "expert_vox": 13774,
+   "dice_expert": 0.5955007570841445,
+   "hd95_expert": 9.539392014169456
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "tc",
+   "image": "truth",
+   "k": 9,
+   "click": [
+    [
+     60,
+     62,
+     58
+    ],
+    1
+   ],
+   "vox": 14717,
+   "expert_vox": 13774,
+   "dice_expert": 0.5822891439401916,
+   "hd95_expert": 9.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "tc",
+   "image": "truth",
+   "k": 10,
+   "click": [
+    [
+     72,
+     58,
+     63
+    ],
+    1
+   ],
+   "vox": 15681,
+   "expert_vox": 13774,
+   "dice_expert": 0.5741639789509421,
+   "hd95_expert": 8.94427190999916
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "wt",
+   "image": "truth",
+   "k": 1,
+   "click": [
+    [
+     67,
+     70,
+     51
+    ],
+    1
+   ],
+   "vox": 34351,
+   "expert_vox": 38022,
+   "dice_expert": 0.35880784270377075,
+   "hd95_expert": 9.899494936611665
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "wt",
+   "image": "truth",
+   "k": 2,
+   "click": [
+    [
+     59,
+     63,
+     59
+    ],
+    1
+   ],
+   "vox": 42505,
+   "expert_vox": 38022,
+   "dice_expert": 0.42872576899673404,
+   "hd95_expert": 9.433981132056603
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "wt",
+   "image": "truth",
+   "k": 3,
+   "click": [
+    [
+     70,
+     56,
+     71
+    ],
+    0
+   ],
+   "vox": 49979,
+   "expert_vox": 38022,
+   "dice_expert": 0.5253576663901547,
+   "hd95_expert": 8.831760866327848
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "wt",
+   "image": "truth",
+   "k": 4,
+   "click": [
+    [
+     64,
+     60,
+     65
+    ],
+    1
+   ],
+   "vox": 52980,
+   "expert_vox": 38022,
+   "dice_expert": 0.6297004461440407,
+   "hd95_expert": 8.06225774829855
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "wt",
+   "image": "truth",
+   "k": 5,
+   "click": [
+    [
+     55,
+     70,
+     58
+    ],
+    0
+   ],
+   "vox": 45234,
+   "expert_vox": 38022,
+   "dice_expert": 0.6551599884692995,
+   "hd95_expert": 7.810249675906654
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "wt",
+   "image": "truth",
+   "k": 6,
+   "click": [
+    [
+     74,
+     73,
+     75
+    ],
+    0
+   ],
+   "vox": 37089,
+   "expert_vox": 38022,
+   "dice_expert": 0.6695690378240204,
+   "hd95_expert": 8.306623862918075
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "wt",
+   "image": "truth",
+   "k": 7,
+   "click": [
+    [
+     73,
+     69,
+     56
+    ],
+    1
+   ],
+   "vox": 33473,
+   "expert_vox": 38022,
+   "dice_expert": 0.6700888173998182,
+   "hd95_expert": 8.774964387392123
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "wt",
+   "image": "truth",
+   "k": 8,
+   "click": [
+    [
+     56,
+     75,
+     64
+    ],
+    1
+   ],
+   "vox": 32541,
+   "expert_vox": 38022,
+   "dice_expert": 0.6695010132789139,
+   "hd95_expert": 8.94427190999916
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "wt",
+   "image": "truth",
+   "k": 9,
+   "click": [
+    [
+     59,
+     67,
+     49
+    ],
+    1
+   ],
+   "vox": 32715,
+   "expert_vox": 38022,
+   "dice_expert": 0.6655074430637432,
+   "hd95_expert": 8.774964387392123
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "wt",
+   "image": "truth",
+   "k": 10,
+   "click": [
+    [
+     64,
+     76,
+     57
+    ],
+    0
+   ],
+   "vox": 31750,
+   "expert_vox": 38022,
+   "dice_expert": 0.6633319956429513,
+   "hd95_expert": 8.602325267042627
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "et",
+   "image": "truth",
+   "k": 1,
+   "click": [
+    [
+     72,
+     60,
+     66
+    ],
+    1
+   ],
+   "vox": 56572,
+   "expert_vox": 8779,
+   "dice_expert": 0.1609156707624979,
+   "hd95_expert": 36.193922141707716
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "et",
+   "image": "truth",
+   "k": 2,
+   "click": [
+    [
+     59,
+     81,
+     69
+    ],
+    0
+   ],
+   "vox": 47059,
+   "expert_vox": 8779,
+   "dice_expert": 0.1535155270604248,
+   "hd95_expert": 34.14674215792775
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "et",
+   "image": "truth",
+   "k": 3,
+   "click": [
+    [
+     49,
+     71,
+     53
+    ],
+    0
+   ],
+   "vox": 39876,
+   "expert_vox": 8779,
+   "dice_expert": 0.16561504470249716,
+   "hd95_expert": 26.248809496813376
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "et",
+   "image": "truth",
+   "k": 4,
+   "click": [
+    [
+     67,
+     46,
+     55
+    ],
+    0
+   ],
+   "vox": 28056,
+   "expert_vox": 8779,
+   "dice_expert": 0.20285054974888014,
+   "hd95_expert": 22.43656797517293
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "et",
+   "image": "truth",
+   "k": 5,
+   "click": [
+    [
+     74,
+     61,
+     72
+    ],
+    0
+   ],
+   "vox": 19388,
+   "expert_vox": 8779,
+   "dice_expert": 0.23190258103454398,
+   "hd95_expert": 19.462782286190127
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "et",
+   "image": "truth",
+   "k": 6,
+   "click": [
+    [
+     56,
+     65,
+     61
+    ],
+    1
+   ],
+   "vox": 16619,
+   "expert_vox": 8779,
+   "dice_expert": 0.28073076620206316,
+   "hd95_expert": 17.916472867168917
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "et",
+   "image": "truth",
+   "k": 7,
+   "click": [
+    [
+     59,
+     63,
+     53
+    ],
+    0
+   ],
+   "vox": 13293,
+   "expert_vox": 8779,
+   "dice_expert": 0.3407937658571946,
+   "hd95_expert": 12.083045973594572
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "et",
+   "image": "truth",
+   "k": 8,
+   "click": [
+    [
+     71,
+     53,
+     69
+    ],
+    0
+   ],
+   "vox": 10266,
+   "expert_vox": 8779,
+   "dice_expert": 0.41165660278288263,
+   "hd95_expert": 6.782329983125268
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "et",
+   "image": "truth",
+   "k": 9,
+   "click": [
+    [
+     70,
+     57,
+     59
+    ],
+    1
+   ],
+   "vox": 10229,
+   "expert_vox": 8779,
+   "dice_expert": 0.44433922558922556,
+   "hd95_expert": 5.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "target": "et",
+   "image": "truth",
+   "k": 10,
+   "click": [
+    [
+     61,
+     59,
+     70
+    ],
+    1
+   ],
+   "vox": 9808,
+   "expert_vox": 8779,
+   "dice_expert": 0.448270296443751,
+   "hd95_expert": 4.358898943540674
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "tc",
+   "image": "truth",
+   "k": 1,
+   "click": [
+    [
+     63,
+     74,
+     60
+    ],
+    1
+   ],
+   "vox": 35900,
+   "expert_vox": 49062,
+   "dice_expert": 0.7182269720580966,
+   "hd95_expert": 8.0
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "tc",
+   "image": "truth",
+   "k": 2,
+   "click": [
+    [
+     66,
+     75,
+     55
+    ],
+    1
+   ],
+   "vox": 42900,
+   "expert_vox": 49062,
+   "dice_expert": 0.7747112937952633,
+   "hd95_expert": 6.0
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "tc",
+   "image": "truth",
+   "k": 3,
+   "click": [
+    [
+     63,
+     62,
+     55
+    ],
+    1
+   ],
+   "vox": 45509,
+   "expert_vox": 49062,
+   "dice_expert": 0.8009855029554515,
+   "hd95_expert": 5.830951894845301
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "tc",
+   "image": "truth",
+   "k": 4,
+   "click": [
+    [
+     57,
+     52,
+     69
+    ],
+    0
+   ],
+   "vox": 44675,
+   "expert_vox": 49062,
+   "dice_expert": 0.8112058205404483,
+   "hd95_expert": 5.744562646538029
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "tc",
+   "image": "truth",
+   "k": 5,
+   "click": [
+    [
+     57,
+     70,
+     75
+    ],
+    1
+   ],
+   "vox": 44964,
+   "expert_vox": 49062,
+   "dice_expert": 0.8170718737370515,
+   "hd95_expert": 5.744562646538029
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "tc",
+   "image": "truth",
+   "k": 6,
+   "click": [
+    [
+     62,
+     69,
+     53
+    ],
+    1
+   ],
+   "vox": 45701,
+   "expert_vox": 49062,
+   "dice_expert": 0.8260185937549466,
+   "hd95_expert": 5.656854249492381
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "tc",
+   "image": "truth",
+   "k": 7,
+   "click": [
+    [
+     72,
+     79,
+     52
+    ],
+    1
+   ],
+   "vox": 47640,
+   "expert_vox": 49062,
+   "dice_expert": 0.8321441128415131,
+   "hd95_expert": 5.385164807134504
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "tc",
+   "image": "truth",
+   "k": 8,
+   "click": [
+    [
+     69,
+     54,
+     67
+    ],
+    0
+   ],
+   "vox": 47514,
+   "expert_vox": 49062,
+   "dice_expert": 0.834741550695825,
+   "hd95_expert": 5.0990195135927845
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "tc",
+   "image": "truth",
+   "k": 9,
+   "click": [
+    [
+     74,
+     64,
+     71
+    ],
+    0
+   ],
+   "vox": 46801,
+   "expert_vox": 49062,
+   "dice_expert": 0.840699748599564,
+   "hd95_expert": 5.0
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "tc",
+   "image": "truth",
+   "k": 10,
+   "click": [
+    [
+     67,
+     76,
+     78
+    ],
+    1
+   ],
+   "vox": 47361,
+   "expert_vox": 49062,
+   "dice_expert": 0.8469348599400558,
+   "hd95_expert": 4.69041575982343
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "wt",
+   "image": "truth",
+   "k": 1,
+   "click": [
+    [
+     57,
+     83,
+     61
+    ],
+    1
+   ],
+   "vox": 62439,
+   "expert_vox": 108956,
+   "dice_expert": 0.6440094518509875,
+   "hd95_expert": 12.083045973594572
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "wt",
+   "image": "truth",
+   "k": 2,
+   "click": [
+    [
+     57,
+     57,
+     75
+    ],
+    0
+   ],
+   "vox": 69423,
+   "expert_vox": 108956,
+   "dice_expert": 0.7027957326815376,
+   "hd95_expert": 11.532562594670797
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "wt",
+   "image": "truth",
+   "k": 3,
+   "click": [
+    [
+     72,
+     63,
+     51
+    ],
+    1
+   ],
+   "vox": 71675,
+   "expert_vox": 108956,
+   "dice_expert": 0.720385758812164,
+   "hd95_expert": 10.46180839666652
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "wt",
+   "image": "truth",
+   "k": 4,
+   "click": [
+    [
+     64,
+     65,
+     78
+    ],
+    1
+   ],
+   "vox": 73826,
+   "expert_vox": 108956,
+   "dice_expert": 0.7372060706196453,
+   "hd95_expert": 10.198039027185569
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "wt",
+   "image": "truth",
+   "k": 5,
+   "click": [
+    [
+     51,
+     54,
+     70
+    ],
+    0
+   ],
+   "vox": 72548,
+   "expert_vox": 108956,
+   "dice_expert": 0.7361490655853314,
+   "hd95_expert": 10.246950765959598
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "wt",
+   "image": "truth",
+   "k": 6,
+   "click": [
+    [
+     70,
+     44,
+     58
+    ],
+    0
+   ],
+   "vox": 70534,
+   "expert_vox": 108956,
+   "dice_expert": 0.7327650565491114,
+   "hd95_expert": 10.488088481701515
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "wt",
+   "image": "truth",
+   "k": 7,
+   "click": [
+    [
+     69,
+     75,
+     80
+    ],
+    1
+   ],
+   "vox": 70694,
+   "expert_vox": 108956,
+   "dice_expert": 0.7381463957695519,
+   "hd95_expert": 9.9498743710662
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "wt",
+   "image": "truth",
+   "k": 8,
+   "click": [
+    [
+     70,
+     78,
+     79
+    ],
+    1
+   ],
+   "vox": 70821,
+   "expert_vox": 108956,
+   "dice_expert": 0.7446113796536821,
+   "hd95_expert": 9.433981132056603
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "wt",
+   "image": "truth",
+   "k": 9,
+   "click": [
+    [
+     66,
+     91,
+     68
+    ],
+    1
+   ],
+   "vox": 72882,
+   "expert_vox": 108956,
+   "dice_expert": 0.7585983127839065,
+   "hd95_expert": 8.602325267042627
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "wt",
+   "image": "truth",
+   "k": 10,
+   "click": [
+    [
+     50,
+     74,
+     57
+    ],
+    1
+   ],
+   "vox": 75086,
+   "expert_vox": 108956,
+   "dice_expert": 0.7700850892731007,
+   "hd95_expert": 8.12403840463596
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "et",
+   "image": "truth",
+   "k": 1,
+   "click": [
+    [
+     70,
+     64,
+     56
+    ],
+    1
+   ],
+   "vox": 39120,
+   "expert_vox": 3700,
+   "dice_expert": 0.14792153199439514,
+   "hd95_expert": 14.035668847618199
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "et",
+   "image": "truth",
+   "k": 2,
+   "click": [
+    [
+     58,
+     77,
+     60
+    ],
+    0
+   ],
+   "vox": 38728,
+   "expert_vox": 3700,
+   "dice_expert": 0.1637597812765155,
+   "hd95_expert": 13.638181696985855
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "et",
+   "image": "truth",
+   "k": 3,
+   "click": [
+    [
+     63,
+     61,
+     71
+    ],
+    0
+   ],
+   "vox": 38832,
+   "expert_vox": 3700,
+   "dice_expert": 0.1683438352299445,
+   "hd95_expert": 13.638181696985855
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "et",
+   "image": "truth",
+   "k": 4,
+   "click": [
+    [
+     54,
+     71,
+     60
+    ],
+    0
+   ],
+   "vox": 37208,
+   "expert_vox": 3700,
+   "dice_expert": 0.1765424855773932,
+   "hd95_expert": 13.379088160259652
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "et",
+   "image": "truth",
+   "k": 5,
+   "click": [
+    [
+     68,
+     60,
+     66
+    ],
+    0
+   ],
+   "vox": 34809,
+   "expert_vox": 3700,
+   "dice_expert": 0.181360201511335,
+   "hd95_expert": 13.19090595827292
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "et",
+   "image": "truth",
+   "k": 6,
+   "click": [
+    [
+     69,
+     57,
+     68
+    ],
+    0
+   ],
+   "vox": 31835,
+   "expert_vox": 3700,
+   "dice_expert": 0.188490220908963,
+   "hd95_expert": 12.8666089600981
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "et",
+   "image": "truth",
+   "k": 7,
+   "click": [
+    [
+     72,
+     62,
+     57
+    ],
+    0
+   ],
+   "vox": 28838,
+   "expert_vox": 3700,
+   "dice_expert": 0.19208310283360994,
+   "hd95_expert": 12.529964086141668
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "et",
+   "image": "truth",
+   "k": 8,
+   "click": [
+    [
+     68,
+     62,
+     68
+    ],
+    0
+   ],
+   "vox": 25030,
+   "expert_vox": 3700,
+   "dice_expert": 0.16853463278802644,
+   "hd95_expert": 12.206555615733702
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "et",
+   "image": "truth",
+   "k": 9,
+   "click": [
+    [
+     56,
+     65,
+     69
+    ],
+    0
+   ],
+   "vox": 22358,
+   "expert_vox": 3700,
+   "dice_expert": 0.1585693453066237,
+   "hd95_expert": 11.916375287812984
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "target": "et",
+   "image": "truth",
+   "k": 10,
+   "click": [
+    [
+     58,
+     58,
+     67
+    ],
+    0
+   ],
+   "vox": 20409,
+   "expert_vox": 3700,
+   "dice_expert": 0.16500062217429176,
+   "hd95_expert": 11.445523142259598
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "tc",
+   "image": "truth",
+   "k": 1,
+   "click": [
+    [
+     58,
+     69,
+     62
+    ],
+    1
+   ],
+   "vox": 136854,
+   "expert_vox": 94585,
+   "dice_expert": 0.6950773205898747,
+   "hd95_expert": 13.0
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "tc",
+   "image": "truth",
+   "k": 2,
+   "click": [
+    [
+     59,
+     44,
+     70
+    ],
+    0
+   ],
+   "vox": 123806,
+   "expert_vox": 94585,
+   "dice_expert": 0.7600038463123481,
+   "hd95_expert": 11.090536506409418
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "tc",
+   "image": "truth",
+   "k": 3,
+   "click": [
+    [
+     71,
+     58,
+     80
+    ],
+    1
+   ],
+   "vox": 133366,
+   "expert_vox": 94585,
+   "dice_expert": 0.8012423722642147,
+   "hd95_expert": 9.433981132056603
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "tc",
+   "image": "truth",
+   "k": 4,
+   "click": [
+    [
+     68,
+     39,
+     67
+    ],
+    0
+   ],
+   "vox": 127740,
+   "expert_vox": 94585,
+   "dice_expert": 0.8073765883278984,
+   "hd95_expert": 9.055385138137417
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "tc",
+   "image": "truth",
+   "k": 5,
+   "click": [
+    [
+     54,
+     60,
+     77
+    ],
+    0
+   ],
+   "vox": 119450,
+   "expert_vox": 94585,
+   "dice_expert": 0.8124559067442241,
+   "hd95_expert": 8.602325267042627
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "tc",
+   "image": "truth",
+   "k": 6,
+   "click": [
+    [
+     74,
+     56,
+     85
+    ],
+    0
+   ],
+   "vox": 113588,
+   "expert_vox": 94585,
+   "dice_expert": 0.8136597925763668,
+   "hd95_expert": 8.306623862918075
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "tc",
+   "image": "truth",
+   "k": 7,
+   "click": [
+    [
+     74,
+     71,
+     55
+    ],
+    1
+   ],
+   "vox": 110345,
+   "expert_vox": 94585,
+   "dice_expert": 0.8198897184404431,
+   "hd95_expert": 7.874007874011811
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "tc",
+   "image": "truth",
+   "k": 8,
+   "click": [
+    [
+     75,
+     73,
+     55
+    ],
+    1
+   ],
+   "vox": 110326,
+   "expert_vox": 94585,
+   "dice_expert": 0.8272957527902357,
+   "hd95_expert": 7.3484692283495345
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "tc",
+   "image": "truth",
+   "k": 9,
+   "click": [
+    [
+     72,
+     85,
+     73
+    ],
+    0
+   ],
+   "vox": 109126,
+   "expert_vox": 94585,
+   "dice_expert": 0.8334945093784822,
+   "hd95_expert": 6.6332495807108
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "tc",
+   "image": "truth",
+   "k": 10,
+   "click": [
+    [
+     53,
+     81,
+     68
+    ],
+    1
+   ],
+   "vox": 110012,
+   "expert_vox": 94585,
+   "dice_expert": 0.8423974936093882,
+   "hd95_expert": 6.324555320336759
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "wt",
+   "image": "truth",
+   "k": 1,
+   "click": [
+    [
+     73,
+     72,
+     62
+    ],
+    1
+   ],
+   "vox": 110101,
+   "expert_vox": 160203,
+   "dice_expert": 0.6385181129395051,
+   "hd95_expert": 11.789826122551595
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "wt",
+   "image": "truth",
+   "k": 2,
+   "click": [
+    [
+     54,
+     86,
+     64
+    ],
+    1
+   ],
+   "vox": 125333,
+   "expert_vox": 160203,
+   "dice_expert": 0.6811050095259442,
+   "hd95_expert": 11.575836902790225
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "wt",
+   "image": "truth",
+   "k": 3,
+   "click": [
+    [
+     66,
+     77,
+     45
+    ],
+    1
+   ],
+   "vox": 139085,
+   "expert_vox": 160203,
+   "dice_expert": 0.705982197749325,
+   "hd95_expert": 11.74734012447073
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "wt",
+   "image": "truth",
+   "k": 4,
+   "click": [
+    [
+     62,
+     69,
+     62
+    ],
+    1
+   ],
+   "vox": 159583,
+   "expert_vox": 160203,
+   "dice_expert": 0.7939371954994903,
+   "hd95_expert": 11.575836902790225
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "wt",
+   "image": "truth",
+   "k": 5,
+   "click": [
+    [
+     77,
+     72,
+     83
+    ],
+    0
+   ],
+   "vox": 164959,
+   "expert_vox": 160203,
+   "dice_expert": 0.8383082894065113,
+   "hd95_expert": 10.04987562112089
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "wt",
+   "image": "truth",
+   "k": 6,
+   "click": [
+    [
+     66,
+     86,
+     46
+    ],
+    0
+   ],
+   "vox": 160485,
+   "expert_vox": 160203,
+   "dice_expert": 0.8478084618071147,
+   "hd95_expert": 7.3484692283495345
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "wt",
+   "image": "truth",
+   "k": 7,
+   "click": [
+    [
+     67,
+     59,
+     45
+    ],
+    1
+   ],
+   "vox": 160932,
+   "expert_vox": 160203,
+   "dice_expert": 0.8584177993678671,
+   "hd95_expert": 7.0
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "wt",
+   "image": "truth",
+   "k": 8,
+   "click": [
+    [
+     69,
+     88,
+     77
+    ],
+    0
+   ],
+   "vox": 158393,
+   "expert_vox": 160203,
+   "dice_expert": 0.8644866853318937,
+   "hd95_expert": 6.4031242374328485
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "wt",
+   "image": "truth",
+   "k": 9,
+   "click": [
+    [
+     66,
+     38,
+     72
+    ],
+    0
+   ],
+   "vox": 153248,
+   "expert_vox": 160203,
+   "dice_expert": 0.8680144584001965,
+   "hd95_expert": 6.082762530298219
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "wt",
+   "image": "truth",
+   "k": 10,
+   "click": [
+    [
+     49,
+     62,
+     48
+    ],
+    1
+   ],
+   "vox": 150101,
+   "expert_vox": 160203,
+   "dice_expert": 0.8719578220068063,
+   "hd95_expert": 5.830951894845301
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "et",
+   "image": "truth",
+   "k": 1,
+   "click": [
+    [
+     60,
+     53,
+     52
+    ],
+    1
+   ],
+   "vox": 113788,
+   "expert_vox": 64578,
+   "dice_expert": 0.43709002836863525,
+   "hd95_expert": 13.076696830622021
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "et",
+   "image": "truth",
+   "k": 2,
+   "click": [
+    [
+     56,
+     55,
+     48
+    ],
+    0
+   ],
+   "vox": 122782,
+   "expert_vox": 64578,
+   "dice_expert": 0.4689154568744663,
+   "hd95_expert": 12.884098726725126
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "et",
+   "image": "truth",
+   "k": 3,
+   "click": [
+    [
+     68,
+     66,
+     49
+    ],
+    0
+   ],
+   "vox": 134803,
+   "expert_vox": 64578,
+   "dice_expert": 0.5068587277624247,
+   "hd95_expert": 13.0
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "et",
+   "image": "truth",
+   "k": 4,
+   "click": [
+    [
+     64,
+     83,
+     50
+    ],
+    0
+   ],
+   "vox": 135421,
+   "expert_vox": 64578,
+   "dice_expert": 0.5509027545137726,
+   "hd95_expert": 12.727922061357855
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "et",
+   "image": "truth",
+   "k": 5,
+   "click": [
+    [
+     76,
+     40,
+     76
+    ],
+    0
+   ],
+   "vox": 130462,
+   "expert_vox": 64578,
+   "dice_expert": 0.5636177194421657,
+   "hd95_expert": 12.529964086141668
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "et",
+   "image": "truth",
+   "k": 6,
+   "click": [
+    [
+     72,
+     51,
+     78
+    ],
+    0
+   ],
+   "vox": 125527,
+   "expert_vox": 64578,
+   "dice_expert": 0.5760921595960127,
+   "hd95_expert": 11.74734012447073
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "et",
+   "image": "truth",
+   "k": 7,
+   "click": [
+    [
+     62,
+     84,
+     70
+    ],
+    0
+   ],
+   "vox": 117465,
+   "expert_vox": 64578,
+   "dice_expert": 0.5826535488868014,
+   "hd95_expert": 10.770329614269007
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "et",
+   "image": "truth",
+   "k": 8,
+   "click": [
+    [
+     74,
+     43,
+     68
+    ],
+    0
+   ],
+   "vox": 108922,
+   "expert_vox": 64578,
+   "dice_expert": 0.5907204610951009,
+   "hd95_expert": 10.44030650891055
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "et",
+   "image": "truth",
+   "k": 9,
+   "click": [
+    [
+     73,
+     74,
+     67
+    ],
+    1
+   ],
+   "vox": 103632,
+   "expert_vox": 64578,
+   "dice_expert": 0.6075500862017716,
+   "hd95_expert": 10.63014581273465
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "target": "et",
+   "image": "truth",
+   "k": 10,
+   "click": [
+    [
+     59,
+     56,
+     75
+    ],
+    0
+   ],
+   "vox": 95904,
+   "expert_vox": 64578,
+   "dice_expert": 0.610947022095936,
+   "hd95_expert": 10.954451150103322
+  }
+ ]
+}
