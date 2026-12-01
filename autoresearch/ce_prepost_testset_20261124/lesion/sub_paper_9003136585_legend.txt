@@ -1,0 +1,16 @@
+sub_paper_9003136585: subtraction image (enhanced - plain scan) at 12-fold acceleration, test subject 9003136585 (enhancing mass).
+
+a, Reference (CS-SENSE reconstruction of all acquired data), transverse plane 178 through the lesion: plain scan,
+enhanced scan and their subtraction. The box (64 x 64 voxels) is magnified in b.
+b, The box for the reference and the eleven reconstructions. Rows: plain scan, enhanced scan, subtraction, absolute
+error of the subtraction against the reference subtraction. Numbers: PSNR (dB) and SSIM of the lesion region in the
+plain and in the enhanced scan; bold, best of the eleven methods. Red arrows mark the rim of the enhancing lesion, at
+the same position in every panel. Bottom-left panel: reference subtraction with the lesion (solid line) and the lesion
+region used for all scores (dashed line: the lesion and 8 voxels around it; 69009 voxels in 3D).
+c, Root-mean-square error of the subtraction in the lesion region, per method.
+d, Bias of the mean enhancement of the lesion against the reference (315.8 % in the reference), per method, in percent of the reference value.
+In c and d a bar with a white slash is cut off; its value is printed. Bold value in c: best of the eleven. MC-GS is the dark bar.
+Unit of the subtraction, of its error and of c: percent of the reference tissue level (75th percentile of the
+reference inside the head, taken per scan; the same factor for the reference and for every method).
+Display windows: plain scan and whole planes of a [0, 2.20], enhanced scan in b [0, 4.98], subtraction
+[-0.30, 4.28] (x reference tissue level); error map [0, 0.30], inferno. One random seed (42); one subject.

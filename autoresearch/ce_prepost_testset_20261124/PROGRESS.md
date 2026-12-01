@@ -294,6 +294,18 @@ Figures (one transverse plane through the lesion, truth + eleven methods; rows: 
 subtraction error; 600 dpi PNG and PDF): `<OUT>/lesion_analysis/sub_<subject>.png`. Tables and numbers:
 `lesion/lesion_<subject>.md` / `.json`, `lesion/lesion_summary.md`.
 
+Paper-format figure of the enhancing-mass case (asked by the user on 2026-11-30; `fig_subtraction_paper.py
+--subject 9003136585 --shift_y -6`): a = reference whole plane (plain scan, enhanced, subtraction) with the box;
+b = the box for the reference and the eleven methods (plain scan, enhanced, subtraction, subtraction error; PSNR and
+SSIM of the lesion region on the weighted panels; arrows on the lesion rim, same place in every weighted panel;
+bottom-left cell = lesion and lesion region); c = RMSE of the subtraction in the lesion region per method; d = bias
+of the mean lesion enhancement per method. The bars are recomputed from the volumes and gated against
+`lesion_9003136585.json`. Server: `<OUT>/lesion_analysis/paper/sub_paper_9003136585.png` / `.pdf` (600 dpi, 183 x
+88 mm), with the drawn planes (`_data.npz`); legend and record: `lesion/sub_paper_9003136585_legend.txt`,
+`_record.json`. The other three cases are not drawn in this format; their numbers stay in the tables above
+(9002944080 and 9000103445 are test subjects and are part of the statistics of section 8d; the record subject is
+not, MC-GS was tuned on it).
+
 ## 9. Server power-off announced on 2026-11-27, and how to resume
 
 Update 2026-11-27 11:35 PST: the server was still on; the job finished 9003136585 completely, built the topic of
@@ -413,5 +425,6 @@ was relaunched.
 | `lesion_find.py` | (CPU) truth montages and enhancing blobs, to find a lesion by eye |
 | `lesion_roi.py` | (CPU) the lesion region of each test subject from the truth (seed + threshold) |
 | `lesion_subtraction.py`, `lesion/` | (CPU) lesion-region scores, subtraction image, cross-scan leak; tables and numbers |
+| `fig_subtraction_paper.py` | (CPU) paper-format figure of the subtraction image of one test subject (reference planes, magnified comparison, two bar panels) |
 | `stop_at_boundary.py` | (CPU) ends one of this study's own workers when its running job has finished, to hand a card over |
 | `view_truth.py` | three-plane picture of a subject's truth |

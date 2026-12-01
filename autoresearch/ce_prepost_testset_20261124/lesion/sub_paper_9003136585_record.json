@@ -1,0 +1,278 @@
+{
+ "subject": "9003136585",
+ "plane": {
+  "axis": "transverse",
+  "index": 178
+ },
+ "box": {
+  "y0": 156,
+  "x0": 46,
+  "size": 64,
+  "shift_y": -6
+ },
+ "window": {
+  "plain": [
+   0,
+   2.2
+  ],
+  "whole_planes": [
+   0,
+   2.2
+  ],
+  "enhanced_box": [
+   0,
+   4.984749798774719
+  ],
+  "subtraction": [
+   -0.3,
+   4.282162756919861
+  ],
+  "error": [
+   0,
+   0.3
+  ]
+ },
+ "arrow": {
+  "head": [
+   44.81170212870553,
+   36.366236812289436
+  ],
+  "tail": [
+   53.238191003014286,
+   43.43690051884137
+  ]
+ },
+ "arrow_rule": "same place in every weighted-image panel of b, head on the lesion rim; none on the whole planes or error maps",
+ "unit": "reference tissue level = 75th percentile of the reference in the inner region of the head (per scan)",
+ "reference_mean_enhancement_of_lesion": 3.1583712100982666,
+ "panel_c_rmse_percent": {
+  "values": {
+   "ZF": 70.70868048339983,
+   "CG-SENSE": 26.256258481632504,
+   "CS-SENSE": 16.996249205120762,
+   "Joint SENSE": 17.79263324196568,
+   "L1-SPIRiT": 17.00764352443475,
+   "ZS-SSDU": 18.401746508605772,
+   "3D-DIP": 27.01707073803583,
+   "3D-INR": 15.390996319329187,
+   "MC-INR": 25.629929940467495,
+   "GS-single": 13.773071996288344,
+   "MC-GS": 13.438780144015125
+  },
+  "drawn_range": [
+   0.0,
+   30.259119226600134
+  ],
+  "best": "MC-GS"
+ },
+ "panel_d_enhancement_bias": {
+  "values": {
+   "ZF": -10.211623328727821,
+   "CG-SENSE": -3.6407401460644158,
+   "CS-SENSE": -1.3131107484172657,
+   "Joint SENSE": -1.6216445944035287,
+   "L1-SPIRiT": -0.4822539819639955,
+   "ZS-SSDU": 1.4266142449001744,
+   "3D-DIP": -1.5898944144216776,
+   "3D-INR": -0.7121521586989643,
+   "MC-INR": -0.8848079163178185,
+   "GS-single": -0.42034641514726656,
+   "MC-GS": -0.3680484486911883
+  },
+  "drawn_range": [
+   -4.077628963592146,
+   1.4266142449001744
+  ],
+  "best": null
+ },
+ "lesion_region_scores": {
+  "ZF": {
+   "lr_psnr_pre": 26.00605785813361,
+   "lr_ssim_pre": 0.6515000462532043,
+   "lr_psnr_post": 20.604725545960054,
+   "lr_ssim_post": 0.5765780806541443
+  },
+  "CG-SENSE": {
+   "lr_psnr_pre": 31.310617183501424,
+   "lr_ssim_pre": 0.8003866076469421,
+   "lr_psnr_post": 30.029843546833636,
+   "lr_ssim_post": 0.9124252796173096
+  },
+  "CS-SENSE": {
+   "lr_psnr_pre": 34.039518213454635,
+   "lr_ssim_pre": 0.8992741107940674,
+   "lr_psnr_post": 33.52337136195315,
+   "lr_ssim_post": 0.9502179026603699
+  },
+  "Joint SENSE": {
+   "lr_psnr_pre": 33.63926872980872,
+   "lr_ssim_pre": 0.8857723474502563,
+   "lr_psnr_post": 33.22814724211656,
+   "lr_ssim_post": 0.9479848742485046
+  },
+  "L1-SPIRiT": {
+   "lr_psnr_pre": 34.42039916433455,
+   "lr_ssim_pre": 0.9025524258613586,
+   "lr_psnr_post": 34.34811291972636,
+   "lr_ssim_post": 0.9569969177246094
+  },
+  "ZS-SSDU": {
+   "lr_psnr_pre": 35.3341891452303,
+   "lr_ssim_pre": 0.9228852987289429,
+   "lr_psnr_post": 32.88817170825755,
+   "lr_ssim_post": 0.9587478041648865
+  },
+  "3D-DIP": {
+   "lr_psnr_pre": 33.38042132686415,
+   "lr_ssim_pre": 0.901623010635376,
+   "lr_psnr_post": 29.68463439958707,
+   "lr_ssim_post": 0.9091612100601196
+  },
+  "3D-INR": {
+   "lr_psnr_pre": 35.21791560874101,
+   "lr_ssim_pre": 0.9197408556938171,
+   "lr_psnr_post": 35.25816326508886,
+   "lr_ssim_post": 0.9644113183021545
+  },
+  "MC-INR": {
+   "lr_psnr_pre": 29.26616782458666,
+   "lr_ssim_pre": 0.7156177163124084,
+   "lr_psnr_post": 30.857325651211564,
+   "lr_ssim_post": 0.8965428471565247
+  },
+  "GS-single": {
+   "lr_psnr_pre": 35.897860277201396,
+   "lr_ssim_pre": 0.9277987480163574,
+   "lr_psnr_post": 36.27167668230569,
+   "lr_ssim_post": 0.9708923697471619
+  },
+  "MC-GS": {
+   "lr_psnr_pre": 36.128574630495876,
+   "lr_ssim_pre": 0.9314965009689331,
+   "lr_psnr_post": 36.54318783701077,
+   "lr_ssim_post": 0.9726222157478333
+  }
+ },
+ "size_mm": [
+  183.0,
+  88.05
+ ],
+ "sources": {
+  "gt": {
+   "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/sim/gt.npz",
+   "sha256": "510da0dbfb02cbe783b05bb22a51a4ed790ebdaa10719efa1d69df97dc40476e"
+  },
+  "ZF": {
+   "pre": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/zf_pre_complex.npy",
+    "sha256": "72db4ed18b4db120391a8647ad449b1cef3de6f5d373c50244d1a71595c54368"
+   },
+   "post": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/zf_post_complex.npy",
+    "sha256": "76f61b4d6d68ac210fdcfd914f6cd81e845cd05e2e2090c80402055dc0011404"
+   }
+  },
+  "CG-SENSE": {
+   "pre": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/cgsense_pre_complex.npy",
+    "sha256": "55f4c356846a961552749a9472821d135007c2d464d06a82c8bfe735554e5c75"
+   },
+   "post": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/cgsense_post_complex.npy",
+    "sha256": "d458eee7dd03d2be89ecad61a6e915084fe9d08d4cf58d6793350cb7e149dd20"
+   }
+  },
+  "CS-SENSE": {
+   "pre": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/cssense_o200_lam0.001_pre_complex.npy",
+    "sha256": "8bec98abe2c966611459904edb9e6820f1bcc5fd4143611d437ac0571434da9c"
+   },
+   "post": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/cssense_o200_lam0.0007_post_complex.npy",
+    "sha256": "8bd7fa51811f0775a33f0a9cfa51009a612c54356787407bb96248f7567e3823"
+   }
+  },
+  "Joint SENSE": {
+   "pre": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/jcssense_o200_lam0.0014_pre_complex.npy",
+    "sha256": "818c8d8302b0adaef922020389330c6cf2fa917700d7c570bc5221c66c8c0277"
+   },
+   "post": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/jcssense_o200_lam0.001_post_complex.npy",
+    "sha256": "c4e4ead8116fe7ba575061009f346fe9879b2b510a98317198a613491222a809"
+   }
+  },
+  "L1-SPIRiT": {
+   "pre": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/spirit_ks5_lam0.002_pre_complex.npy",
+    "sha256": "8b120bfa5403f1a95708e8f74849c82042a700821c52c5012940b79311779e6b"
+   },
+   "post": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/spirit_ks5_lam0.001_post_complex.npy",
+    "sha256": "d7ae96f9b2758a7ba28e0e3d9fe5f76232df38de65e5f3981457d5e2eef4e79f"
+   }
+  },
+  "ZS-SSDU": {
+   "pre": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/zsssdu_pre_complex.npy",
+    "sha256": "dee2353239b57c3fe5c3d7871718266e9cf8239d8fca719e4682c493cdcdd798"
+   },
+   "post": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/zsssdu_post_complex.npy",
+    "sha256": "9c7ebfe3c229d00c194205118cbfb60bf261bf654c89389efa3c30b382f7add4"
+   }
+  },
+  "3D-DIP": {
+   "pre": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/cmp_support/recon/dip_sup_b96_tv0.03_pre_complex.npy",
+    "sha256": "b8f6d8e98d5126596b0802c82a4ffc581cb22bc7ee52ffe93309726bb3d861b2"
+   },
+   "post": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/cmp_support/recon/dip_sup_b96_tv0.03_post_complex.npy",
+    "sha256": "edd86c889292d274f6b6f7a04749db095445ce38cdfbb844b30b0f12f1f7c3e4"
+   }
+  },
+  "3D-INR": {
+   "pre": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/cmp_support/recon/inr_i10_n512_sup6_tv0.03_pre_complex.npy",
+    "sha256": "e721aa7eb37670877f50106b9bc1cf8f528ef85b448af343d98fcb5b6f584d05"
+   },
+   "post": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/cmp_support/recon/inr_i10_n512_sup6_tv0.03_post_complex.npy",
+    "sha256": "a50a21dd7eafcc1ebbe20ffbd1245ac37f74539114b2b7209866d049142d5365"
+   }
+  },
+  "MC-INR": {
+   "pre": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/mcinr_pre_complex.npy",
+    "sha256": "97681872dcc870ee0a935b95a380f709c64922e95806f900fadadbcd74cda969"
+   },
+   "post": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/mcinr_post_complex.npy",
+    "sha256": "71296965359b1741cb94bae951d575be44cd686955ede3b8bc37854bff23788b"
+   }
+  },
+  "GS-single": {
+   "pre": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/gs_single_pre_mag.npy",
+    "sha256": "38f15d4fe192babd8d8d21fdc46b8c28b1e47c7eefbd25c0cb90580fab37e668"
+   },
+   "post": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/gs_single_post_mag.npy",
+    "sha256": "a5a30e5c0df858708c3b5248a4226e3cee1e9eac9b6599238d40e80888efb11c"
+   }
+  },
+  "MC-GS": {
+   "pre": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/gs_joint_tuned_pre_mag.npy",
+    "sha256": "d72b6c74ade3bf59c49d455a23c78e7e157a72209adbd0eac809d141a40cbec9"
+   },
+   "post": {
+    "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/gs_joint_tuned_post_mag.npy",
+    "sha256": "6c88821323406f2700a954f829be91513b0ca497eb51a6c004f9874fa9057c2c"
+   }
+  }
+ },
+ "data_npz_sha256": "af0ae4d02fe0eb4f0c7596db37724e91e94810b7c0e7762a8c287128e0389796",
+ "gate": "bars recomputed from the volumes equal lesion_<subject>.json within 1e-6"
+}
