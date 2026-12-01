@@ -1,0 +1,24 @@
+{
+ "DNc:On": {
+  "n_moved": 11534336,
+  "voxels": 11534336,
+  "motion_over_signal": 0.08200961724281072,
+  "operator_vs_simulator": 3.330954530286577e-05,
+  "operator_vs_simulator_head": 3.060577821424034e-05,
+  "operator_vs_truth": 0.039683363200861424,
+  "operator_vs_truth_head": 0.03769277771743139,
+  "simulator_vs_truth": 0.03976533298283648,
+  "simulator_vs_truth_head": 0.03775846700391
+ },
+ "Nc:On": {
+  "n_moved": 11534336,
+  "voxels": 11534336,
+  "motion_over_signal": 0.02271162658124994,
+  "operator_vs_simulator": 0.00017460783144013513,
+  "operator_vs_simulator_head": 0.00017743779185380767,
+  "operator_vs_truth": 0.0785267590949314,
+  "operator_vs_truth_head": 0.07197822865921229,
+  "simulator_vs_truth": 0.07912168303491539,
+  "simulator_vs_truth_head": 0.07253337616276674
+ }
+}

@@ -38,6 +38,8 @@ def motion_config(af, order, cond, arm, seed, settings, smoke=False, tag=""):
     cfg = _motion_config(af, order, cond, arm, seed, settings, smoke=smoke, tag=tag)
     mode = ARMS3[arm]["m4"]
     cfg["m4"] = dict(settings["m4"], mode=mode) if mode else None
+    if mode and ARMS3[arm].get("m4_render"):
+        cfg["m4"]["render"] = ARMS3[arm]["m4_render"]
     src = Path(cfg["truth_path"])
     out = mrun.motion_path(cfg["exp"]).with_name(f"{cfg['exp']}_truth.json")
     out.parent.mkdir(parents=True, exist_ok=True)

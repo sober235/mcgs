@@ -11,6 +11,9 @@ A run without the key m4 (B0, B2, B123, Ow) is the second version's run exactly.
     (their render uses detached Gaussian parameters): only the state's pose and field learn, so the T2W density
     cannot absorb the deformation first. The reference state's data term trains the Gaussians as before;
   - a smoothness and an L2 term on the fields are added to the T2W data term.
+With m4.render = "image" (follow-up of 2026-11-30, truth mode only) the image of a state is not rendered from moved
+Gaussian centres: the reference state's render of the same iteration is resampled with the state's fixed transform
+(nwarp), the way the simulator makes the state's data.
 Nothing here prints or stores a clock value or a duration.
 """
 import json
@@ -25,6 +28,11 @@ import mpatch  # noqa: E402
 
 M4_MODES = ("learn", "truth")
 M4_KEYS = ("mode", "grid", "u_max_mm", "lr", "freeze", "l2", "smooth")
+M4_RENDERS = ("centres", "image")
+
+
+def image_render(m4):
+    return m4 is not None and m4.get("render", "centres") == "image"
 
 
 def validate(cfg):
@@ -35,6 +43,8 @@ def validate(cfg):
         assert not [k for k in M4_KEYS if k not in m4], f"m4 needs {M4_KEYS}"
         assert m4["mode"] in M4_MODES and int(m4["grid"]) >= 2 and int(m4["freeze"]) >= 0
         assert (m4["mode"] == "truth") == (cfg["m3"]["mode"] == "truth"), "truth fields come with truth states"
+        assert m4.get("render", "centres") in M4_RENDERS
+        assert not image_render(m4) or m4["mode"] == "truth", "the image-domain warp needs fixed transforms"
     return cfg
 
 
@@ -75,6 +85,8 @@ def state_groups(m4):
 def make_kloss_factory(orig_make, m4, tag, log=print):
     def make_kloss(orig, tag_, fft, render_state=None, on_detect=None):
         def render_state4(tr, k):
+            if image_render(m4):                            # the reference render of this iteration, resampled
+                return tr._m4_warp[k](tr._m4_ref)
             if not frozen_now(tr._mm, m4):
                 return render_state(tr, k)
             real = tr.model
@@ -93,7 +105,11 @@ def make_kloss_factory(orig_make, m4, tag, log=print):
         kl = orig_make(orig, tag_, fft, render_state=render_state4, on_detect=on_detect4)
 
         def kloss(self, vol, csm, ksp_meas, mask, freq_weight, norm=None):
-            loss = kl(self, vol, csm, ksp_meas, mask, freq_weight, norm)
+            self._m4_ref = vol
+            try:
+                loss = kl(self, vol, csm, ksp_meas, mask, freq_weight, norm)
+            finally:
+                self._m4_ref = None
             st, ad = getattr(self, "_mm", None), getattr(self, "motion", None)
             if (st is not None and ad is not None and st.n_states > 1 and ad.seg_ctrl.requires_grad
                     and ksp_meas is getattr(self, f"kspace_fit_{tag}", None)):
@@ -138,10 +154,33 @@ def install(cfg):
                 peak, mean = self.motion.set_field(k, u)
                 print(f"[m4] truth field of state {k} on the {m4['grid']}^3 grid, largest control value {peak:.3f} mm, "
                       f"mean {[round(v, 3) for v in mean]} mm (in the state's pose), fixed", flush=True)
+        if image_render(m4):
+            import nwarp
+            final = self.motion.state()
+            self._m4_warp, self._m4_final = {}, json.dumps(final, sort_keys=True)
+            for k in range(1, self._mm.n_states):
+                d = nwarp.state_model(final, k, tuple(self.volume_shape))[0]
+                w = nwarp.make_image_warp(nwarp.backward_positions(d)).to(self.device)
+                self._m4_warp[k] = w
+                print(f"[m4] state {k}: its image is the reference render resampled (image-domain warp), "
+                      f"{w.n_moved} of {int(np.prod(self.volume_shape))} voxels moved, largest displacement "
+                      f"{float(np.linalg.norm(d, axis=-1).max()):.3f} mm", flush=True)
         print(f"[m4] mode={m4['mode']} grid={m4['grid']} u_max={m4['u_max_mm']} mm lr={m4['lr']} freeze={m4['freeze']} "
-              f"l2={m4['l2']} smooth={m4['smooth']}", flush=True)
+              f"l2={m4['l2']} smooth={m4['smooth']} render={m4.get('render', 'centres')}", flush=True)
 
     J._setup_optimizer = setup
+    if image_render(m4):
+        train2 = J.train
+
+        def train(self, *a, **k):
+            res = train2(self, *a, **k)
+            same = json.dumps(self.motion.state(), sort_keys=True) == self._m4_final
+            print(f"[m4] image-domain warp: the adapter's transform at the end equals the one the warp was built "
+                  f"from: {same}", flush=True)
+            assert same, "the transform changed during the training; the fixed warp is not valid"
+            return res
+
+        J.train = train
     return orig
 
 

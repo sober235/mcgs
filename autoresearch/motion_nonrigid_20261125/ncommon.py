@@ -56,6 +56,9 @@ ARMS3 = {
     **{a: dict(c2.ARMS2[a], m4=None) for a in ("B0", "B2", "B123", "Ow")},
     "N4": dict(c2._arm(m1=True, m2="adaptive", m3="detect"), m4="learn"),
     "On": dict(c2._arm(m1=True, m2="truth", m3="truth"), m4="truth"),
+    # follow-up (2026-11-30): On with the states' images made by resampling the reference render (nwarp) instead of
+    # moving the Gaussian centres; not part of any matrix
+    "Oi": dict(c2._arm(m1=True, m2="truth", m3="truth"), m4="truth", m4_render="image"),
 }
 MATRIX3 = {
     "dev": [("il", "DNc", "N4"), ("il", "DNc", "B0"), ("il", "DNc", "On"), ("il", "DNa", "N4")],
