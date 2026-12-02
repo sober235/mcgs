@@ -214,6 +214,19 @@ redrawn 2026-11-29. One figure per scan as well (`stats_fig.py --split`, 2026-12
 and `stats_methods_enhanced.png` (+ `.pdf`), same numbers and the same y-axes as the two-scan figure, which stays
 unchanged.
 
+Table figure (user, 2026-12-02: draw it like the statistics figure of the different acceleration factors, table with
+charts on the right; `stats_table_fig.py --save`): a = one block per metric (PSNR, SSIM, NMSE %), 11 methods x plain
+scan | enhanced, mean ± s.d. over the 3 test subjects, best mean in bold (MC-GS in 6 of 6 columns); b = beside each block,
+MC-GS, GS-single and the best of the nine other methods (CS-SENSE for PSNR and NMSE, ZS-SSDU for SSIM, both scans), and
+below it the paired gain of MC-GS over GS-single. Gate: every mean and s.d. equals `stats_methods.json` (difference 0).
+Server: `<OUT>/stats/stats_table_mean_sd.png` (sha256 f41078eb…) / `.pdf`; numbers and legend here in
+`stats/stats_table_mean_sd.csv`, `_gain_vs_gs_single.csv`, `_legend.txt`.
+
+| paired gain of MC-GS over GS-single (mean ± s.d., n = 3) | PSNR (dB) | SSIM | NMSE (% points) |
+|---|---|---|---|
+| plain scan | +0.25 ± 0.05 | +0.0043 ± 0.0008 | −0.046 ± 0.009 |
+| enhanced | +0.32 ± 0.19 | +0.0039 ± 0.0013 | −0.060 ± 0.031 |
+
 | | plain scan: PSNR (dB) / SSIM / NMSE | enhanced: PSNR (dB) / SSIM / NMSE |
 |---|---|---|
 | MC-GS | 36.04 ± 1.06 / 0.9435 ± 0.0074 / 0.00765 ± 0.00013 | 37.01 ± 0.65 / 0.9487 ± 0.0097 / 0.00804 ± 0.00113 |
@@ -476,6 +489,7 @@ was relaunched.
 | `subject_table.py`, `tables/` | (CPU) eleven-method table per subject from the finished result files; its output |
 | `view_headmask.py` | (CPU) the scorer's head mask drawn on a subject's truth |
 | `stats_fig.py`, `stats/` | (CPU) mean ± SD over the test subjects per method: figure, table, numbers |
+| `stats_table_fig.py` | (CPU) table of mean ± s.d. with bar plots beside it, in the layout of the acceleration-factor statistics figure |
 | `lesion_find.py` | (CPU) truth montages and enhancing blobs, to find a lesion by eye |
 | `lesion_roi.py` | (CPU) the lesion region of each test subject from the truth (seed + threshold) |
 | `lesion_subtraction.py`, `lesion/` | (CPU) lesion-region scores, subtraction image, cross-scan leak; tables and numbers |
