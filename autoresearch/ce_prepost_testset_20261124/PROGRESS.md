@@ -1,6 +1,6 @@
 # Plain-scan / enhanced test set — progress
 
-State of 2026-11-28 18:35 PST (clock of the local Mac; no server time is recorded anywhere).
+State of 2026-12-01 22:55 PST (clock of the local Mac; no server time is recorded anywhere).
 Session `plain-enhan`. Plan and pipeline: [README.md](README.md).
 
 ## 1. Task
@@ -25,7 +25,7 @@ Choices made by the user:
 | 2. truth = CS-SENSE of all acquired lines, lambda on held-out lines (GPU) | done for all three subjects |
 | 3. AF12 mask + simulated k-space per subject | done for all three (232 x 176: mask identical to the record's AF12 mask; 232 x 190: 3673 points, AF 12.001; truth residual reproduced in all) |
 | 4. eleven methods | all three test subjects complete (9003136585, 9002944080, 9000103445): eleven methods in both scans; all GPU work of the study finished 2026-11-29 06:59 PST |
-| 5. tables | `tables/table_9003136585.md`, `tables/table_9002944080.md`, `tables/table_9000103445.md` (`subject_table.py`); MC-GS (tuned) first on head PSNR, SSIM, NMSE and HFEN in both scans of all three |
+| 5. tables and figures | `tables/table_9003136585.md`, `tables/table_9002944080.md`, `tables/table_9000103445.md` (`subject_table.py`); MC-GS (tuned) first on head PSNR, SSIM, NMSE and HFEN in both scans of all three; per-subject three-plane figure in the record format (section 8g) |
 | 6. statistics over subjects | `stats_fig.py`: mean ± SD of head PSNR / SSIM / NMSE per method, n = 3 (section 8d) |
 | 7. lesions and subtraction image | lesion found by eye in all three test subjects (section 8e); lesion-region scores, subtraction image and cross-scan leak for the record subject and all three test subjects (section 8f) |
 
@@ -306,6 +306,58 @@ of the mean lesion enhancement per method. The bars are recomputed from the volu
 (9002944080 and 9000103445 are test subjects and are part of the statistics of section 8d; the record subject is
 not, MC-GS was tuned on it).
 
+## 8g. Per-subject figure in the record format (`fig_testset_prepost.py`)
+
+Step 5 of the README ("per-subject table and figure"), drawn 2026-12-01 22:55 PST. One figure per test subject, in
+the format of the designated plain-scan / enhanced figure of the AF12 study (the clinical-verification figure,
+`../ce_af16_lesion_figs_20261107/fig_lesion_plane_prepost.py` in topic mode, the same script file): truth + ZF +
+nine methods + MC-GS (tuned, seed 42) in columns; rows = transverse, coronal and sagittal plane through the lesion
+centre of section 8e, plain scan and enhanced; under each image row the magnified box (image | error map, inferno
+[0, 0.08] of max GT) and, in the GT column, the box of the truth and the sampling mask of that plane; slice PSNR /
+SSIM / NMSE in every panel. 3D-DIP and 3D-INR are the support versions, as in the tables.
+
+`fig_testset_prepost.py` does not change that script file; it reads it, applies 17 text replacements (each must
+occur exactly once, otherwise it stops) and runs the result. Differences from the record figure:
+
+| point | record figure | test-subject figure |
+|---|---|---|
+| mask | AF12 mask of the record topic | the subject's own AF12 mask (`sim/mask/mask_af12_3d.h5`) |
+| method settings | `logs/summary.json` | the subject's table (`tables/table_<s>.json`); a gate stops the run unless all 22 drawn volumes reproduce their table head PSNR within 0.01 dB |
+| lesion | lesion core of the record topic | the lesion region of section 8e (`lesion_roi.npz`) |
+| arrow | one rim point per row | one rim point per plane, the same in plain scan and enhanced: largest summed gap (median error of the other nine methods minus MC-GS) over both scans; patient-figure rule of 2026-11-29 |
+| box | 48 voxels | 64 voxels (the lesions are 35 to 57 voxels across) |
+| magnified image window | row window (slice P99.9) | the same, except a box where more than 2 % of the lesion pixels of the truth are above the row window: there P99.7 of those pixels (only the three enhanced boxes of 9003136585, 1.48 to 2.93 x the row window; otherwise the mass is a flat white patch); the caption names them |
+
+Result: all 66 panel numbers of every plane match the evaluator. MC-GS has the best panel value in 53 of 54
+(subject, plane, scan, metric) cells. The exception is coronal 72 of 9002944080, plain scan, SSIM: CS-SENSE 0.9360,
+MC-GS 0.9332. MC-GS keeps the best PSNR and NMSE in that panel.
+
+MC-GS margin over the second-best method, slice PSNR (dB):
+
+| subject | plane | plain | enhanced |
+|---|---|---|---|
+| 9003136585 | transverse 178 | +0.37 | +0.42 |
+| | coronal 194 | +0.20 | +0.32 |
+| | sagittal 78 | +0.35 | +0.33 |
+| 9002944080 | transverse 162 | +0.21 | +0.11 |
+| | coronal 72 | +0.17 | +0.07 |
+| | sagittal 116 | +0.23 | +0.17 |
+| 9000103445 | transverse 188 | +0.31 | +0.54 |
+| | coronal 94 | +0.30 | +0.46 |
+| | sagittal 94 | +0.30 | +0.45 |
+
+The rim gap at the arrow is positive in every row. In 9002944080 the error of fewer of the nine methods is above
+MC-GS there (5 or 6 of 9 in some rows), in line with its lesion-region rank 5 of section 8f.
+
+Files: server `<OUT>/figures_record_format/<s>/v3/` (600 dpi PNG and PDF, preview, drawn planes `_data.npz`, the
+patched script as run, the record). The record of each figure is kept here as
+`figures_record/record_<s>_three.json`. Two earlier drafts are superseded and kept on the server: the files directly
+in `<s>/` (no own window for the enhancing mass) and `<s>/v2/` (own window decided on the whole box, which also
+brightened plain-scan boxes because of the skull). The panel numbers and arrows are the same in all three.
+
+PNG sha256 (first 16 hex digits): 9003136585 `6fa4d2147cac0144`, 9002944080 `62d21c1c9547c4cf`, 9000103445
+`4df30c31ba12b1f1`.
+
 ## 9. Server power-off announced on 2026-11-27, and how to resume
 
 Update 2026-11-27 11:35 PST: the server was still on; the job finished 9003136585 completely, built the topic of
@@ -426,5 +478,6 @@ was relaunched.
 | `lesion_roi.py` | (CPU) the lesion region of each test subject from the truth (seed + threshold) |
 | `lesion_subtraction.py`, `lesion/` | (CPU) lesion-region scores, subtraction image, cross-scan leak; tables and numbers |
 | `fig_subtraction_paper.py` | (CPU) paper-format figure of the subtraction image of one test subject (reference planes, magnified comparison, two bar panels) |
+| `fig_testset_prepost.py`, `figures_record/` | (CPU) three-plane plain-scan / enhanced figure of one test subject in the record format (the record script, patched in memory); the records of the three figures |
 | `stop_at_boundary.py` | (CPU) ends one of this study's own workers when its running job has finished, to hand a card over |
 | `view_truth.py` | three-plane picture of a subject's truth |

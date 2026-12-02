@@ -1,0 +1,315 @@
+{
+  "topic": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12",
+  "label": "tuned MC-GS (AF12 autoresearch, seed 42)",
+  "arm_overrides": [
+    "3D-DIP=/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/cmp_support/recon/dip_sup_b96_tv0.03_{s}_complex.npy",
+    "3D-INR=/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/cmp_support/recon/inr_i10_n512_sup6_tv0.03_{s}_complex.npy"
+  ],
+  "mc_npz": null,
+  "numbers": "computed by this script (topic mode), not by a frozen evaluator",
+  "volumes": {
+    "pre": {
+      "ZF": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/zf_pre_complex.npy",
+        "sha256": "72db4ed18b4db120391a8647ad449b1cef3de6f5d373c50244d1a71595c54368"
+      },
+      "CG-SENSE": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/cgsense_pre_complex.npy",
+        "sha256": "55f4c356846a961552749a9472821d135007c2d464d06a82c8bfe735554e5c75"
+      },
+      "CS-SENSE": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/cssense_o200_lam0.001_pre_complex.npy",
+        "sha256": "8bec98abe2c966611459904edb9e6820f1bcc5fd4143611d437ac0571434da9c"
+      },
+      "Joint SENSE": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/jcssense_o200_lam0.0014_pre_complex.npy",
+        "sha256": "818c8d8302b0adaef922020389330c6cf2fa917700d7c570bc5221c66c8c0277"
+      },
+      "L1-SPIRiT": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/spirit_ks5_lam0.002_pre_complex.npy",
+        "sha256": "8b120bfa5403f1a95708e8f74849c82042a700821c52c5012940b79311779e6b"
+      },
+      "ZS-SSDU": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/zsssdu_pre_complex.npy",
+        "sha256": "dee2353239b57c3fe5c3d7871718266e9cf8239d8fca719e4682c493cdcdd798"
+      },
+      "3D-DIP": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/cmp_support/recon/dip_sup_b96_tv0.03_pre_complex.npy",
+        "sha256": "b8f6d8e98d5126596b0802c82a4ffc581cb22bc7ee52ffe93309726bb3d861b2"
+      },
+      "3D-INR": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/cmp_support/recon/inr_i10_n512_sup6_tv0.03_pre_complex.npy",
+        "sha256": "e721aa7eb37670877f50106b9bc1cf8f528ef85b448af343d98fcb5b6f584d05"
+      },
+      "MC-INR": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/mcinr_pre_complex.npy",
+        "sha256": "97681872dcc870ee0a935b95a380f709c64922e95806f900fadadbcd74cda969"
+      },
+      "GS-single": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/gs_single_pre_mag.npy",
+        "sha256": "38f15d4fe192babd8d8d21fdc46b8c28b1e47c7eefbd25c0cb90580fab37e668"
+      },
+      "MC-GS": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/gs_joint_tuned_pre_mag.npy",
+        "sha256": "d72b6c74ade3bf59c49d455a23c78e7e157a72209adbd0eac809d141a40cbec9"
+      }
+    },
+    "post": {
+      "ZF": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/zf_post_complex.npy",
+        "sha256": "76f61b4d6d68ac210fdcfd914f6cd81e845cd05e2e2090c80402055dc0011404"
+      },
+      "CG-SENSE": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/cgsense_post_complex.npy",
+        "sha256": "d458eee7dd03d2be89ecad61a6e915084fe9d08d4cf58d6793350cb7e149dd20"
+      },
+      "CS-SENSE": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/cssense_o200_lam0.0007_post_complex.npy",
+        "sha256": "8bd7fa51811f0775a33f0a9cfa51009a612c54356787407bb96248f7567e3823"
+      },
+      "Joint SENSE": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/jcssense_o200_lam0.001_post_complex.npy",
+        "sha256": "c4e4ead8116fe7ba575061009f346fe9879b2b510a98317198a613491222a809"
+      },
+      "L1-SPIRiT": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/spirit_ks5_lam0.001_post_complex.npy",
+        "sha256": "d7ae96f9b2758a7ba28e0e3d9fe5f76232df38de65e5f3981457d5e2eef4e79f"
+      },
+      "ZS-SSDU": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/zsssdu_post_complex.npy",
+        "sha256": "9c7ebfe3c229d00c194205118cbfb60bf261bf654c89389efa3c30b382f7add4"
+      },
+      "3D-DIP": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/cmp_support/recon/dip_sup_b96_tv0.03_post_complex.npy",
+        "sha256": "edd86c889292d274f6b6f7a04749db095445ce38cdfbb844b30b0f12f1f7c3e4"
+      },
+      "3D-INR": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/cmp_support/recon/inr_i10_n512_sup6_tv0.03_post_complex.npy",
+        "sha256": "a50a21dd7eafcc1ebbe20ffbd1245ac37f74539114b2b7209866d049142d5365"
+      },
+      "MC-INR": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/mcinr_post_complex.npy",
+        "sha256": "71296965359b1741cb94bae951d575be44cd686955ede3b8bc37854bff23788b"
+      },
+      "GS-single": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/gs_single_post_mag.npy",
+        "sha256": "a5a30e5c0df858708c3b5248a4226e3cee1e9eac9b6599238d40e80888efb11c"
+      },
+      "MC-GS": {
+        "path": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/subjects/9003136585/topic_af12/recon/gs_joint_tuned_post_mag.npy",
+        "sha256": "6c88821323406f2700a954f829be91513b0ca497eb51a6c004f9874fa9057c2c"
+      }
+    }
+  },
+  "gt_sha256": {
+    "pre": "bec9dd0ce30fdbec71881fc3d178aba13cdab855c30e118de9a78266720f4eb1",
+    "post": "ce87dd0fc3e1d17314370795e3159d4f4b4fd0ee3a74f431f775b6f3c2faa854"
+  },
+  "figures": [
+    {
+      "png": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_ce_prepost_testset_20261124/figures_record_format/9003136585/v3/ce_testset_9003136585_three_planes_178_194_78_prepost_tuned_MC_GS_AF12_autoresearch_seed_42_zoomerr_inferno_err0.08_arrowlesion_onzoom_txtauto.png",
+      "rows": [
+        "pre Transverse 178",
+        "post Transverse 178",
+        "pre Coronal 194",
+        "post Coronal 194",
+        "pre Sagittal 78",
+        "post Sagittal 78"
+      ],
+      "planes": [
+        {
+          "axis": 0,
+          "index": 178,
+          "core": 804,
+          "strict_success": true,
+          "score_six": null,
+          "zoom_centre": [
+            194,
+            77
+          ],
+          "inset_corner": "tr",
+          "margins": {
+            "pre:psnr": 0.368010108643702,
+            "pre:ssim": 0.006147080384170445,
+            "pre:nmse": 0.0005301115970784819,
+            "post:psnr": 0.41535803580336506,
+            "post:ssim": 0.005112778232291948,
+            "post:nmse": 0.0004505795386567984
+          }
+        },
+        {
+          "axis": 1,
+          "index": 194,
+          "core": 1079,
+          "strict_success": true,
+          "score_six": null,
+          "zoom_centre": [
+            180,
+            78
+          ],
+          "inset_corner": "br",
+          "margins": {
+            "pre:psnr": 0.20430737636969099,
+            "pre:ssim": 0.0025759309129017582,
+            "pre:nmse": 0.0001851607777462222,
+            "post:psnr": 0.3219495100707519,
+            "post:ssim": 0.0034698604467660044,
+            "post:nmse": 0.0003064406128460576
+          }
+        },
+        {
+          "axis": 2,
+          "index": 78,
+          "core": 921,
+          "strict_success": true,
+          "score_six": null,
+          "zoom_centre": [
+            178,
+            193
+          ],
+          "inset_corner": "bl",
+          "margins": {
+            "pre:psnr": 0.3457500264602871,
+            "pre:ssim": 0.007186511106347049,
+            "pre:nmse": 0.0007241038616395846,
+            "post:psnr": 0.3330900552470908,
+            "post:ssim": 0.0045967136355947735,
+            "post:nmse": 0.0006526226726728916
+          }
+        }
+      ],
+      "error_display": {
+        "cmap": "inferno",
+        "vmax": 0.08
+      },
+      "arrows": [
+        {
+          "row": "pre Transverse 178",
+          "box_xy": [
+            41,
+            20
+          ],
+          "gap": 0.008309658616781235,
+          "error_higher_than_mcgs_in": [
+            "3D-DIP",
+            "3D-INR",
+            "CG-SENSE",
+            "CS-SENSE",
+            "GS-single",
+            "Joint SENSE",
+            "L1-SPIRiT",
+            "MC-INR"
+          ]
+        },
+        {
+          "row": "post Transverse 178",
+          "box_xy": [
+            41,
+            20
+          ],
+          "gap": 0.00860714353621006,
+          "error_higher_than_mcgs_in": [
+            "3D-DIP",
+            "3D-INR",
+            "CG-SENSE",
+            "CS-SENSE",
+            "GS-single",
+            "Joint SENSE",
+            "L1-SPIRiT",
+            "MC-INR",
+            "ZS-SSDU"
+          ]
+        },
+        {
+          "row": "pre Coronal 194",
+          "box_xy": [
+            38,
+            9
+          ],
+          "gap": 0.007833248935639858,
+          "error_higher_than_mcgs_in": [
+            "3D-DIP",
+            "3D-INR",
+            "CG-SENSE",
+            "CS-SENSE",
+            "GS-single",
+            "Joint SENSE",
+            "L1-SPIRiT",
+            "MC-INR",
+            "ZS-SSDU"
+          ]
+        },
+        {
+          "row": "post Coronal 194",
+          "box_xy": [
+            38,
+            9
+          ],
+          "gap": 0.013220296241343021,
+          "error_higher_than_mcgs_in": [
+            "3D-DIP",
+            "3D-INR",
+            "CG-SENSE",
+            "CS-SENSE",
+            "GS-single",
+            "Joint SENSE",
+            "L1-SPIRiT",
+            "MC-INR",
+            "ZS-SSDU"
+          ]
+        },
+        {
+          "row": "pre Sagittal 78",
+          "box_xy": [
+            44,
+            36
+          ],
+          "gap": 0.007531126961112022,
+          "error_higher_than_mcgs_in": [
+            "3D-DIP",
+            "3D-INR",
+            "CG-SENSE",
+            "CS-SENSE",
+            "GS-single",
+            "Joint SENSE",
+            "L1-SPIRiT",
+            "MC-INR",
+            "ZS-SSDU"
+          ]
+        },
+        {
+          "row": "post Sagittal 78",
+          "box_xy": [
+            44,
+            36
+          ],
+          "gap": 0.010435152798891068,
+          "error_higher_than_mcgs_in": [
+            "3D-DIP",
+            "3D-INR",
+            "CG-SENSE",
+            "CS-SENSE",
+            "GS-single",
+            "Joint SENSE",
+            "L1-SPIRiT",
+            "MC-INR",
+            "ZS-SSDU"
+          ]
+        }
+      ],
+      "arrow_mode": "lesion",
+      "arrow_on": "zoom",
+      "role": "Test subject 9003136585",
+      "text_corner": {
+        "pre Transverse 178": "tl",
+        "post Transverse 178": "tl",
+        "pre Coronal 194": "bl",
+        "post Coronal 194": "bl",
+        "pre Sagittal 78": "tl",
+        "post Sagittal 78": "tl"
+      },
+      "pdf_image_dpi": 600,
+      "png_dpi": 200
+    }
+  ]
+}
