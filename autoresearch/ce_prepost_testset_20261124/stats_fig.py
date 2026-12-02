@@ -6,7 +6,8 @@ when all eleven methods have a result in both scans. SD = sample standard deviat
 subject is also drawn as a dot. MC-GS = the tuned final config (the MC-GS row of the tables).
   gpu.py run --cpu -- @python autoresearch/ce_prepost_testset_20261124/stats_fig.py --subjects A,B,C
 Writes stats_methods.png / .pdf (600 dpi, 183 mm), stats_methods.md and stats_methods.json to <OUT>/stats/ and to the
-artifact dir. No clock value is read or written.
+artifact dir. With --split it writes only one figure per scan instead (stats_methods_plain / stats_methods_enhanced,
+same numbers and y-axes). No clock value is read or written.
 """
 import argparse
 import json
@@ -28,6 +29,8 @@ METRICS = (("head_psnr", "PSNR (dB)", ".2f"), ("head_ssim", "SSIM", ".4f"), ("he
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--subjects", required=True)
+ap.add_argument("--split", action="store_true",
+                help="only draw one figure per scan: stats_methods_plain.png / stats_methods_enhanced.png (+ pdf)")
 a = ap.parse_args()
 
 val, used, skipped = {}, [], {}
@@ -55,33 +58,67 @@ stat = {m: {c: {k: dict(mean=float(np.mean(val[m, c, k])), sd=float(np.std(val[m
 
 plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"], "font.size": 6,
                      "axes.linewidth": 0.5, "xtick.major.width": 0.5, "ytick.major.width": 0.5, "pdf.fonttype": 42})
-fig, axs = plt.subplots(3, 1, figsize=(183 / 25.4, 150 / 25.4), sharex=True)
-x = np.arange(len(ORDER))
-w = 0.38
-for ax, (k, yl, _), tag in zip(axs, METRICS, "abc"):
-    lo, hi = np.inf, -np.inf
-    for j, (c, name, col) in enumerate(SCANS):
-        mu = np.array([stat[m][c][k]["mean"] for m in ORDER])
-        sd = np.array([stat[m][c][k]["sd"] for m in ORDER])
-        xs = x + (j - 0.5) * w
-        ax.bar(xs, mu, w * 0.92, color=col, alpha=0.75, label=name, linewidth=0)
-        ax.errorbar(xs, mu, yerr=sd, fmt="none", ecolor="k", elinewidth=0.6, capsize=1.6, capthick=0.6)
-        for i, m in enumerate(ORDER):
-            v = np.array(stat[m][c][k]["values"])
-            ax.scatter(xs[i] + np.linspace(-0.09, 0.09, n), v, s=3.5, facecolor="white", edgecolor="k", linewidth=0.35, zorder=3)
-            lo, hi = min(lo, v.min(), mu[i] - sd[i]), max(hi, v.max(), mu[i] + sd[i])
-    pad = 0.08 * (hi - lo)
-    ax.set_ylim(max(0.0, lo - pad) if k != "head_nmse" else 0.0, hi + pad)
-    ax.set_ylabel(yl)
-    for sp in ("top", "right"):
-        ax.spines[sp].set_visible(False)
-    ax.text(-0.075, 1.02, tag, transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
-    ax.axvspan(len(ORDER) - 1.5, len(ORDER) - 0.5, color="0.92", zorder=0, linewidth=0)
-axs[0].legend(frameon=False, ncol=2, loc="upper left", fontsize=6)
-axs[-1].set_xticks(x)
-axs[-1].set_xticklabels([LABEL[m] for m in ORDER], rotation=30, ha="right")
-axs[-1].set_xlim(-0.6, len(ORDER) - 0.4)
-fig.tight_layout(h_pad=0.6)
+
+
+def limits():
+    """y-range of each metric over BOTH scans (dots and mean +- SD), so that the one-scan figures share the axes."""
+    out = {}
+    for k, _, _ in METRICS:
+        lo, hi = np.inf, -np.inf
+        for c, _, _ in SCANS:
+            for m in ORDER:
+                v, mu, sd = np.array(stat[m][c][k]["values"]), stat[m][c][k]["mean"], stat[m][c][k]["sd"]
+                lo, hi = min(lo, v.min(), mu - sd), max(hi, v.max(), mu + sd)
+        pad = 0.08 * (hi - lo)
+        out[k] = (max(0.0, lo - pad) if k != "head_nmse" else 0.0, hi + pad)
+    return out
+
+
+def draw(scans, lims):
+    one = len(scans) == 1
+    fig, axs = plt.subplots(3, 1, figsize=(183 / 25.4, (130 if one else 150) / 25.4), sharex=True)
+    x = np.arange(len(ORDER))
+    w, jit = (0.6, 0.14) if one else (0.38, 0.09)
+    for ax, (k, yl, _), tag in zip(axs, METRICS, "abc"):
+        for j, (c, name, col) in enumerate(scans):
+            mu = np.array([stat[m][c][k]["mean"] for m in ORDER])
+            sd = np.array([stat[m][c][k]["sd"] for m in ORDER])
+            xs = x + (j - (len(scans) - 1) / 2) * w
+            lab = f"{name} (mean ± s.d., n = {n} subjects)" if one else name
+            ax.bar(xs, mu, w * 0.92, color=col, alpha=0.75, label=lab, linewidth=0)
+            ax.errorbar(xs, mu, yerr=sd, fmt="none", ecolor="k", elinewidth=0.6, capsize=1.6, capthick=0.6)
+            for i, m in enumerate(ORDER):
+                v = np.array(stat[m][c][k]["values"])
+                ax.scatter(xs[i] + np.linspace(-jit, jit, n), v, s=3.5, facecolor="white", edgecolor="k", linewidth=0.35,
+                           zorder=3)
+        ax.set_ylim(*lims[k])
+        ax.set_ylabel(yl)
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+        ax.text(-0.075, 1.02, tag, transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
+        ax.axvspan(len(ORDER) - 1.5, len(ORDER) - 0.5, color="0.92", zorder=0, linewidth=0)
+    axs[0].legend(frameon=False, ncol=2, loc="upper left", fontsize=6)
+    axs[-1].set_xticks(x)
+    axs[-1].set_xticklabels([LABEL[m] for m in ORDER], rotation=30, ha="right")
+    axs[-1].set_xlim(-0.6, len(ORDER) - 0.4)
+    fig.tight_layout(h_pad=0.6)
+    return fig
+
+
+if a.split:
+    # one figure per scan, same numbers, same y-axes as the two-scan figure; the two-scan figure, table and json are
+    # left untouched; the PDF gets no creation date
+    lims = limits()
+    for c, name, col in SCANS:
+        f = draw([(c, name, col)], lims)
+        stem = f"stats_methods_{name.split()[0].lower()}"
+        for d in (OUT / "stats", ART):
+            d.mkdir(parents=True, exist_ok=True)
+            f.savefig(d / f"{stem}.png", dpi=600)
+            f.savefig(d / f"{stem}.pdf", metadata={"CreationDate": None})
+        print("wrote", stem)
+    raise SystemExit(0)
+fig = draw(SCANS, limits())
 
 md = [f"## AF12 test subjects, head region: mean ± SD over n = {n} subjects ({', '.join(used)})", ""]
 for c, name, _ in SCANS:

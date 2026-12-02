@@ -210,7 +210,9 @@ reads `tables/table_<subject>.json` (nothing is rescored), takes only subjects w
 both scans, and draws mean ± sample SD over subjects (ddof 1) per method and scan, every subject as a dot. The record
 subject is left out (MC-GS was tuned on it). Output on the server: `<OUT>/stats/stats_methods.png` / `.pdf` (600 dpi,
 183 mm), numbers in `stats/stats_methods.md` / `.json` here. State: n = 3 (9003136585, 9002944080, 9000103445),
-redrawn 2026-11-29.
+redrawn 2026-11-29. One figure per scan as well (`stats_fig.py --split`, 2026-12-02): `<OUT>/stats/stats_methods_plain.png`
+and `stats_methods_enhanced.png` (+ `.pdf`), same numbers and the same y-axes as the two-scan figure, which stays
+unchanged.
 
 | | plain scan: PSNR (dB) / SSIM / NMSE | enhanced: PSNR (dB) / SSIM / NMSE |
 |---|---|---|
