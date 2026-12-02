@@ -1,7 +1,7 @@
 # 测试集 T1 + FLAIR 不同加速倍数：总结（24 / 24 全部完成，2026-11-27）
 
 时间均为本机时钟（PST），不含服务器上的任何时间。作业只写编号后 8 位。
-本文件是会话 diff-af 到 2026-11-27 18:05 为止的工作整理，2026-11-28 加了第 5a 节（五次扫描的统计）、第 5b 节（图的审查与修订）和第 5c 节（用户指定的记录：不同加速倍数的统计图）；数字来自同目录的 `table.json` / `stats.json` / `RESULTS.md`（统计作业 a8b5c72d，24 / 24；ebc1cb4e 重跑后数字完全相同），运行细节见 `RUNLOG.md`。
+本文件是会话 diff-af 到 2026-11-27 18:05 为止的工作整理，2026-11-28 加了第 5a 节（五次扫描的统计）、第 5b 节（图的审查与修订）和第 5c 节（用户指定的记录：不同加速倍数的统计指标和统计图；2026-11-30 补了用户的再次确认）；数字来自同目录的 `table.json` / `stats.json` / `RESULTS.md`（统计作业 a8b5c72d，24 / 24；ebc1cb4e 重跑后数字完全相同），运行细节见 `RUNLOG.md`。
 
 ## 1. 任务
 
@@ -243,9 +243,19 @@
 
 **文件：** 脚本 `stats_subset.py`（修订说明写在开头）和 `stats_subset_adv.py`；报告、数字、图注在 `subset_five/`；服务器副本 `codex_artifacts/mcgs_t1flair_af_testset_subset5_reviewed_20261128`。已推送的 51b32b5 对应的是修订前的版本（服务器 `…subset5_20261128`）；06:41 的两张组合图已撤下（服务器 `…subset5_adv_20261128` 留作记录）。
 
-## 5c. 记录：不同加速倍数的统计图（用户 2026-11-28 21:40 指定为现阶段最优）
+## 5c. 记录：不同加速倍数的统计指标和统计图（测试集；用户 2026-11-28 21:40 指定为现阶段最优，2026-11-30 再次确认）
 
 **用户原话：** "recording this graph as a statistical figures of different acceleration factors is considered the optimal solution at the stage"，并要求把统计指标和对应的 600 dpi 图存到 GPU 服务器，整理后提交并推送到 `diff-af`。
+
+**再次确认（用户 2026-11-30 06:43，重新看图之后）：** "The results here are recorded as the phased optimal for differential acceleration."——图里的结果记录为不同加速倍数实验的阶段最优结果。图、数字和文件位置都没有改动。
+
+**记录的范围（用户 2026-11-30 06:50）：** "Let's not release it for now. Just record the statistical indicators of the test set corresponding to "diff accelerations" with the阶段性 optimal results."
+
+- **记为阶段最优的是：** 测试集的统计指标，即各方法在 AF12、16、20、24 下头部 PSNR、SSIM、NMSE 的平均值 ± 标准差，以及 MC-GS 对 GS-single 的配对增益；下面的图是这些指标的图示。
+- **指标文件（sha256 开头 8 位）：** `subset_five/subset_five_fig6_table_mean_sd.csv`（`bfae785b`；264 行 = 11 个方法 × 4 个加速倍数 × 2 个对比度 × 3 个指标）、`subset_five/subset_five_fig6_table_mean_sd_gain_vs_gs_single.csv`（`6e7319fd`；24 行）、来源 `subset_five/subset_five_source_volume.csv`（`c8b3ad86`；每次扫描的分数）。三个文件都在 618f4e3 里，也在服务器的记录文件夹里。
+- **没有动的：** 2026-11-21 的单个受试者记录（文件夹 `autoresearch/t1flair_af_record_fig_20261120`，GitHub 分支 `optimal-for-different-acceleration-multipliers-stages`）保持原样，不删除、不改标注；测试集的结果也没有放进那个分支。本节 2026-11-30 加的文字在用户 2026-12-02 01:16 说 "push and commit" 之后提交并推送到 `diff-af`。
+
+**图片存放（用户 2026-11-29 06:03）：** "png and pdf still in GPU server"——PNG 和 PDF 留在服务器，不放进 GitHub。
 
 **记录的图：** `figures/subset_five_fig6_table_mean_sd.png`（600 dpi，4322 × 3354 像素，宽 183 mm）和同名 PDF；图注 `subset_five/subset_five_fig6_table_mean_sd_legend.txt`。图片不入库，在服务器和本机。
 
