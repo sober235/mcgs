@@ -269,7 +269,11 @@ def run_gate(a, net):
 def run_score(a, net):
     gate = json.load(open(T / "logs" / "brats_segresnet_gate.json"))
     if gate.get("chosen_target") != a.target:
-        sys.exit(f"score refused: the gate chose {gate.get('chosen_target')!r}, not {a.target!r}")
+        if not a.deviation:
+            sys.exit(f"score refused: the gate chose {gate.get('chosen_target')!r}, not {a.target!r} "
+                     "(a user-approved deviation must be stated with --deviation)")
+        print(f"DEVIATION from the pre-registered gate (gate chose {gate.get('chosen_target')!r}): {a.deviation}",
+              flush=True)
     rows = []
     for case in a.cases.split(","):
         g, t2, fl, support = case_data(case)
@@ -293,8 +297,10 @@ def run_score(a, net):
             pred = net.segment(vpost * support, vpre * support, t2, fl)
             np.savez_compressed(SEG_DIR / case / f"{arm}_pred.npz", tc=pred[0], wt=pred[1], et=pred[2])
             for t, (ch, _) in TARGETS.items():
+                tv = int(tpred[ch].sum())
                 rows.append(dict(case=case, arm=arm, label=LABEL.get(arm, arm), target=t, primary=t == a.target,
-                                 vox=int(pred[ch].sum()), expert_vox=int(refs[t].sum()),
+                                 vox=int(pred[ch].sum()), expert_vox=int(refs[t].sum()), truth_vox=tv,
+                                 vol_err_vs_truth_pct=100.0 * (int(pred[ch].sum()) - tv) / tv if tv else float("nan"),
                                  dice_expert=dice(pred[ch], refs[t]), hd95_expert=hd95(pred[ch], refs[t]),
                                  dice_truthmask=dice(pred[ch], tpred[ch]), hd95_truthmask=hd95(pred[ch], tpred[ch]),
                                  corr_pre=cp, corr_post=cq))
@@ -322,8 +328,9 @@ def run_score(a, net):
     for arm, de, dt, n in sorted(agg, key=lambda t: -t[1]):
         print(f"{LABEL.get(arm, arm):>12} {de:.3f} | {dt:.3f}  (n={n})")
     print(f"\ncriterion 3 (truth > ZF in every case): {'PASS' if c3_ok else 'FAIL'}  {c3}", flush=True)
-    write_json(dict(mode="score", target=a.target, cases=a.cases.split(","), **provenance(net), criterion3=c3,
-                    criterion3_passed=c3_ok, summary=agg, rows=rows), f"brats_segresnet_score_{a.target}.json")
+    write_json(dict(mode="score", target=a.target, deviation=a.deviation, gate_choice=gate.get("chosen_target"),
+                    cases=a.cases.split(","), **provenance(net), criterion3=c3, criterion3_passed=c3_ok, summary=agg,
+                    rows=rows), f"brats_segresnet_score_{a.target}.json")
 
 
 def main():
@@ -333,6 +340,8 @@ def main():
     ap.add_argument("--target", choices=sorted(TARGETS), help="score only; must equal the gate's choice")
     ap.add_argument("--arms", default=",".join(ORDER))
     ap.add_argument("--threads", type=int, default=16)
+    ap.add_argument("--deviation", default="",
+                    help="score only: user-approved reason for scoring a target the gate did not choose (logged)")
     a = ap.parse_args()
     if a.mode == "score" and not a.target:
         ap.error("score needs --target (the one the gate chose)")
