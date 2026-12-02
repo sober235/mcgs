@@ -33,7 +33,7 @@ import shutil
 from pathlib import Path
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--tasks", nargs="+", default=["ce", "t1flair", "t1t2"], choices=["ce", "t1flair", "t1t2", "t1t2tb"])
+ap.add_argument("--tasks", nargs="+", default=["ce", "t1flair", "t1t2"], choices=["ce", "t1flair", "t1t2", "t1t2tb", "cetuned"])
 ap.add_argument("--planes", type=int, nargs=3, default=None, metavar=("TRA", "COR", "SAG"),
                 help="planes of a single task (default: the task's own)")
 ap.add_argument("--inset", type=int, default=48)
@@ -81,6 +81,15 @@ TASKS = {
                    mask=R0 / "T1T2_AF12_v4_tangbing/data/mask_af12_3d.h5",
                    files={"full": "tn_t1t2tb_fin_full_vol", "iso": "tn_t1t2tb_fin_iso", "noprior": "tn_t1t2tb_fin_noprior",
                           "nojoint_T1": "tn_t1t2tb_fin_rot008_t1_vol", "nojoint_T2": "tn_t1t2tb_fin_scl004_t2_vol"}),
+    # CE with the coupling keeper of ablation_coupling_tune_20261111 (C6: --lambda_edge 0, edge-TV guide alpha 0.5,
+    # phase-TV guide alpha 0.5; settings of the joint model only). Full / w/o anisotropy / w/o priors = the CE
+    # finalisation runs with saved volumes (seed 42, resumed by the user 2026-12-02); w/o joint modelling = the
+    # registered seed-42 independents, which the keeper does not change. Not in the default task list.
+    "cetuned": dict(names=("pre", "post"), show=("Pre-contrast", "Post-contrast"), short="CE, AF16 (tuned)",
+                    title="pre/post contrast, AF16 (September data, tuned coupling)", planes=(201, 131, 48),
+                    box="lesion", mask=R0 / "CE_retro_cssense_af16/sim/mask/mask_af16_3d.h5",
+                    files={"full": "tn_ce_fin_full_vol", "iso": "tn_ce_fin_iso", "noprior": "tn_ce_fin_noprior",
+                           "nojoint_pre": "fw_ce_nojoint_pre", "nojoint_post": "fw_ce_nojoint_post"}),
 }
 if args.planes is not None:
     assert len(args.tasks) == 1, "--planes needs exactly one task"

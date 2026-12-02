@@ -119,6 +119,8 @@ gpu.py run --gpu 2 -- @python autoresearch/ablation_coupling_tune_20261111/tune.
 - **时间口径（2026-11-12 起，按全局规则）**：本节的时间都是本机（Mac）时钟。任务的开始是本机发出启动命令的时刻，结束是本机轮询看到任务结束的时刻（轮询间隔 4–5 分钟），都是本机墙钟。不读取、不记录服务器上的任何时间。本地 `experiments.jsonl` 相对服务器账本去掉了 `utc` 和 `seconds` 两个字段（服务器时钟和程序自己量的耗时），加了 `branch`、`baseline_m`、`decision`、`notes`，其余逐字相同。服务器账本未改动，12 行时的 sha256 是 `fc0c9364716465827bcc68f1ee0ff9fc723c6854a467b3f715e90b5588944ea8`。
 - **2026-11-12 04:47 PST，CE AF16 收尾暂停。** 同账号的 mcgs-bb 会话转达了用户约 04:44 PST 在那个会话里下的指令：「First, pause the sequential experiments of plain scan and enhancement with af = 16, and then change af to 12 and re-execute all the experiments.」这条指令不是用户直接对本会话说的，我按它停手，因为不启动是可以随时恢复的一侧。收尾第 2–6 步（`s7_nojoint_post`、`s7_full_keeper`、`fin_iso`、`fin_noprior`、`fin_full_vol`）没有启动，也没有在排队；C1–C6 和第 1 步的结果、账本、提交都保留。消融 `RESULTS.md` 的新增一节也不写。AF12 的重做由 mcgs-bb 会话在新目录里进行（服务器 `codex_artifacts/mcgs_ce_af12_20261112/`，仓库 `autoresearch/ce_af12_rerun_20261112/`），不改本目录。AF12 的完整模型用 P3 原样还是用这里的耦合保留配置，没有人替用户定。T1+T2 第二阶段不在这条指令范围内，继续。
 
+- **2026-12-02，CE AF16 收尾恢复并完成（Ablation 会话）。** 用户看到第 2 节原图上完整模型只有 1 / 6 个切面第一后说「yeah, and then display figure」，即恢复收尾并画图。五次训练先用 `dry_ce_fin.py` 在 CPU 上空跑通过，再按「连续两次（间隔 75 秒）无进程、mcgs 合计 ≤ 5 张卡」逐个启动（本机墙钟 01:59–03:15 PST 启动，06:22 PST 本机轮询见全部结束）：账本 #45 `s7_nojoint_post` 35.558；#46 `fin_full_vol` 33.806 / 35.852（复现 C6）；#47 `fin_noprior` 20.878 / 25.403（`ok=false` 只因自检 `beat_zf`，与登记的 `fw_ce_noprior` 相同）；#48 `fin_iso` 33.780 / 35.826；#49 `s7_full_keeper` 对种子 7 独立模型 +0.201 / +0.292 dB，SSIM、NMSE 同向。消融 `RESULTS.md` 第 8 节：18 / 18 格完整模型更好；三平面图 `abl_fig.py --tasks cetuned` 也是 18 / 18。服务器账本 49 行时 sha256 `3c47cb72f453b2e0db04723da2bb8d2578d778eae83f0e8bd85bc5f88040892e`。
+
 ## 10. 第二阶段：T1+T2（用户 2026-11-12 03:07 PST 前后确认「enter the second phase」）
 
 ### 10.1 问题
