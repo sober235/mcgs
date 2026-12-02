@@ -1,0 +1,545 @@
+{
+ "mode": "gate",
+ "degrade": [
+  [
+   "blur1",
+   "blur",
+   1.0
+  ],
+  [
+   "blur2",
+   "blur",
+   2.0
+  ],
+  [
+   "noise0.1",
+   "noise",
+   0.1
+  ]
+ ],
+ "cases": [
+  "UCSF-PDGM-0004",
+  "UCSF-PDGM-0023",
+  "UCSF-PDGM-0031",
+  "UCSF-PDGM-0053"
+ ],
+ "bundle": "MONAI/brats_mri_segmentation",
+ "bundle_version": "0.5.4",
+ "hf_revision": "370f7f9d062745fbac445e7fe6d6616d35df04ec",
+ "ckpt": "/home/congcongliu/models/monai-brats-segresnet/models/model.pt",
+ "ckpt_sha256": "860ccb3f1c21c99d0410ad8a1ac4ef6b8fab60cec0a503b0ba42675741a750ae",
+ "ckpt_tensors": 83,
+ "monai": "1.5.2",
+ "torch": "2.5.1+cu121",
+ "device": "cpu",
+ "roi": [
+  240,
+  240,
+  160
+ ],
+ "overlap": 0.5,
+ "channels": "T1c, T1 = image under test (magnitude); T2, FLAIR = original UCSF-PDGM",
+ "normalisation": "NormalizeIntensity(nonzero=True, channel_wise=True)",
+ "threshold": 0.5,
+ "support": "truth non-zero support applied to every arm and degraded copy",
+ "postprocess": "none",
+ "checks": [
+  {
+   "case": "UCSF-PDGM-0004",
+   "support_vox": 1432027,
+   "t2_nonzero_in_support": 1.0,
+   "flair_nonzero_in_support": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "support_vox": 1300184,
+   "t2_nonzero_in_support": 1.0,
+   "flair_nonzero_in_support": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "support_vox": 1428609,
+   "t2_nonzero_in_support": 1.0,
+   "flair_nonzero_in_support": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "support_vox": 1478499,
+   "t2_nonzero_in_support": 1.0,
+   "flair_nonzero_in_support": 1.0
+  }
+ ],
+ "verdict": {
+  "tc": {
+   "means": {
+    "truth": 0.9165641879784279,
+    "blur1": 0.893486104294506,
+    "blur2": 0.8541588641996051,
+    "noise0.1": 0.9170590471549578
+   },
+   "truth_min": 0.8433750091700815,
+   "criterion1": true,
+   "criterion2": false,
+   "passed": false
+  },
+  "wt": {
+   "means": {
+    "truth": 0.9528763083788103,
+    "blur1": 0.9531206897154316,
+    "blur2": 0.9423888579736581,
+    "noise0.1": 0.9529184152797904
+   },
+   "truth_min": 0.9409094571727861,
+   "criterion1": true,
+   "criterion2": false,
+   "passed": false
+  },
+  "et": {
+   "means": {
+    "truth": 0.6864346956383016,
+    "blur1": 0.67067011447774,
+    "blur2": 0.5790314805165266,
+    "noise0.1": 0.677208008921533
+   },
+   "truth_min": 0.2382700938392493,
+   "criterion1": false,
+   "criterion2": true,
+   "passed": false
+  }
+ },
+ "chosen_target": null,
+ "rows": [
+  {
+   "case": "UCSF-PDGM-0004",
+   "image": "truth",
+   "target": "tc",
+   "vox": 22210,
+   "expert_vox": 23265,
+   "dice_expert": 0.9625068719076416,
+   "hd95_expert": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "image": "truth",
+   "target": "wt",
+   "vox": 40336,
+   "expert_vox": 41919,
+   "dice_expert": 0.9487812291046137,
+   "hd95_expert": 1.4142135623730951
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "image": "truth",
+   "target": "et",
+   "vox": 14013,
+   "expert_vox": 15672,
+   "dice_expert": 0.9051709617652013,
+   "hd95_expert": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "image": "blur1",
+   "target": "tc",
+   "vox": 23795,
+   "expert_vox": 23265,
+   "dice_expert": 0.970123246918827,
+   "hd95_expert": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "image": "blur1",
+   "target": "wt",
+   "vox": 42168,
+   "expert_vox": 41919,
+   "dice_expert": 0.9564379749545114,
+   "hd95_expert": 1.4142135623730951
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "image": "blur1",
+   "target": "et",
+   "vox": 16549,
+   "expert_vox": 15672,
+   "dice_expert": 0.9194003910493157,
+   "hd95_expert": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "image": "blur2",
+   "target": "tc",
+   "vox": 26489,
+   "expert_vox": 23265,
+   "dice_expert": 0.9241870000401978,
+   "hd95_expert": 1.7320508075688772
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "image": "blur2",
+   "target": "wt",
+   "vox": 44875,
+   "expert_vox": 41919,
+   "dice_expert": 0.9482222273429038,
+   "hd95_expert": 2.0
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "image": "blur2",
+   "target": "et",
+   "vox": 21009,
+   "expert_vox": 15672,
+   "dice_expert": 0.8334560126496006,
+   "hd95_expert": 2.23606797749979
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "image": "noise0.1",
+   "target": "tc",
+   "vox": 22207,
+   "expert_vox": 23265,
+   "dice_expert": 0.9623944405348346,
+   "hd95_expert": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "image": "noise0.1",
+   "target": "wt",
+   "vox": 40252,
+   "expert_vox": 41919,
+   "dice_expert": 0.948096043616361,
+   "hd95_expert": 1.4142135623730951
+  },
+  {
+   "case": "UCSF-PDGM-0004",
+   "image": "noise0.1",
+   "target": "et",
+   "vox": 14055,
+   "expert_vox": 15672,
+   "dice_expert": 0.9057758939684462,
+   "hd95_expert": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "image": "truth",
+   "target": "tc",
+   "vox": 13380,
+   "expert_vox": 13774,
+   "dice_expert": 0.9737055314134198,
+   "hd95_expert": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "image": "truth",
+   "target": "wt",
+   "vox": 36440,
+   "expert_vox": 38022,
+   "dice_expert": 0.9409094571727861,
+   "hd95_expert": 2.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "image": "truth",
+   "target": "et",
+   "vox": 8196,
+   "expert_vox": 8779,
+   "dice_expert": 0.922179675994109,
+   "hd95_expert": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "image": "blur1",
+   "target": "tc",
+   "vox": 14665,
+   "expert_vox": 13774,
+   "dice_expert": 0.9617075143289145,
+   "hd95_expert": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "image": "blur1",
+   "target": "wt",
+   "vox": 37599,
+   "expert_vox": 38022,
+   "dice_expert": 0.9434945319421854,
+   "hd95_expert": 2.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "image": "blur1",
+   "target": "et",
+   "vox": 10172,
+   "expert_vox": 8779,
+   "dice_expert": 0.8952561870086011,
+   "hd95_expert": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "image": "blur2",
+   "target": "tc",
+   "vox": 16765,
+   "expert_vox": 13774,
+   "dice_expert": 0.9019286813582632,
+   "hd95_expert": 2.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "image": "blur2",
+   "target": "wt",
+   "vox": 39563,
+   "expert_vox": 38022,
+   "dice_expert": 0.9369336856351099,
+   "hd95_expert": 6.48074069840786
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "image": "blur2",
+   "target": "et",
+   "vox": 13437,
+   "expert_vox": 8779,
+   "dice_expert": 0.7768275117032769,
+   "hd95_expert": 2.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "image": "noise0.1",
+   "target": "tc",
+   "vox": 13369,
+   "expert_vox": 13774,
+   "dice_expert": 0.9728475113288877,
+   "hd95_expert": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "image": "noise0.1",
+   "target": "wt",
+   "vox": 36239,
+   "expert_vox": 38022,
+   "dice_expert": 0.9404667322012901,
+   "hd95_expert": 2.0
+  },
+  {
+   "case": "UCSF-PDGM-0023",
+   "image": "noise0.1",
+   "target": "et",
+   "vox": 8256,
+   "expert_vox": 8779,
+   "dice_expert": 0.9217493395949515,
+   "hd95_expert": 1.0
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "image": "truth",
+   "target": "tc",
+   "vox": 46357,
+   "expert_vox": 49062,
+   "dice_expert": 0.8433750091700815,
+   "hd95_expert": 6.580181841224585
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "image": "truth",
+   "target": "wt",
+   "vox": 110326,
+   "expert_vox": 108956,
+   "dice_expert": 0.961246249122135,
+   "hd95_expert": 1.4142135623730951
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "image": "truth",
+   "target": "et",
+   "vox": 1202,
+   "expert_vox": 3700,
+   "dice_expert": 0.2382700938392493,
+   "hd95_expert": 10.31979801608135
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "image": "blur1",
+   "target": "tc",
+   "vox": 67929,
+   "expert_vox": 49062,
+   "dice_expert": 0.7601610380285663,
+   "hd95_expert": 10.723805294763608
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "image": "blur1",
+   "target": "wt",
+   "vox": 116633,
+   "expert_vox": 108956,
+   "dice_expert": 0.9516066829499665,
+   "hd95_expert": 2.23606797749979
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "image": "blur1",
+   "target": "et",
+   "vox": 1409,
+   "expert_vox": 3700,
+   "dice_expert": 0.15462908592679586,
+   "hd95_expert": 13.96424004376894
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "image": "blur2",
+   "target": "tc",
+   "vox": 70538,
+   "expert_vox": 49062,
+   "dice_expert": 0.7516387959866221,
+   "hd95_expert": 10.63014581273465
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "image": "blur2",
+   "target": "wt",
+   "vox": 124842,
+   "expert_vox": 108956,
+   "dice_expert": 0.9233098657815721,
+   "hd95_expert": 6.4031242374328485
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "image": "blur2",
+   "target": "et",
+   "vox": 2258,
+   "expert_vox": 3700,
+   "dice_expert": 0.0,
+   "hd95_expert": 36.68787265568828
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "image": "noise0.1",
+   "target": "tc",
+   "vox": 46583,
+   "expert_vox": 49062,
+   "dice_expert": 0.8449579172983428,
+   "hd95_expert": 6.48074069840786
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "image": "noise0.1",
+   "target": "wt",
+   "vox": 110267,
+   "expert_vox": 108956,
+   "dice_expert": 0.9616782910552268,
+   "hd95_expert": 1.4142135623730951
+  },
+  {
+   "case": "UCSF-PDGM-0031",
+   "image": "noise0.1",
+   "target": "et",
+   "vox": 1180,
+   "expert_vox": 3700,
+   "dice_expert": 0.2040983606557377,
+   "hd95_expert": 10.677078252031311
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "image": "truth",
+   "target": "tc",
+   "vox": 77522,
+   "expert_vox": 94585,
+   "dice_expert": 0.8866693394225685,
+   "hd95_expert": 8.306623862918075
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "image": "truth",
+   "target": "wt",
+   "vox": 155406,
+   "expert_vox": 160203,
+   "dice_expert": 0.9605682981157064,
+   "hd95_expert": 3.605551275463989
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "image": "truth",
+   "target": "et",
+   "vox": 35040,
+   "expert_vox": 64578,
+   "dice_expert": 0.6801180509546467,
+   "hd95_expert": 4.69041575982343
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "image": "blur1",
+   "target": "tc",
+   "vox": 77041,
+   "expert_vox": 94585,
+   "dice_expert": 0.8819526179017165,
+   "hd95_expert": 8.622600336823158
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "image": "blur1",
+   "target": "wt",
+   "vox": 156467,
+   "expert_vox": 160203,
+   "dice_expert": 0.960943569015063,
+   "hd95_expert": 3.3166247903554
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "image": "blur1",
+   "target": "et",
+   "vox": 38686,
+   "expert_vox": 64578,
+   "dice_expert": 0.7133947939262473,
+   "hd95_expert": 5.0990195135927845
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "image": "blur2",
+   "target": "tc",
+   "vox": 71882,
+   "expert_vox": 94585,
+   "dice_expert": 0.8388809794133372,
+   "hd95_expert": 9.695359714832659
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "image": "blur2",
+   "target": "wt",
+   "vox": 157990,
+   "expert_vox": 160203,
+   "dice_expert": 0.961089653135047,
+   "hd95_expert": 5.0990195135927845
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "image": "blur2",
+   "target": "et",
+   "vox": 41423,
+   "expert_vox": 64578,
+   "dice_expert": 0.7058423977132291,
+   "hd95_expert": 10.099504938362077
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "image": "noise0.1",
+   "target": "tc",
+   "vox": 77444,
+   "expert_vox": 94585,
+   "dice_expert": 0.8880363194577658,
+   "hd95_expert": 7.810249675906654
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "image": "noise0.1",
+   "target": "wt",
+   "vox": 155141,
+   "expert_vox": 160203,
+   "dice_expert": 0.9614325942462835,
+   "hd95_expert": 3.605551275463989
+  },
+  {
+   "case": "UCSF-PDGM-0053",
+   "image": "noise0.1",
+   "target": "et",
+   "vox": 34836,
+   "expert_vox": 64578,
+   "dice_expert": 0.6772084414669965,
+   "hd95_expert": 4.58257569495584
+  }
+ ]
+}
