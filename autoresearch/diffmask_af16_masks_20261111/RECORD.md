@@ -224,3 +224,25 @@ gpu.py run --cpu -- @python autoresearch/diffmask_af16_masks_20261111/fig_masks_
 The statistics of the different-mask study (test set, 6 scans, 4 persons) belong to the generalization tests of the
 paper (user, 2026-12-02); they are in `../diffmask_testset_20261122/` (candidate formal figure
 `masks_all_fig10_table_mean_sd`, not yet designated).
+
+## Interim optimal result replaced: sampling mask filling its cell (user, 2026-12-03, local clock PST)
+
+User: "Remove the black edges on both sides of the mask and fill the mask completely" (about 03:20 PST); after seeing the
+redraw: "OK, record the current result as the interim optimal for the diff mask" (about 03:35 PST).
+
+- Figure: `t1flair_v3_af16_masks_record_format_tra205_box48_article_boxmaxerr_zoomarrow_maxerr_inbrain_nocap_maskfill_600dpi.{pdf,png}`
+  (PNG 19569 x 18832 px, sha256 `18bc4f2a78ca…`; PDF `0d4c4adf763b…`; data npz `b0506f2798c2…`, identical to the previous record's).
+- Only change (`--mask_fill`): in the GT column the row's sampling mask fills the whole right half of the zoom cell,
+  stretched (no black bars left and right; the mask is no longer at its true aspect). Every number, box, arrow and
+  colour bar is the same as in the section above (record JSON rows and zoom boxes compared: equal).
+- GPU server: `codex_artifacts/mcgs_diffmask_masks_article_tra205_20261122/optimal_boxmaxerr_nocap_maskfill_20261203/`
+  (all seven manifest entries re-hashed, no mismatch); `optimal_boxmaxerr_nocap_20261203/` stays, superseded.
+  Reconstructed data: `recon_data/` of the same folder, unchanged. CPU job e1d4fd5d.
+
+```sh
+gpu.py run --cpu -- @python autoresearch/diffmask_af16_masks_20261111/fig_masks_record_format.py --tra 205 --box 48 \
+    --box_select --box_rule maxerr --box_inner 16 --what "" --err_cmap inferno --arrow --arrow_mode own --arrow_inner 28 \
+    --arrow_margin 8 --arrow_on zoom --brightness 1 --role "Sampling-mask generalization" --no_caption --mask_fill \
+    --save_data --tag _article_boxmaxerr_zoomarrow_maxerr_inbrain_nocap_maskfill --png_dpi 600 --pdf --pdf_dpi 600 \
+    --out_dir <new folder>
+```

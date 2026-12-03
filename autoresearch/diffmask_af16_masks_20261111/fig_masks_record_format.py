@@ -108,6 +108,10 @@ ap.add_argument("--no_caption", action="store_true",
                 help="no text above the row of method names (user, 2026-12-03: 'delete the top text above the row of comparison "
                      "methods in this figure, and only keep the text of the different methods'): the title and the caption lines "
                      "go to <stem>_caption.txt instead")
+ap.add_argument("--mask_fill", action="store_true",
+                help="GT column: the sampling mask fills the whole right half of the zoom cell (stretched, no black bars "
+                     "left and right; user, 2026-12-03: 'Remove the black edges on both sides of the mask and fill the mask "
+                     "completely'); default = true aspect on black")
 ap.add_argument("--box_inner", type=int, default=0,
                 help="--box_rule maxerr: keep the box off the scalp and skull (the whole box this many voxels inside the "
                      "head outline); 0 = the --head_frac rule")
@@ -594,9 +598,12 @@ for k, r in enumerate(rows):
             if args.arrow:
                 arrow_at(bL, r["arrow"], z=Z) if args.arrow_on == "zoom" else arrow_at(a, r["arrow"], True, D(r["g2"]).shape, Z)
             # the pattern's sampling mask at its true aspect, on black, in the right half of the cell
-            axes_at(x + half + zgap, y + h + gap, half, eh).set_facecolor("black")
-            mw = eh * W / H
-            bM = axes_at(x + half + zgap + (half - mw) / 2, y + h + gap, mw, eh)
+            if args.mask_fill:      # stretched over the whole right half
+                bM = axes_at(x + half + zgap, y + h + gap, half, eh)
+            else:
+                axes_at(x + half + zgap, y + h + gap, half, eh).set_facecolor("black")
+                mw = eh * W / H
+                bM = axes_at(x + half + zgap + (half - mw) / 2, y + h + gap, mw, eh)
             bM.imshow(D(KMASK[name]), cmap="gray", vmin=0, vmax=1, interpolation="nearest", **IMKW)
             if k == 0:
                 a.set_title("GT", fontsize=args.title_fs, pad=4)
@@ -635,6 +642,7 @@ if not args.no_caption:
     fig.suptitle(TITLE, fontsize=13, fontweight="bold", y=1 - 0.10 / fh, va="top")
     fig.text(0.5, 1 - cap_y / fh, "\n".join(cap_lines), ha="center", va="top", fontsize=11, linespacing=1.32)
 record["caption_in_figure"] = not args.no_caption
+record["mask_panel"] = "stretched over the whole right half of the GT zoom cell" if args.mask_fill else "true aspect on black"
 record["title"], record["caption_lines"] = TITLE, cap_lines
 dest = art
 if args.out_dir:
@@ -706,7 +714,7 @@ if args.out_dir:
                           + ((f"--box_select --box_rule {args.box_rule} --box_inner {args.box_inner}" if args.box_rule == "maxerr"
                               else "--box_select") if args.box_select else "--box_centres " + " ".join(str(v) for n, _ in TOPICS for v in CENTRES[n])
                              if args.box_centres else f"--center {J} {K}") + f" --png_dpi {args.png_dpi}"
-                          + (f" --pdf --pdf_dpi {args.pdf_dpi}" if args.pdf else "") + (" --no_caption" if args.no_caption else "")
+                          + (f" --pdf --pdf_dpi {args.pdf_dpi}" if args.pdf else "") + (" --no_caption" if args.no_caption else "") + (" --mask_fill" if args.mask_fill else "")
                           + " --out_dir <new folder>",
                files=files)
     (dest / "MANIFEST.json").write_text(json.dumps(man, indent=2))
