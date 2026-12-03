@@ -116,6 +116,22 @@
 - **服务器：** `codex_artifacts/mcgs_t1flair_af_zoomsel_20261121/article_nature_edge_af_err0.1/{af16_feasibility,af20_acceleration}/`（PNG、600 dpi PDF、预览、记录 JSON、数据 npz、脚本副本）。
   同级的 `article_nature_edge/`、`article_nature_edge_nominal/`（标题带净加速字样）和 `article_nature_edge_af/`（误差范围 0–0.05）是旧版，已被取代。
 - **结果：** 两张图 MC-GS 都是 18 项全部第一。箭头和框是对照 GT 挑的，只用于展示。
+- **阶段最优（用户 2026-12-02 22:17 PST）：** "Yes, af = 16 is recorded as the phased optimal value for feasibility verification. af = 20 is recorded as the optimal value for the current stage for performance verification. The corresponding result image is saved as a PDF file at 600 dpi on the GPU server."
+  AF16 图记为可行性验证的阶段最优，AF20 图记为性能验证的阶段最优；两张图都没有重画，就是上表的文件。
+  服务器记录文件夹 `codex_artifacts/mcgs_t1flair_af_article_record_20261202/`（`af16_feasibility/`、`af20_acceleration/`，各含 600 dpi PDF、PNG、预览、数据 npz、记录 JSON、脚本副本；另有 `README.txt` 和 `SHA256SUMS`，13 个文件，81 MB）。
+  PDF 里 218 个图像面板全部是 600 ppi（`pdfimages -list`），sha256 与上表和原文件夹一致（PDF：AF16 `cf51d414…`，AF20 `7353aa06…`）。
+  统计结果另记：测试集的统计指标（5 次扫描）见 `autoresearch/t1flair_af_testset_20261121/STATUS.md` 第 5c 节。
+- **第 2 版 = 现在的记录（用户 2026-12-02 当晚逐步要求，23:12 "approve, save the 600 dpi PDF to the server"）：** 两张图只改展示，
+  框、层面、重建和每格数字都与第 1 版相同（对照第 1 版的记录 JSON 核过），MC-GS 仍是 18 项全部第一。
+  1. 图顶只留粗体标题行，下面的小字说明不再画进图里，另存为 `*_caption.txt`（`--no_caption`）。
+  2. 误差色条改为 0–0.09，刻度 0、0.03、0.06、0.09（`--err_vmax 0.09`；刻度按"4、3、5、2 等分中第一个步长不超过三位小数的"选取，0.1 仍是 0.025 一格）。
+  3. 箭头按"不同掩膜"图 2026-11-26 的规则：只画在放大的加权图像框里，每一格指向它自己误差框里误差最大处（7×7 局部平均；GT 格指十个重建误差中位数最大处），
+     离头部轮廓至少 28 个体素、离框边至少 8 个像素（`--arrow_mode own --arrow_inner 28 --arrow_margin 8 --arrow_on zoom`，选点代码移植自
+     `diffmask_af16_masks_20261111/fig_masks_record_format.py`）。在箭头所指处 MC-GS 与 GS-single 的局部误差相差不超过 0.001。
+  - **命令：** `fig_t1flair_af_record_format.py --af 16 --box_centres 186 90 181 104 146 179 --err_vmax 0.09 --err_cmap inferno --arrow --arrow_on zoom --arrow_color "#FF1A1A" --arrow_mode own --arrow_inner 28 --arrow_margin 8 --role "Feasibility verification" --pdf --no_caption`；
+    AF20 用 `--af 20 --box_centres 181 85 162 33 198 175 --role "Acceleration performance test"`，其余相同。CPU 作业 …ca98c884（AF16）、…98a3d6c8（AF20）。
+  - **服务器：** 同一记录文件夹下的 `v2_nocap_err0.09_arrow_own/{af16_feasibility,af20_acceleration}/`（600 dpi PDF、200 dpi PNG、预览、记录 JSON、图注文字、脚本副本）；
+    PDF sha256：AF16 `4de6ba99…`，AF20 `18c3b07e…`，各 218 个图像面板全部 600 ppi。第 1 版留在文件夹顶层的两个子文件夹里；`README.txt` 和 `SHA256SUMS`（25 个文件）已更新。
 - **没有采用的一步：** 曾为「净 20×」新抽了一张 2253 点的掩膜（`autoresearch/t1flair_net20_20261121/`，服务器课题 `T1FLAIR_AF20net_v3_jiangyizhou`），
   用户看过后决定不补跑，没有在它上面做任何重建。
 

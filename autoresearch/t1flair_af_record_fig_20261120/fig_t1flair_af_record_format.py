@@ -51,16 +51,29 @@ ap.add_argument("--arrow", action="store_true",
                      "(median over the ten reconstructions other than ZF and MC-GS, 7x7 local mean) exceeds MC-GS's "
                      "most (user, 2026-11-21)")
 ap.add_argument("--arrow_color", default="#00E5FF")
-ap.add_argument("--arrow_mode", choices=["gap", "edge"], default="gap",
+ap.add_argument("--arrow_mode", choices=["gap", "edge", "own"], default="gap",
                 help="gap: the point of the largest error gap anywhere in the box; edge: the same, restricted to tissue "
                      "boundaries (the fifth of the box with the steepest GT gradient), so the arrow marks a boundary "
-                     "(user, 2026-11-21)")
+                     "(user, 2026-11-21); own (user, 2026-12-02, the rule of the different-mask figure of 2026-11-26, "
+                     "ported from diffmask_af16_masks_20261111/fig_masks_record_format.py): in every panel the arrow "
+                     "points at the largest error of THAT panel's own error box (7x7 local mean), GT panel: the largest "
+                     "median error of the ten reconstructions; with --arrow_on zoom it is drawn only in the magnified "
+                     "weighted-image box, not in the error map")
+ap.add_argument("--arrow_inner", type=int, default=0,
+                help="mode own: only points at least this many voxels inside the outline of the filled head mask of the "
+                     "slice are candidates, so that the arrow does not point at the edge of the brain (different-mask "
+                     "figure: 28)")
+ap.add_argument("--arrow_margin", type=int, default=3,
+                help="mode own: candidates lie at least this many pixels inside the zoom box (different-mask figure: 8)")
 ap.add_argument("--role", default="", help="what the figure stands for in the article, put at the head of the title")
 ap.add_argument("--save_data", action="store_true",
                 help="also write <stem>_data.npz: every slice the figure draws (each method, GT, head mask, error-display "
                      "region, sampling mask plane) in volume orientation, with the box / arrow positions (user, 2026-11-21)")
 ap.add_argument("--arrow_on", choices=["zoom", "main"], default="zoom",
                 help="draw the arrow in the zoom panels, or on the slice images above them (user, 2026-11-21)")
+ap.add_argument("--no_caption", action="store_true",
+                help="keep the bold title line at the top but leave out the small explanatory text under it; the text "
+                     "is written to <stem>_caption.txt instead (user, 2026-12-02)")
 ap.add_argument("--title_fs", type=float, default=22.0)
 ap.add_argument("--png_dpi", type=int, default=200)
 ap.add_argument("--pdf", action="store_true",
@@ -87,7 +100,7 @@ import numpy as np  # noqa: E402
 from matplotlib.cm import ScalarMappable  # noqa: E402
 from matplotlib.colors import Normalize  # noqa: E402
 from matplotlib.patches import Rectangle  # noqa: E402
-from scipy.ndimage import binary_dilation, binary_fill_holes, binary_opening, gaussian_filter, uniform_filter  # noqa: E402
+from scipy.ndimage import binary_dilation, binary_erosion, binary_fill_holes, binary_opening, gaussian_filter, uniform_filter  # noqa: E402
 from skimage.metrics import structural_similarity  # noqa: E402
 
 os.nice(10)
@@ -306,7 +319,13 @@ CAP = ["head-masked slice PSNR / SSIM (7x7 window) / NMSE in each panel, the bes
        + "; grey bar: fraction of each row's own window (slice P99.9)"]
 if args.role:        # article figures carry the acceleration factor only (user, 2026-11-22): no point-count line
     CAP = [x for x in CAP if not x.startswith("AF = ")]
-if args.arrow:
+if args.arrow and args.arrow_mode == "own":
+    CAP.append(("red arrow in the magnified image box" if args.arrow_on == "zoom" else "arrow on each slice")
+               + ": the largest error of that panel's own error box (7x7 local mean); GT panel: the largest median error "
+               "of the ten reconstructions"
+               + (f"; at least {args.arrow_inner} voxels inside the head outline" if args.arrow_inner > 0 else "")
+               + f" and {args.arrow_margin} pixels inside the box")
+elif args.arrow:
     CAP.append(("arrow (same place in every panel of a row):" if args.arrow_on == "zoom" else "arrow on each slice (same place along a row):") + " where the error of the other methods (median of the nine "
                "reconstructions other than ZF and MC-GS, 7x7 local mean) exceeds MC-GS's most"
                + (", among the tissue boundaries of the box (steepest fifth of the GT gradient)" if args.arrow_mode == "edge" else "")
@@ -330,6 +349,8 @@ def wrap(parts, width_in, fs):
 cap_lines = wrap(CAP, fw, 11)
 cap_y = 0.10 + 13 * 1.35 / 72 + 0.06
 top_in = cap_y + len(cap_lines) * 11 * 1.32 / 72 + 0.10 + (args.title_fs * 1.2 + 4) / 72
+if args.no_caption:      # title line only; the column headers follow directly below it
+    top_in = cap_y + 0.10 + (args.title_fs * 1.2 + 4) / 72
 fh = top_in + sum(hs) + sum(ehs) + (2 * len(rows) - 1) * gap + 0.16
 fig = plt.figure(figsize=(fw, fh))
 
@@ -389,6 +410,32 @@ if args.arrow:
         c, axis, z = r["c"], r["axis"], r["zoom"]
         sm = {lab: uniform_filter(np.abs(vol[c][lab][r["sl"]] - r["g2"]) / gmax[c] * r["emask"], size=7, mode="nearest")
               for lab in LABELS if lab != "ZF"}
+        if args.arrow_mode == "own":
+            sm_all = dict(sm, ZF=uniform_filter(np.abs(vol[c]["ZF"][r["sl"]] - r["g2"]) / gmax[c] * r["emask"],
+                                                size=7, mode="nearest"))
+            inner = np.ones(r["g2"].shape, bool)
+            if args.arrow_inner > 0:
+                inner = binary_erosion(binary_fill_holes(head[c][r["sl"]]), iterations=args.arrow_inner)
+            inner = D(inner, axis)[z["y0"]:z["y0"] + z["h"], z["x0"]:z["x0"] + z["w"]].astype(bool)
+            mg = args.arrow_margin
+            cand = inner.copy()
+            cand[:mg] = cand[-mg:] = False; cand[:, :mg] = cand[:, -mg:] = False
+            assert cand.any(), f"--arrow_inner {args.arrow_inner} / --arrow_margin {mg}: no candidate left in the box of {r['pname']} {c}"
+
+            def box_peak(x_):
+                s_ = D(x_, axis)[z["y0"]:z["y0"] + z["h"], z["x0"]:z["x0"] + z["w"]].astype(np.float64)
+                s_[~cand] = -np.inf
+                yy_, xx_ = np.unravel_index(np.argmax(s_), s_.shape)
+                return (int(xx_), int(yy_)), float(s_[yy_, xx_])
+
+            r["arrow_own"] = {lab: box_peak(sm_all[lab]) for lab in LABELS}
+            r["arrow"], r["arrow_gap"] = box_peak(np.median([sm[lab] for lab in sm], axis=0))
+            r["arrow_candidates"] = (int(cand.sum()), int(cand.size))
+            log(f"  arrow {r['pname']:<10} {c:<5} candidates {cand.sum()} of {cand.size} box pixels; GT panel "
+                f"{r['arrow']} median error {r['arrow_gap']:.4f}")
+            for lab in LABELS:
+                log(f"    {lab:<12} crop (x, y) = {r['arrow_own'][lab][0]}, local-mean error {r['arrow_own'][lab][1]:.4f}")
+            continue
         sc = np.median([sm[lab] for lab in sm if lab != MC], axis=0) - sm[MC]
         sc = D(sc, axis)[z["y0"]:z["y0"] + z["h"], z["x0"]:z["x0"] + z["w"]].copy()
         m = 7
@@ -440,10 +487,13 @@ for k, (r, h, eh) in enumerate(zip(rows, hs, ehs)):
         emap = D(emap, axis)
         bL.imshow(crop(D(v, axis), z), **gkw)
         im = bR.imshow(crop(emap, z), cmap=args.err_cmap, vmin=0.0, vmax=args.err_vmax, **IMKW)
+        pt = r["arrow_own"][lab][0] if "arrow_own" in r else r.get("arrow")
         if args.arrow and args.arrow_on == "zoom":
-            arrow_at(bL, r["arrow"], z); arrow_at(bR, r["arrow"], z)
+            arrow_at(bL, pt, z)
+            if "arrow_own" not in r:      # the older modes also mark the error box; mode own: image box only
+                arrow_at(bR, pt, z)
         elif args.arrow:
-            arrow_at(a, r["arrow"], z, True, D(v, axis).shape)
+            arrow_at(a, pt, z, True, D(v, axis).shape)
         zframe(bL); zframe(bR)
         if k == 0:
             a.set_title(lab if "SPIRiT" in lab else lab.upper(), fontsize=args.title_fs, pad=4)
@@ -451,8 +501,11 @@ for k, (r, h, eh) in enumerate(zip(rows, hs, ehs)):
         x_cb = (ncol * pw + (ncol - 1) * gap + cbpad) / fw
         e0 = y + h + gap + 0.04
         gsm = ScalarMappable(norm=Normalize(0, 1), cmap="gray")
+        # error-bar ticks: the first of 4, 3, 5, 2 equal steps whose step has at most 3 decimals
+        # (0.1 -> 0.025 steps as before; 0.09 -> 0, 0.03, 0.06, 0.09 instead of 0.0225 steps)
+        n_et = next((n for n in (4, 3, 5, 2) if abs(round(args.err_vmax / n, 3) - args.err_vmax / n) < 1e-9), 4)
         for handle, t0, t1, tk, lab_ in ((gsm, y, y + h - CBTRIM, np.linspace(0, 1, 5), "intensity / row window"),
-                                         (im, e0, y + h + gap + eh, np.arange(0, 5) * args.err_vmax / 4, "|error| / max GT" + (f"\n({args.zoom_err_smooth}x{args.zoom_err_smooth} mean)" if args.zoom_err_smooth else ""))):
+                                         (im, e0, y + h + gap + eh, np.arange(0, n_et + 1) * args.err_vmax / n_et, "|error| / max GT" + (f"\n({args.zoom_err_smooth}x{args.zoom_err_smooth} mean)" if args.zoom_err_smooth else ""))):
             cax = fig.add_axes([x_cb, 1 - t1 / fh, cbw / fw, (t1 - t0) / fh])
             cb = fig.colorbar(handle, cax=cax, ticks=tk)
             cb.ax.tick_params(labelsize=9.5)
@@ -460,16 +513,28 @@ for k, (r, h, eh) in enumerate(zip(rows, hs, ehs)):
     y += h + eh + 2 * gap
 
 fig.suptitle(TITLE, fontsize=13, fontweight="bold", y=1 - 0.10 / fh, va="top")
-fig.text(0.5, 1 - cap_y / fh, "\n".join(cap_lines), ha="center", va="top", fontsize=11, linespacing=1.32)
+if not args.no_caption:
+    fig.text(0.5, 1 - cap_y / fh, "\n".join(cap_lines), ha="center", va="top", fontsize=11, linespacing=1.32)
 
 stem = f"t1flair_af{args.af}_three_planes_{t_}_{c_}_{s_}_record_format" + ("_indep_single" if args.single == "indep" else "") \
     + ("_zoomsel" if args.box_centres else "") + (f"_err{args.err_vmax:g}" if args.err_vmax != 0.1 else "") \
     + (f"_mean{args.zoom_err_smooth}" if args.zoom_err_smooth else "") \
     + (f"_{args.err_cmap}" if args.err_cmap != "jet" else "") + ("_arrow" if args.arrow else "") + ("main" if args.arrow and args.arrow_on == "main" else "") \
-    + ("_edge" if args.arrow and args.arrow_mode == "edge" else "")
+    + ("_edge" if args.arrow and args.arrow_mode == "edge" else "") \
+    + (f"_own_in{args.arrow_inner}" if args.arrow and args.arrow_mode == "own" else "") + ("_nocap" if args.no_caption else "")
+record["title"] = TITLE
+record["caption_in_figure"] = not args.no_caption
+record["caption_lines"] = cap_lines
+if args.no_caption:
+    (art / f"{stem}_caption.txt").write_text(TITLE + "\n\n" + "\n".join(CAP) + "\n")
 if args.arrow:
-    record["arrows"] = [dict(plane=r["pname"], contrast=r["c"], crop_xy=r["arrow"], gap=r["arrow_gap"]) for r in rows]
+    record["arrows"] = [dict(plane=r["pname"], contrast=r["c"], crop_xy=r["arrow"], gap=r["arrow_gap"],
+                             **({"per_panel": {lab: dict(crop_xy=p_, local_mean_error=e_) for lab, (p_, e_) in r["arrow_own"].items()},
+                                 "candidate_pixels": r["arrow_candidates"]} if "arrow_own" in r else {}))
+                        for r in rows]
     record["arrow_mode"] = args.arrow_mode
+    record["arrow_on"] = args.arrow_on
+    record["arrow_inner_voxels"], record["arrow_margin_px"] = args.arrow_inner, args.arrow_margin
 record["error_display"] = dict(vmax=args.err_vmax, zoom_local_mean=args.zoom_err_smooth)
 record["gs_single"] = args.single
 fig.savefig(art / f"{stem}.png", dpi=args.png_dpi)
@@ -500,7 +565,8 @@ record["pdf_image_dpi"] = args.pdf_dpi if args.pdf else None
 record["png_dpi"] = args.png_dpi
 (art / f"record_{stem}.json").write_text(json.dumps(record, indent=2))
 log("MC-GS first on PSNR, SSIM and NMSE in all six rows:", all_first)
-outs = [f"{stem}.png", f"{stem}_preview.jpg", f"record_{stem}.json"] + ([f"{stem}.pdf"] if args.pdf else [])
+outs = [f"{stem}.png", f"{stem}_preview.jpg", f"record_{stem}.json"] + ([f"{stem}.pdf"] if args.pdf else []) \
+    + ([f"{stem}_caption.txt"] if args.no_caption else [])
 if args.save_data:
     dat = {}
     for r in rows:
