@@ -33,7 +33,7 @@ import shutil
 from pathlib import Path
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--tasks", nargs="+", default=["ce", "t1flair", "t1t2"], choices=["ce", "t1flair", "t1t2", "t1t2tb", "cetuned", "ce2x2", "t1flair2x2"])
+ap.add_argument("--tasks", nargs="+", default=["ce", "t1flair", "t1t2"], choices=["ce", "t1flair", "t1t2", "t1t2tb", "cetuned", "ce2x2", "t1flair2x2", "t1flair24_2x2"])
 ap.add_argument("--planes", type=int, nargs=3, default=None, metavar=("TRA", "COR", "SAG"),
                 help="planes of a single task (default: the task's own)")
 ap.add_argument("--inset", type=int, default=48)
@@ -109,6 +109,14 @@ TASKS = {
                               "nojoint_T1": "fw_t1flair_nojoint_T1", "nojoint_FLAIR": "fw_t1flair_nojoint_FLAIR",
                               "noreg_T1": "tn_t1flair_x2_nojoint_t1_noprior",
                               "noreg_FLAIR": "tn_t1flair_x2_nojoint_flair_noprior"}),
+    # the same 2x2 at AF24 (user 2026-12-03): rows fw_t1flair24_* of abl_framework + tune.py --task t1flair24 --noprior
+    "t1flair24_2x2": dict(names=("T1", "FLAIR"), show=("T1", "FLAIR"), short="T1+FLAIR, AF24",
+                          title="joint / single x with / without regularization, T1+FLAIR AF24", planes=(180, 124, 76),
+                          box="meet", mask=R0 / "T1FLAIR_AF24_v3_jiangyizhou/data/mask_af24_3d.h5",
+                          files={"full": "fw_t1flair24_full", "noprior": "fw_t1flair24_noprior",
+                                 "nojoint_T1": "fw_t1flair24_nojoint_T1", "nojoint_FLAIR": "fw_t1flair24_nojoint_FLAIR",
+                                 "noreg_T1": "tn_t1flair24_x2_nojoint_t1_noprior",
+                                 "noreg_FLAIR": "tn_t1flair24_x2_nojoint_flair_noprior"}),
 }
 X2 = any(t.endswith("2x2") for t in args.tasks)
 assert not X2 or len(args.tasks) == 1, "a 2x2 task must run alone (its columns differ)"

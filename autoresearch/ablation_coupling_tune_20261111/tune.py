@@ -67,6 +67,8 @@ TASKS = {
     # before the base check; the independents were run with V32 (abl_framework drops joint-only arguments).
     "t1t2tb": dict(cfg=TB / "configs/t1t2_af12_tangbing.yaml", recipe="V32", reg={"full": "fw_t1t2tbv32_full"},
                    reg_drop={"iso": GUIDE, "noprior": GUIDE}),
+    # user 2026-12-03: T1+FLAIR 2x2 at AF24 (abl_framework task t1flair24; registered rows fw_t1flair24_*)
+    "t1flair24": dict(cfg=Path("/data0/congcong/code/GS/mcgs_af16_wt/configs/t1flair_v3_af24_jyz.yaml"), recipe="P3"),
 }
 KINDS = ("full", "iso", "noprior", "nojoint_p", "nojoint_c")
 KEYS = ("head_psnr", "head_ssim", "head_hfen", "nmse")

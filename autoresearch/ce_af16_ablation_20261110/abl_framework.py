@@ -73,6 +73,11 @@ TASKS = {
                    label="T1+T2, AF12, tangbing (V32 + edge-TV guide 0.5)"),
     "t1t2tbv32": dict(cfg=TB / "configs/t1t2_af12_tangbing.yaml", recipe=V32, kinds=("full",),
                       label="T1+T2, AF12, tangbing (V32 reference; full row only)"),
+    # user 2026-12-03: the T1+FLAIR 2x2 again at AF24. Same subject, k-space and coil maps as t1flair (both configs'
+    # data files resolve to T1FLAIR_AF12_v3_jiangyizhou/data); only the vd-Poisson mask differs (1877 points,
+    # T1 24.00x). The AF24 study ran the same P3 recipe frozen at this config. 2x2 rows only (no iso).
+    "t1flair24": dict(cfg=Path("/data0/congcong/code/GS/mcgs_af16_wt/configs/t1flair_v3_af24_jyz.yaml"), recipe=P3,
+                      kinds=("full", "noprior", "nojoint_p", "nojoint_c"), label="T1+FLAIR, AF24"),
 }
 NOPRIOR = ["--lambda_geo", "0", "--lambda_ptv", "0", "--set", "loss.edge_tv=false",
            "--set", "loss.lambda_wav=0", "--set", "loss.lambda_wav_plain=0"]
@@ -133,6 +138,7 @@ if len(sys.argv) > 2 and sys.argv[1] == "--child":
 ap = argparse.ArgumentParser()
 ap.add_argument("--rows", nargs="+", default=ALL_ROWS, choices=ALL_ROWS)
 ap.add_argument("--smoke", action="store_true", help="30 iterations, no volumes, into OUT/smoke")
+ap.add_argument("--dry", action="store_true", help="print the commands of --rows (CPU), run nothing")
 ap.add_argument("--table", action="store_true", help="print the result tables (CPU), run nothing")
 args = ap.parse_args()
 root = OUT / "smoke" if args.smoke else OUT
@@ -293,6 +299,12 @@ if args.table:
         shutil.copy2(p, art / p.name)
     sys.exit(0)
 
+if args.dry:
+    for row in args.rows:
+        exp, cmd = row_cmd(row, "DRY")
+        taken = (root / "claims" / exp).exists() or (RES / f"{exp}.log").exists()
+        log(f"DRY {row} -> {exp}{' (TAKEN)' if taken else ''}\n{' '.join(cmd)}")
+    sys.exit(0)
 vis = os.environ.get("CUDA_VISIBLE_DEVICES", "")
 assert vis.isdigit(), f"needs exactly one GPU from gpu.py --gpu, got CUDA_VISIBLE_DEVICES={vis!r}"
 check_ce_recipe()
