@@ -60,3 +60,12 @@ The figure and volumes stay on the server, not in git. Local viewing copy of the
 
 The earlier framework-ablation figure `ablation_ce_three_planes_201_131_48` (before tuning, RESULTS.md section 2)
 is kept unchanged as history; it is not the record.
+
+## Supplement: CE 2x2 (2026-12-03, user request; not part of the record figure)
+
+Joint MC-GS / single-contrast GS x with / without within-contrast regularization (RESULTS.md section 9).
+Figure `ablation_ce2x2_three_planes_201_131_48.png/.pdf` (same format and planes as the record): MC-GS with
+regularization best in 18/18 panel cells and in all four whole-head metrics of both contrasts.
+Server: `mcgs_framework_ablation_record_20261203/supplement_2x2/` (figure/, scores/ and recon_data/ of the new
+cell single GS w/o regularization, ledger rows 50-51; own SHA256SUMS, verified; the record's SHA256SUMS above
+unchanged and still verified). PNG sha256 f93e08c85b81ef3537d1b7fe9f789fcdb30ff39ab1d2a45dc208ba715b00bf24.

@@ -33,7 +33,7 @@ import shutil
 from pathlib import Path
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--tasks", nargs="+", default=["ce", "t1flair", "t1t2"], choices=["ce", "t1flair", "t1t2", "t1t2tb", "cetuned"])
+ap.add_argument("--tasks", nargs="+", default=["ce", "t1flair", "t1t2"], choices=["ce", "t1flair", "t1t2", "t1t2tb", "cetuned", "ce2x2"])
 ap.add_argument("--planes", type=int, nargs=3, default=None, metavar=("TRA", "COR", "SAG"),
                 help="planes of a single task (default: the task's own)")
 ap.add_argument("--inset", type=int, default=48)
@@ -90,13 +90,31 @@ TASKS = {
                     box="lesion", mask=R0 / "CE_retro_cssense_af16/sim/mask/mask_af16_3d.h5",
                     files={"full": "tn_ce_fin_full_vol", "iso": "tn_ce_fin_iso", "noprior": "tn_ce_fin_noprior",
                            "nojoint_pre": "fw_ce_nojoint_pre", "nojoint_post": "fw_ce_nojoint_post"}),
+    # 2x2 supplement (user 2026-12-03): joint / single x with / without within-contrast priors ("regularization")
+    # on the cetuned runs; the fourth cell = single GS w/o priors (tune.py --noprior, ledger 50-51). Columns
+    # replace w/o anisotropy by that cell. Must run alone.
+    "ce2x2": dict(names=("pre", "post"), show=("Pre-contrast", "Post-contrast"), short="CE, AF16 (tuned)",
+                  title="joint / single x with / without regularization, CE AF16 (September data, tuned coupling)",
+                  planes=(201, 131, 48), box="lesion", mask=R0 / "CE_retro_cssense_af16/sim/mask/mask_af16_3d.h5",
+                  files={"full": "tn_ce_fin_full_vol", "noprior": "tn_ce_fin_noprior",
+                         "nojoint_pre": "fw_ce_nojoint_pre", "nojoint_post": "fw_ce_nojoint_post",
+                         "noreg_pre": "tn_ce_x2_nojoint_pre_noprior", "noreg_post": "tn_ce_x2_nojoint_post_noprior"}),
 }
+X2 = "ce2x2" in args.tasks
+assert not X2 or args.tasks == ["ce2x2"], "ce2x2 must run alone (its columns differ)"
 if args.planes is not None:
     assert len(args.tasks) == 1, "--planes needs exactly one task"
     TASKS[args.tasks[0]]["planes"] = tuple(args.planes)
 FULL, ISO, NOJ, NOP = "Full MC-GS", "w/o anisotropy", "w/o joint modelling", "w/o intra-contrast priors"
 LABELS = ["ZF", FULL, ISO, NOJ, NOP]
 HEADER = {"ZF": "ZF", FULL: "Full MC-GS", ISO: "w/o anisotropy", NOJ: "w/o joint\nmodelling", NOP: "w/o intra-contrast\npriors"}
+REF_SHORT, SNR = "Full", None
+if X2:                                            # 2x2: same roles, new names; ISO column replaced by SNR
+    FULL, NOJ, NOP, SNR, ISO = "MC-GS w/ reg", "Single GS w/ reg", "MC-GS w/o reg", "Single GS w/o reg", None
+    LABELS = ["ZF", FULL, NOJ, NOP, SNR]
+    HEADER = {"ZF": "ZF", FULL: "MC-GS\nwith regularization", NOJ: "Single GS\nwith regularization",
+              NOP: "MC-GS\nw/o regularization", SNR: "Single GS\nw/o regularization"}
+    REF_SHORT = "MC-GS w/ reg"
 ANAT = {0: "Transverse", 1: "Coronal", 2: "Sagittal"}
 METRICS = ("psnr", "ssim", "nmse")
 METRIC_COLOR = "#FFC23D"
@@ -138,8 +156,10 @@ def task_rows(task):
     """every (plane, contrast) row of one task, with the slices, numbers, zoom box and sampling-mask plane"""
     T = TASKS[task]
     pn, cn = T["names"]
-    files = {k: RES / f"fw_{task}_{k}_volumes.npz" for k in ("full", "iso", "noprior")}
+    files = {k: RES / f"fw_{task}_{k}_volumes.npz" for k in ("full", "noprior") + (() if X2 else ("iso",))}
     files.update({f"nojoint_{n}": RES / f"fw_{task}_nojoint_{n}_volumes.npz" for n in (pn, cn)})
+    if X2:
+        files.update({f"noreg_{n}": None for n in (pn, cn)})
     if "files" in T:
         assert set(T["files"]) == set(files), f"{task}: files must name {sorted(files)}"
         files = {k: RES / f"{e}_volumes.npz" for k, e in T["files"].items()}
@@ -166,15 +186,24 @@ def task_rows(task):
         head = gt > .05 * float(np.quantile(gt, .999))
         nj = z[f"nojoint_{name}"]
         assert str(nj["contrast_name"]) == name
-        vol = {"ZF": z["full"]["zf" + suf], FULL: z["full"]["rec" + suf], ISO: z["iso"]["rec" + suf],
-               NOJ: nj["rec"], NOP: z["noprior"]["rec" + suf]}
+        if X2:
+            nr = z[f"noreg_{name}"]
+            assert str(nr["contrast_name"]) == name
+            vol = {"ZF": z["full"]["zf" + suf], FULL: z["full"]["rec" + suf], NOJ: nj["rec"],
+                   NOP: z["noprior"]["rec" + suf], SNR: nr["rec"]}
+            refs = (("noprior", z["noprior"]["gt" + suf]), ("nojoint", nj["gt"]), ("noreg", nr["gt"]))
+        else:
+            vol = {"ZF": z["full"]["zf" + suf], FULL: z["full"]["rec" + suf], ISO: z["iso"]["rec" + suf],
+                   NOJ: nj["rec"], NOP: z["noprior"]["rec" + suf]}
+            refs = (("iso", z["iso"]["gt" + suf]), ("noprior", z["noprior"]["gt" + suf]), ("nojoint", nj["gt"]))
         # one gauge for the whole task: every run built the same reference and the same zero-filled volume
-        for k, g in (("iso", z["iso"]["gt" + suf]), ("noprior", z["noprior"]["gt" + suf]), ("nojoint", nj["gt"])):
+        for k, g in refs:
             d = float(np.abs(g - gt).max()) / gmax
             assert d < 1e-5, f"{task} {name}: reference of the {k} run differs from the full run ({d:.2e} of max)"
         # the drawn volumes are the scored ones: whole-head PSNR, trainer definition, against the score JSONs
-        want = {FULL: score["full"][slot]["head_psnr"], ISO: score["iso"][slot]["head_psnr"],
-                NOJ: score[f"nojoint_{name}"]["plain"]["head_psnr"], NOP: score["noprior"][slot]["head_psnr"]}
+        want = {FULL: score["full"][slot]["head_psnr"], NOJ: score[f"nojoint_{name}"]["plain"]["head_psnr"],
+                NOP: score["noprior"][slot]["head_psnr"]}
+        want.update({SNR: score[f"noreg_{name}"]["plain"]["head_psnr"]} if X2 else {ISO: score["iso"][slot]["head_psnr"]})
         g64 = gt[head].astype(np.float64)
         whole = {}
         for lab in LABELS:
@@ -245,13 +274,16 @@ def render(rows, title, stem):
         t = f"{r['short']}: {r['af']}"
         if t not in afs:
             afs.append(t)
-    cap = ["columns: fully sampled reference (GT), zero-filled (ZF), the full model, and the three ablations, each "
-           "compared with the same full model (one training run each, seed 42)",
+    cap = [("columns: fully sampled reference (GT), zero-filled (ZF), then the 2x2 of joint MC-GS / single-contrast GS "
+            "with / without within-contrast regularization (magnitude TV, phase TV, wavelet; one training run each, seed 42)")
+           if X2 else
+           ("columns: fully sampled reference (GT), zero-filled (ZF), the full model, and the three ablations, each "
+            "compared with the same full model (one training run each, seed 42)"),
            "in each panel: head-masked slice PSNR / SSIM (7x7 window) / NMSE, best of the row in bold; white line = "
-           "slice PSNR minus that of Full MC-GS",
+           f"slice PSNR minus that of {FULL if X2 else 'Full MC-GS'}",
            "row under each image row: left = the magnified box of the image, right = the same box of the error map "
            f"|recon - GT| / max(GT), jet [0, {args.err_vmax:g}], head only;   GT column: GT box | sampling mask (k-space)",
-           "whole-head PSNR in dB (the table of record), Full / w/o anisotropy / w/o joint modelling / w/o intra-contrast priors:"]
+           "whole-head PSNR in dB (the table of record), " + " / ".join(LABELS[1:]) + ":"]
     for i in range(0, len(whole_lines), 2):
         cap.append(";     ".join(whole_lines[i:i + 2]))
     cap.append("sampling: plane points / sampled points = " + ";   ".join(afs)
@@ -315,8 +347,8 @@ def render(rows, title, stem):
             for i, (txt, met) in enumerate(((f"{n['psnr']:.2f} dB", "psnr"), (f"SSIM {n['ssim']:.4f}", "ssim"),
                                              (f"NMSE {n['nmse']:.5f}", "nmse"))):
                 label(a, txt, bold=lab == r["best"][met], line=i, fs=10.5, hh=h, color=METRIC_COLOR, low=low)
-            if lab in (ISO, NOJ, NOP):
-                label(a, f"{n['psnr'] - r['num'][FULL]['psnr']:+.2f} dB vs Full", line=3, fs=10.5, hh=h, low=low)
+            if lab not in ("ZF", FULL):
+                label(a, f"{n['psnr'] - r['num'][FULL]['psnr']:+.2f} dB vs {REF_SHORT}", line=3, fs=10.5, hh=h, low=low)
             emap = D(np.abs(r["v2"][lab] - r["g2"]) / r["gmax"] * r["emask"], axis)
             bL.imshow(crop(v, z), cmap="gray", vmin=0, vmax=r["vmax"], origin="lower", aspect="auto")
             im = bR.imshow(crop(emap, z), cmap="jet", vmin=0.0, vmax=args.err_vmax, origin="lower", aspect="auto")
@@ -358,7 +390,7 @@ allrows = {}
 for task in args.tasks:
     allrows[task] = task_rows(task)
     t, c_, s_ = TASKS[task]["planes"]
-    render(allrows[task], f"MC-GS framework ablation   --   {TASKS[task]['title']}   --   "
+    render(allrows[task], f"MC-GS {'2x2 ablation' if X2 else 'framework ablation'}   --   {TASKS[task]['title']}   --   "
                           f"Transverse {t} / Coronal {c_} / Sagittal {s_}",
            f"ablation_{task}_three_planes_{t}_{c_}_{s_}")
 if len(args.tasks) > 1:
