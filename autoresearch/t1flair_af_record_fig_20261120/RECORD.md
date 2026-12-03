@@ -130,6 +130,8 @@
      `diffmask_af16_masks_20261111/fig_masks_record_format.py`）。在箭头所指处 MC-GS 与 GS-single 的局部误差相差不超过 0.001。
   - **命令：** `fig_t1flair_af_record_format.py --af 16 --box_centres 186 90 181 104 146 179 --err_vmax 0.09 --err_cmap inferno --arrow --arrow_on zoom --arrow_color "#FF1A1A" --arrow_mode own --arrow_inner 28 --arrow_margin 8 --role "Feasibility verification" --pdf --no_caption`；
     AF20 用 `--af 20 --box_centres 181 85 162 33 198 175 --role "Acceleration performance test"`，其余相同。CPU 作业 …ca98c884（AF16）、…98a3d6c8（AF20）。
+  - **在论文中的位置（用户 2026-12-02）：** "Performance testing, feasibility verification and tests for different acceleration factors (classified as generalization tests)."
+    三部分各自独立：可行性验证 = AF16 图，性能测试 = AF20 图，不同加速倍数的测试 = 泛化测试，用测试集的统计图（`autoresearch/t1flair_af_testset_20261121/STATUS.md` 第 5c 节）。
   - **服务器：** 同一记录文件夹下的 `v2_nocap_err0.09_arrow_own/{af16_feasibility,af20_acceleration}/`（600 dpi PDF、200 dpi PNG、预览、记录 JSON、图注文字、脚本副本）；
     PDF sha256：AF16 `4de6ba99…`，AF20 `18c3b07e…`，各 218 个图像面板全部 600 ppi。第 1 版留在文件夹顶层的两个子文件夹里；`README.txt` 和 `SHA256SUMS`（25 个文件）已更新。
 - **没有采用的一步：** 曾为「净 20×」新抽了一张 2253 点的掩膜（`autoresearch/t1flair_net20_20261121/`，服务器课题 `T1FLAIR_AF20net_v3_jiangyizhou`），
