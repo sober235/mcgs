@@ -255,6 +255,8 @@
 - **指标文件（sha256 开头 8 位）：** `subset_five/subset_five_fig6_table_mean_sd.csv`（`bfae785b`；264 行 = 11 个方法 × 4 个加速倍数 × 2 个对比度 × 3 个指标）、`subset_five/subset_five_fig6_table_mean_sd_gain_vs_gs_single.csv`（`6e7319fd`；24 行）、来源 `subset_five/subset_five_source_volume.csv`（`c8b3ad86`；每次扫描的分数）。三个文件都在 618f4e3 里，也在服务器的记录文件夹里。
 - **没有动的：** 2026-11-21 的单个受试者记录（文件夹 `autoresearch/t1flair_af_record_fig_20261120`，GitHub 分支 `optimal-for-different-acceleration-multipliers-stages`）保持原样，不删除、不改标注；测试集的结果也没有放进那个分支。本节 2026-11-30 加的文字在用户 2026-12-02 01:16 说 "push and commit" 之后提交并推送到 `diff-af`。
 
+**在论文中的位置（用户 2026-12-02）：** "Performance testing, feasibility verification and tests for different acceleration factors (classified as generalization tests)."——这张统计图属于“不同加速倍数的测试”，归入泛化测试；可行性验证（AF16 结果图）和性能测试（AF20 结果图）是另外两部分，见 `autoresearch/t1flair_af_record_fig_20261120/RECORD.md`。泛化测试还包括“不同掩膜”的测试集统计（用户 2026-12-02 确认："The first one is yes."；用哪张统计图尚未指定，研究在 `autoresearch/diffmask_testset_20261122/`，由会话 diff-mask 负责，当时该会话不在线，未通知）。
+
 **图片存放（用户 2026-11-29 06:03）：** "png and pdf still in GPU server"——PNG 和 PDF 留在服务器，不放进 GitHub。
 
 **记录的图：** `figures/subset_five_fig6_table_mean_sd.png`（600 dpi，4322 × 3354 像素，宽 183 mm）和同名 PDF；图注 `subset_five/subset_five_fig6_table_mean_sd_legend.txt`。图片不入库，在服务器和本机。
