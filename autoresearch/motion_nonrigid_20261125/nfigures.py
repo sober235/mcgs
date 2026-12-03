@@ -9,6 +9,12 @@ letters, no title inside the figure, the legend in <stem>_legend.txt, PNG at 600
 are the second version's record figure with this study's columns: ZF, MC-GS unchanged (B0), echo-train weights (B2),
 rigid state poses (B123), the truth arm (On) and, last, this study's method (N4); the lesion figure (NcL) has only
 the columns that were run there (ZF, B0, N4) and is drawn on the slice through the lesion that decides criterion N4.
+
+    nfigures.py --only images_oi      follow-up (2026-12-02): the record figure again, with the column "Image warp"
+                                      (arm Oi, the truth arm with the image-domain warp) before the last column, as a
+                                      second truth column; same slice and box as fig_images_record (checked). Oi was
+                                      run on Nc only, so its Na cells are empty. Written beside the original, which
+                                      stays as it is.
 """
 import argparse
 import json
@@ -197,13 +203,22 @@ IMG_TITLE = ("Non-rigid motion inside the T2W scan: T1W + T2W, acceleration fact
              "   --   Transverse {k}")
 
 
-def _record_setup():
-    """This study's columns and row names for the second version's record figure (the row name must fit the panel)."""
+def _record_setup(with_oi=False):
+    """This study's columns and row names for the second version's record figure (the row name must fit the panel).
+    with_oi: add the follow-up's arm Oi as the column "Image warp", a second truth column before the last column, so
+    the bold numbers (best among the columns without the truth) and the arrow (from the columns other than ZF, the
+    truth columns and the last) are those of the figure without it."""
     mf.REC_COLS = ("ZF", "MC-GS", "B2 weights", "B123 rigid", "True motion", "MC-GS + M4")
     mf.REC_TRUTH = ("True motion",)
     mf.REC_ARMS_OF = {"MC-GS": ("B0",), "B2 weights": ("B2",), "B123 rigid": ("B123",),
                       "True motion": ("On",), "MC-GS + M4": ("N4",)}
     mf.REC_TAG = {"On": "true states, weights, field (arm On)"}
+    if with_oi:
+        mf.REC_COLS = mf.REC_COLS[:-1] + ("Image warp",) + mf.REC_COLS[-1:]
+        mf.REC_TRUTH = ("True motion", "Image warp")
+        mf.REC_ARMS_OF = {**{c: a for c, a in mf.REC_ARMS_OF.items() if c != "MC-GS + M4"},
+                          "Image warp": ("Oi",), "MC-GS + M4": ("N4",)}
+        mf.REC_TAG = {**mf.REC_TAG, "Oi": "true motion, image warp (arm Oi)"}
     mf.COND_NAME = {**mf.COND_NAME, "Na": "Brief deform. (Na)", "Nc": "Lasting deform. (Nc)",
                     "Ncs": "Lasting, half (Ncs)", "NcL": "Nc + lesions (NcL)"}
 
@@ -213,6 +228,44 @@ def image_figures():
     _record_setup()
     p = mf.record_from_runs(ORDER, ("Na", "Nc"), OUT / "fig_images_record.png", title=IMG_TITLE)
     return [] if p is None else [p]
+
+
+def image_figure_oi():
+    """The record figure of Na and Nc with the follow-up's arm Oi (see _record_setup). The slice and the box come from
+    unchanged MC-GS as before; they are checked against fig_images_record.json, and the panel numbers of the columns
+    both figures share must agree."""
+    _record_setup(with_oi=True)
+    keep = mf.record_caption
+
+    def caption(box, k, others=None):
+        return keep(box, k, others="the models other than ZF, the two truth columns and the last column") + [
+            "Image warp (arm Oi, follow-up of 2026-12-01): as True motion, but the second state's image is the reference "
+            "state's render resampled with the true transform, instead of a render of moved Gaussian centres; run on Nc only"]
+    mf.record_caption = caption
+    try:
+        p = mf.record_from_runs(ORDER, ("Na", "Nc"), OUT / "fig_images_record_oi.png", title=IMG_TITLE)
+    finally:
+        mf.record_caption = keep
+    if p is None:
+        return []
+    old_p = OUT / "fig_images_record.json"
+    if old_p.exists():
+        old, new = json.loads(old_p.read_text()), json.loads(p.with_suffix(".json").read_text())
+        assert (old["slice"], old["box"]) == (new["slice"], new["box"]), "slice or box differs from fig_images_record"
+        worst = 0.0
+        for ro, rn in zip(old["rows"], new["rows"]):
+            assert (ro["name"], ro["contrast"]) == (rn["name"], rn["contrast"]) and ro["arrow"] == rn["arrow"]
+            for col, num in ro["numbers"].items():
+                worst = max(worst, max(abs(num[m] - rn["numbers"][col][m]) for m in ("psnr", "ssim", "nmse")))
+        assert worst < 1e-9, worst
+        print(f"[images_oi] same slice ({new['slice']}), box, arrows and shared panel numbers as fig_images_record "
+              f"(largest difference {worst:.1e})", flush=True)
+    for r in json.loads(p.with_suffix(".json").read_text())["rows"]:
+        if "Image warp" in r["numbers"]:
+            n = r["numbers"]
+            print(f"[images_oi] {r['name']} {r['contrast']}: " + ", ".join(
+                f"{c} {n[c]['psnr']:.2f} dB" for c in ("MC-GS", "True motion", "Image warp", "MC-GS + M4")), flush=True)
+    return [p]
 
 
 def lesion_figure(summary, out_png, box=64):
@@ -254,7 +307,8 @@ def lesion_figure(summary, out_png, box=64):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", action="store_true")
-    ap.add_argument("--only", nargs="*", default=[], choices=["recovered", "trains", "field", "images", "lesion"])
+    ap.add_argument("--only", nargs="*", default=[],
+                    choices=["recovered", "trains", "field", "images", "lesion", "images_oi"])
     args = ap.parse_args()
     what = ["recovered", "trains", "field", "images", "lesion"] if args.all else args.only
     if not what:
@@ -273,6 +327,8 @@ def main():
         done += image_figures()
     if "lesion" in what:
         done.append(lesion_figure(summary, OUT / "fig_images_lesion.png"))
+    if "images_oi" in what:
+        done += image_figure_oi()
     art = os.environ.get("MCGS_ARTIFACT_DIR")
     for p in [d for d in done if d is not None]:
         print(f"wrote {p.name}", flush=True)

@@ -466,3 +466,13 @@ R / M = ‖(a) − (b)‖² / ‖参照渲染 − (b)‖²：0 表示两种做�
   现在只对图像可导，位置和权重固定），没有做。
 - 单受试者、单种子，每个条件各一次训练。
 - 第二版的精确刚体真值组仍差 1.2–1.35 dB，可能是同一原因，没有检验。
+
+### 14.6 图：记录图加 Oi 列（2026-12-02，用户同意）
+
+`nfigures.py --only images_oi`（服务器 CPU，作业 1835d2f8）画出 `figures/fig_images_record_oi.png`：原记录图（横断位第 129 层）
+在「True motion」与「MC-GS + M4」之间加一列「Image warp」（Oi），作为第二个真值列，不参与加粗、不参与箭头位置。
+脚本核对：切面、放大框、箭头和两图共有的各列数字与 `fig_images_record` 完全一致（最大差 0）。
+该层面 Nc 的 T2W：MC-GS 33.93、True motion 34.48、Image warp 35.07、MC-GS + M4 34.74 dB；T1W 36.22 / 36.17 / 36.20 / 36.18 dB。
+Oi 只在 Nc 上跑过，Na 两行的该列为空；病灶图（NcL）没有 Oi 的训练，没有加。
+原图不变。PNG 6.3 MB（sha256 4f8b34df…）、PDF 3.3 MB（ef9c05b3…）在服务器 `figures/`，PNG 的本地副本被 `.gitignore` 排除；
+面板数字 `figures/fig_images_record_oi.json`（a3a5d38a…）已提交。
