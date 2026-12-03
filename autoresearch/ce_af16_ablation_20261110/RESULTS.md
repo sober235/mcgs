@@ -303,3 +303,31 @@ PSNR 效应（dB，平扫 / 增强）：
 **图（2026-12-03，用户要求画并推送）。** `abl_fig.py --tasks ce2x2`（CPU 任务 j-20261203T135743-6db79a1f），格式与第 8 节的记录图相同，切面 201 / 131 / 48，列为 GT、ZF、MC-GS 带正则、单 GS 带正则、MC-GS 不带正则、单 GS 不带正则；脚本核对四个模型的全头 PSNR 与评分文件一致。六个切面上 MC-GS 带正则在 PSNR、SSIM、NMSE 上全部最好（18 / 18），对单 GS 带正则的切面 PSNR 余量 +0.14–0.42 dB；不带正则时 MC-GS 在六个切面三项指标上也都好于单 GS。服务器 `mcgs_framework_ablation_20261110/fig_ablation/ablation_ce2x2_three_planes_201_131_48.{png,pdf}`，副本与第四格的评分、体数据在 `mcgs_framework_ablation_record_20261203/supplement_2x2/`（自带 SHA256SUMS；PNG sha256 `f93e08c85b81ef3537d1b7fe9f789fcdb30ff39ab1d2a45dc208ba715b00bf24`）。
 
 **限定。** 一个受试者，种子 42；完整模型的耦合参数在同一受试者的真值评分上调出（第 8 节）；第四格未调参，沿用登记的单对比命令。
+
+## 10. T1+FLAIR 2×2：联合 / 单对比 × 带 / 不带正则（2026-12-03）
+
+**原因。** 用户看过第 9 节的 CE 2×2 后说「instead of using plain scan and enhancement, we should switch to T1 and FLAIR」：2×2 改用 T1+FLAIR（jiangyizhou，AF16）。第 9 节保留不动。
+
+**配置。** 前三格是第 2 节登记的框架消融运行（原配方 P3，未调参）：`fw_t1flair_full`、`fw_t1flair_noprior`、`fw_t1flair_nojoint_T1 / _FLAIR`。这组配方里联合模型没有跨对比引导，TV 是纯对比内的；联合模型有公共边缘先验 `lambda_edge 0.001`（跨对比约束，不属于对比内正则），按框架设计「MC-GS 不带正则」这一格保留它。第四格 `tune.py --task t1flair --kind nojoint_p|nojoint_c --noprior --volumes`，命令先核对与 `fw_t1flair_nojoint_T1 / _FLAIR` 逐个参数相同，日志确认 `lambda_geo=0.0 edge_tv=False lambda_wav_plain=0.0 lambda_ptv=0.0`。种子 42，4000 步，360 万个高斯。台账第 52–53 行（`ok=false` 只因 `beat_zf`）。本机墙钟 06:22 / 06:27 PST 启动（GPU 4 / 1），06:57 PST 本机轮询见两个都结束。
+
+全头指标（PSNR dB / SSIM / HFEN / NMSE）：
+
+| | T1 | FLAIR |
+|---|---|---|
+| MC-GS 带正则（完整模型） | **35.706 / 0.9396 / 0.1139 / 0.01542** | **34.928 / 0.9261 / 0.1121 / 0.01626** |
+| 单 GS 带正则 | 35.615 / 0.9383 / 0.1165 / 0.01558 | 34.883 / 0.9249 / 0.1122 / 0.01659 |
+| MC-GS 不带正则 | 24.691 / 0.5382 / 0.3409 / 0.21202 | 25.711 / 0.5784 / 0.2957 / 0.14473 |
+| 单 GS 不带正则 | 22.213 / 0.4265 / 0.4757 / 0.38683 | 23.712 / 0.4954 / 0.3755 / 0.21754 |
+
+零填充：25.841 / 27.879 dB。
+
+PSNR 效应（dB，T1 / FLAIR）：联合减单对比，带正则 +0.091 / +0.045，不带正则 +2.478 / +1.999；带正则减不带正则，联合 +11.015 / +9.217，单对比 +13.402 / +11.171。
+
+**读法。**
+- MC-GS 带正则在两个对比度、四项指标上都是四格中最好（8 / 8）；对单 GS 带正则的余量小（PSNR +0.09 / +0.05 dB，FLAIR HFEN 只差 0.0001）。
+- 不带正则时联合的增益大得多（+2.5 / +2.0 dB，CE 为 +0.85 / +1.09）。这一格的联合模型除共享几何外还保留了公共边缘先验，所以这部分增益来自共享几何加公共边缘先验，不能全归于共享几何。
+- 对比内正则仍是主导因素（+9–13 dB）；不带正则的两格都低于零填充。
+
+**图。** `abl_fig.py --tasks t1flair2x2`（CPU 任务 j-20261203T145818-a729a201），格式同第 9 节，切面为 T1+FLAIR 记录图的横断 180、冠状 124、矢状 76（放大框在三平面交点）；四个模型的全头 PSNR 与评分文件一致。六个切面上 MC-GS 带正则在 PSNR、SSIM、NMSE 上全部最好（18 / 18），对单 GS 带正则的切面 PSNR 余量 +0.03–0.12 dB；不带正则时 MC-GS 在六个切面三项指标上都好于单 GS。服务器 `mcgs_framework_ablation_20261110/fig_ablation/ablation_t1flair2x2_three_planes_180_124_76.{png,pdf}`，副本与第四格评分、体数据在 `mcgs_framework_ablation_record_20261203/supplement_2x2_t1flair/`（自带 SHA256SUMS；PNG sha256 `72e0516c53d223e6c28c6e192a63e657c211c56df6d08289ca720eac45b5cf64`）。
+
+**限定。** 一个受试者，种子 42；四格都是原配方，没有为这组数据调参；带正则时联合对单对比的余量很小（≤ 0.12 dB），只有一个种子。

@@ -33,7 +33,7 @@ import shutil
 from pathlib import Path
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--tasks", nargs="+", default=["ce", "t1flair", "t1t2"], choices=["ce", "t1flair", "t1t2", "t1t2tb", "cetuned", "ce2x2"])
+ap.add_argument("--tasks", nargs="+", default=["ce", "t1flair", "t1t2"], choices=["ce", "t1flair", "t1t2", "t1t2tb", "cetuned", "ce2x2", "t1flair2x2"])
 ap.add_argument("--planes", type=int, nargs=3, default=None, metavar=("TRA", "COR", "SAG"),
                 help="planes of a single task (default: the task's own)")
 ap.add_argument("--inset", type=int, default=48)
@@ -99,9 +99,19 @@ TASKS = {
                   files={"full": "tn_ce_fin_full_vol", "noprior": "tn_ce_fin_noprior",
                          "nojoint_pre": "fw_ce_nojoint_pre", "nojoint_post": "fw_ce_nojoint_post",
                          "noreg_pre": "tn_ce_x2_nojoint_pre_noprior", "noreg_post": "tn_ce_x2_nojoint_post_noprior"}),
+    # the same 2x2 on T1+FLAIR (user 2026-12-03: "switch to T1 and FLAIR"): registered untuned P3 runs of the
+    # framework ablation (common-edge prior lambda_edge 0.001 in the joint model, no cross-contrast TV guide),
+    # fourth cell = tune.py --task t1flair --noprior. Must run alone.
+    "t1flair2x2": dict(names=("T1", "FLAIR"), show=("T1", "FLAIR"), short="T1+FLAIR, AF16",
+                       title="joint / single x with / without regularization, T1+FLAIR AF16", planes=(180, 124, 76),
+                       box="meet", mask=R0 / "T1FLAIR_AF16_v3_jiangyizhou/data/mask_af16_3d.h5",
+                       files={"full": "fw_t1flair_full", "noprior": "fw_t1flair_noprior",
+                              "nojoint_T1": "fw_t1flair_nojoint_T1", "nojoint_FLAIR": "fw_t1flair_nojoint_FLAIR",
+                              "noreg_T1": "tn_t1flair_x2_nojoint_t1_noprior",
+                              "noreg_FLAIR": "tn_t1flair_x2_nojoint_flair_noprior"}),
 }
-X2 = "ce2x2" in args.tasks
-assert not X2 or args.tasks == ["ce2x2"], "ce2x2 must run alone (its columns differ)"
+X2 = any(t.endswith("2x2") for t in args.tasks)
+assert not X2 or len(args.tasks) == 1, "a 2x2 task must run alone (its columns differ)"
 if args.planes is not None:
     assert len(args.tasks) == 1, "--planes needs exactly one task"
     TASKS[args.tasks[0]]["planes"] = tuple(args.planes)

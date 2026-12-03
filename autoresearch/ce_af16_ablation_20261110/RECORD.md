@@ -69,3 +69,12 @@ regularization best in 18/18 panel cells and in all four whole-head metrics of b
 Server: `mcgs_framework_ablation_record_20261203/supplement_2x2/` (figure/, scores/ and recon_data/ of the new
 cell single GS w/o regularization, ledger rows 50-51; own SHA256SUMS, verified; the record's SHA256SUMS above
 unchanged and still verified). PNG sha256 f93e08c85b81ef3537d1b7fe9f789fcdb30ff39ab1d2a45dc208ba715b00bf24.
+
+## Supplement: T1+FLAIR 2x2 (2026-12-03, user: "switch to T1 and FLAIR"; not part of the record figure)
+
+The same 2x2 on T1+FLAIR AF16 (jiangyizhou, registered untuned P3 runs + the new cell single GS w/o
+regularization, ledger rows 52-53; RESULTS.md section 10). Figure `ablation_t1flair2x2_three_planes_180_124_76`
+(planes 180 / 124 / 76): MC-GS with regularization best in 18/18 panel cells and in all four whole-head metrics of
+both contrasts. Server: `mcgs_framework_ablation_record_20261203/supplement_2x2_t1flair/` (own SHA256SUMS,
+verified; the other checksum lists unchanged and still verified). PNG sha256
+72e0516c53d223e6c28c6e192a63e657c211c56df6d08289ca720eac45b5cf64. The CE 2x2 above is kept.
