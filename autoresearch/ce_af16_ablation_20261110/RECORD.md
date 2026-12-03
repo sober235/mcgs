@@ -78,3 +78,12 @@ regularization, ledger rows 52-53; RESULTS.md section 10). Figure `ablation_t1fl
 both contrasts. Server: `mcgs_framework_ablation_record_20261203/supplement_2x2_t1flair/` (own SHA256SUMS,
 verified; the other checksum lists unchanged and still verified). PNG sha256
 72e0516c53d223e6c28c6e192a63e657c211c56df6d08289ca720eac45b5cf64. The CE 2x2 above is kept.
+
+## Supplement: T1+FLAIR 2x2 at AF24 (2026-12-03, user: "adjust the acceleration factor to 24-folds"; not the record)
+
+All four cells run again at AF24 (same subject and k-space; only the mask differs; recipe P3 unchanged; RESULTS.md
+section 11). Figure `ablation_t1flair24_2x2_three_planes_180_124_76`: MC-GS with regularization best in 18/18 panel
+cells and in all four whole-head metrics of both contrasts (+0.108 / +0.075 dB over single GS with regularization).
+Server: `mcgs_framework_ablation_record_20261203/supplement_2x2_t1flair_af24/` (figure, scores and volumes of all six
+runs; own SHA256SUMS, verified; the other checksum lists unchanged and still verified). PNG sha256
+473364baf1442611f664dceec02d9c71e056d296b3d689c596f87ad4310da651.

@@ -331,3 +331,31 @@ PSNR 效应（dB，T1 / FLAIR）：联合减单对比，带正则 +0.091 / +0.04
 **图。** `abl_fig.py --tasks t1flair2x2`（CPU 任务 j-20261203T145818-a729a201），格式同第 9 节，切面为 T1+FLAIR 记录图的横断 180、冠状 124、矢状 76（放大框在三平面交点）；四个模型的全头 PSNR 与评分文件一致。六个切面上 MC-GS 带正则在 PSNR、SSIM、NMSE 上全部最好（18 / 18），对单 GS 带正则的切面 PSNR 余量 +0.03–0.12 dB；不带正则时 MC-GS 在六个切面三项指标上都好于单 GS。服务器 `mcgs_framework_ablation_20261110/fig_ablation/ablation_t1flair2x2_three_planes_180_124_76.{png,pdf}`，副本与第四格评分、体数据在 `mcgs_framework_ablation_record_20261203/supplement_2x2_t1flair/`（自带 SHA256SUMS；PNG sha256 `72e0516c53d223e6c28c6e192a63e657c211c56df6d08289ca720eac45b5cf64`）。
 
 **限定。** 一个受试者，种子 42；四格都是原配方，没有为这组数据调参；带正则时联合对单对比的余量很小（≤ 0.12 dB），只有一个种子。
+
+## 11. T1+FLAIR 2×2，AF24（2026-12-03）
+
+**原因。** 用户：「Adjust the acceleration factor here to 24-folds, and then execute the ablation process again.」即把第 10 节的 T1+FLAIR 2×2 改到 24 倍加速重跑。第 10 节保留不动。
+
+**配置。** 四格全部重跑，同一个训练器副本（54f8a2a）、同一个配方 P3、种子 42、4000 步、360 万个高斯。数据配置是加速倍数研究的 `mcgs_af16_wt/configs/t1flair_v3_af24_jyz.yaml`：与第 10 节同一受试者，k 空间和线圈灵敏度图解析到同一批文件（`T1FLAIR_AF12_v3_jiangyizhou/data`），只有 vd-Poisson 掩膜不同（1877 点，T1 24.00 倍；FLAIR 按用户 2026-11-21 的决定也记作 24）。`abl_framework.py --dry` 在 CPU 上核对过：四条命令与第 10 节逐个参数相同，只有 `--base_cfg` 不同。前三格是 `abl_framework.py` 的新任务 `t1flair24`（`fw_t1flair24_full / _noprior / _nojoint_T1 / _nojoint_FLAIR`），第四格 `tune.py --task t1flair24 --noprior`（台账第 54–55 行，`ok=false` 只因 `beat_zf`）。日志确认：单 GS 带正则 `lambda_geo=0.1 edge_tv=True lambda_ptv=0.03`；单 GS 不带正则四项为 0；MC-GS 不带正则保留公共边缘先验（`R_edge` 非零）。本机墙钟 07:31–08:16 PST 启动（GPU 0–3），08:54 PST 本机轮询见六个都结束。单 GS 带正则重跑得 33.659 / 33.107 dB，与加速倍数研究 2026-11-21 的独立单 GS 在 AF24 的结果相同。
+
+全头指标（PSNR dB / SSIM / HFEN / NMSE）：
+
+| | T1 | FLAIR |
+|---|---|---|
+| MC-GS 带正则（完整模型） | **33.767 / 0.9131 / 0.1693 / 0.02317** | **33.182 / 0.8966 / 0.1579 / 0.02362** |
+| 单 GS 带正则 | 33.659 / 0.9110 / 0.1732 / 0.02356 | 33.107 / 0.8946 / 0.1595 / 0.02418 |
+| MC-GS 不带正则 | 20.587 / 0.3403 / 0.6526 / 0.55886 | 21.268 / 0.3567 / 0.6157 / 0.41009 |
+| 单 GS 不带正则 | 18.032 / 0.2341 / 0.8826 / 1.03056 | 19.026 / 0.2733 / 0.7877 / 0.65062 |
+
+零填充：25.333 / 27.301 dB。
+
+PSNR 效应（dB，T1 / FLAIR）：联合减单对比，带正则 +0.108 / +0.075（AF16 +0.091 / +0.045），不带正则 +2.555 / +2.242（AF16 +2.478 / +1.999）；带正则减不带正则，联合 +13.180 / +11.914，单对比 +15.627 / +14.081。
+
+**读法。**
+- MC-GS 带正则在两个对比度、四项指标上都是四格中最好（8 / 8）。
+- 加速从 16 倍到 24 倍，带正则时联合对单对比的余量略增（T1 +0.09 → +0.11，FLAIR +0.05 → +0.08 dB），HFEN 余量也变大（T1 0.0026 → 0.0040，FLAIR 0.0001 → 0.0016）。
+- 不带正则时联合增益仍是 +2.2–2.6 dB（共享几何加公共边缘先验）；正则的作用随加速增大（+12–16 dB），不带正则的两格都远低于零填充。
+
+**图。** `abl_fig.py --tasks t1flair24_2x2`（CPU 任务 j-20261203T165548-766874e1），格式与切面同第 10 节（180 / 124 / 76）；六个体数据的全头 PSNR 与评分文件一致。六个切面上 MC-GS 带正则在 PSNR、SSIM、NMSE 上全部最好（18 / 18），对单 GS 带正则的切面 PSNR 余量 +0.07–0.14 dB；不带正则时 MC-GS 在六个切面三项指标上都好于单 GS。服务器 `mcgs_framework_ablation_20261110/fig_ablation/ablation_t1flair24_2x2_three_planes_180_124_76.{png,pdf}`；副本与六次运行的评分、体数据在 `mcgs_framework_ablation_record_20261203/supplement_2x2_t1flair_af24/`（自带 SHA256SUMS；PNG sha256 `473364baf1442611f664dceec02d9c71e056d296b3d689c596f87ad4310da651`）。
+
+**限定。** 一个受试者，种子 42；配方在 AF16 上定、AF24 上未调参；带正则时联合对单对比的余量小（≤ 0.14 dB），只有一个种子。
