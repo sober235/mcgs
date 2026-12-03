@@ -2,6 +2,13 @@
 
 时间为本机时钟（PST）。
 
+## 论文中的角色（用户 2026-12-02 约 23:30 PST，在会话 diff-af 中定；diff-af 23:42 PST 转告）
+
+- 论文分三部分：可行性验证（AF16 结果图）、性能测试（AF20 结果图）、泛化测试。用户问不同掩膜的测试集统计是否也算泛化测试，答：“The first one is yes.” → **本研究的测试集统计属于论文的泛化测试**，与不同加速倍数的测试集统计（记录图 `subset_five_fig6_table_mean_sd`，分支 `diff-af`，STATUS 5c）并列。
+- 不同掩膜的论文图像图不变：横断面 205 记录图（`zoomarrow_maxerr_inbrain`，用户 2026-11-28）。
+- **正式统计图（2026-12-03 00:30 PST 登记）**：`masks_all_fig10_table_mean_sd`（与加速倍数记录图同一版式：a 表格 = 11 个方法 × 三种掩膜 × T1/FLAIR 的平均 ± 标准差，6 次扫描；b 柱状图 = MC-GS、GS-single、其余九个方法中最好者 + 对 GS-single 的逐扫描增益）。用户 2026-12-03 要求“同时展示不同掩膜的统计图”，我问是否登记这张，用户答“continue”，我按同意登记。脚本 `stats_masks_table_fig.py`（不重新评分，只读 `stats_masks/masks_all_source_volume.csv`，396 个平均值和标准差与 fig6 表格逐一核对一致），小文件在 `stats_masks/masks_all_fig10_*`；记录文件夹 = 服务器 `codex_artifacts/mcgs_diffmask_testset_stats_record_20261203/`（PNG 600 dpi、PDF、图注、两个 csv、源数据、脚本、README、SHA256SUMS，服务器上 `sha256sum -c` 全部 OK）。MC-GS 平均值第一 15/18 列（另 3 列为 ZS-SSDU：T1 伪径向 PSNR、NMSE，FLAIR 均匀密度 SSIM）；逐扫描增益为负的只有 vol7 变密度泊松。
+- **论文图像图（2026-12-03 00:25 PST 换新）**：放大框改在误差最大处、去掉方法名上方文字的横断面 205 图，服务器 `codex_artifacts/mcgs_diffmask_masks_article_tra205_20261122/optimal_boxmaxerr_nocap_20261203/`，说明见 `../diffmask_af16_masks_20261111/RECORD.md` 最后一节。
+
 ## 已完成
 
 - 均匀密度、伪径向两种采样方式，AF16，6 次测试扫描，11 个方法：全部跑完并统一重新评分，12 / 12 个格子完整（`RESULTS.md` 第 1–7 节）。
