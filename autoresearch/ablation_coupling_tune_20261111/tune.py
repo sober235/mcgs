@@ -20,6 +20,9 @@ One call = one training:
   --seed   42 (default); another seed only for the confirmation runs
   --ref_p / --ref_c   experiment names of the independent comparators (default: the registered fw_ runs)
   --volumes           also save the reconstructed volumes (finalisation runs)
+  --noprior           nojoint_p / nojoint_c only: the independent model WITHOUT within-contrast priors, i.e. the
+                      registered independent command plus the no-prior overrides of abl_framework.py (NOPRIOR,
+                      the same tokens as the no-prior row). 2x2 cell "single GS w/o regularisation" (user 2026-12-03)
   --smoke             30 iterations in the smoke tree
 
 It reuses the verified trainer copy of the framework ablation (ROOT/trainer, source 54f8a2a) and checks every
@@ -109,6 +112,7 @@ ap.add_argument("--hyp", default="", help="hypothesis, for the ledger")
 ap.add_argument("--ref_p", default=None)
 ap.add_argument("--ref_c", default=None)
 ap.add_argument("--volumes", action="store_true")
+ap.add_argument("--noprior", action="store_true", help="nojoint kinds only: within-contrast priors off (2x2 cell)")
 ap.add_argument("--smoke", action="store_true")
 ap.add_argument("--dry", action="store_true", help="build and check the command only (CPU), train nothing")
 args = ap.parse_args()
@@ -266,6 +270,7 @@ def metrics(block):
 ov = parse_overrides(args.ov)
 assert not (ov and args.kind.startswith("nojoint")), "an independent model has no coupling parameter"
 sym = parse_sym(args.sym)
+assert not args.noprior or (args.kind.startswith("nojoint") and not sym), "--noprior is for nojoint_p / nojoint_c only"
 if args.task == "t1t2tb":
     sym_applied = sym_for(sym, args.kind)
 else:
@@ -280,6 +285,8 @@ reg = load(registered(args.task, args.kind))
 reg_argv = drop_sets(strip(reg["argv"]), TASKS[args.task].get("reg_drop", {}).get(args.kind, ()))
 assert reg_argv == base, f"not the registered command of {registered(args.task, args.kind)}:\n{reg_argv}\n{base}"
 cyc = [a for a in base if a != "--save_volumes" or args.volumes] + sym_applied + ov
+if args.noprior:
+    cyc += list(C["NOPRIOR"])                                     # after the base, so these zeros win
 if args.seed != 42:
     cyc += ["--set", f"training.seed={args.seed}"]
 exp = f"tn_{args.task}_{args.name}"
@@ -291,7 +298,7 @@ else:
 if args.dry:
     assert not (TUNE / "claims" / exp).exists() and not (RES / f"{exp}.log").exists(), f"{exp} is taken"
     log(f"DRY {exp}: registered base {registered(args.task, args.kind)} matches; symmetric {sym_applied or 'none'}; "
-        f"overrides {ov or 'none'}\n{' '.join(cmd)}")
+        f"overrides {ov or 'none'}; no-prior {C['NOPRIOR'] if args.noprior else 'no'}\n{' '.join(cmd)}")
     sys.exit(0)
 (TUNE / "claims").mkdir(parents=True, exist_ok=True)
 (TUNE / "claims" / exp).mkdir()                                   # an existing name stops here
@@ -307,7 +314,8 @@ env = dict(os.environ, PYTHONNOUSERSITE="1", PYTHONPATH="", CUDA_DEVICE_ORDER="P
 with open(outs[0], "w") as lf:
     rc = subprocess.run(cmd, cwd=TR, env=env, stdout=lf, stderr=subprocess.STDOUT).returncode
 text = open(outs[0]).read()
-entry = dict(task=args.task, name=args.name, exp=exp, kind=args.kind, seed=args.seed, smoke=args.smoke,
+entry = dict(task=args.task, name=args.name, exp=exp, kind=args.kind, noprior=args.noprior, seed=args.seed,
+             smoke=args.smoke,
              stage=3 if args.task == "t1t2tb" else (2 if sym else 1), hypothesis=args.hyp, sym=sym_applied,
              sym_spec=sym, overrides=ov, gpu=vis, rc=rc,
              job=os.environ.get("MCGS_JOB_ID"), ok=False)
