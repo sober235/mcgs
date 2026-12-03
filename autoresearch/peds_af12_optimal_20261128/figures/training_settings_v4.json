@@ -1,0 +1,43 @@
+{
+  "run": "p6_f1_wfloor005",
+  "seed": 42,
+  "iterations": 8000,
+  "gaussians": 9600000,
+  "trainer": "arc/cycle.py in /data0/congcong/code/GS/mcgs_peds_wt (git HEAD 69e9525448b748a6d461140960d6f5c682a12868)",
+  "command": "arc/cycle.py --exp p6_f1_wfloor005 --iters 8000 --lambda_geo 0.10 --warmup 500 --max_radius 20 --kspace_high 2.2 --edge_tv --edge_tv_kappa_q 0.85 --edge_tv_wfloor 0.10 --tv_eps 0.04 --set gaussian.init_mode=head --set gaussian.init_scale_mode=3nn --set loss.edge_tv_kappa_source=zf --set gaussian.initial_num_points=3600000 --set loss.wav_name=db4 --set loss.wav_levels=1 --base_cfg configs/peds_af12_T1w_T2s.yaml --save_volumes --set loss.lambda_wav=0.10 --set loss.lambda_wav_plain=0.06 --set loss.lambda_wav_contrast=0.10 --set loss.lambda_geo_plain=0.03 --set loss.lambda_geo_contrast=0.10 --set gaussian.initial_num_points=9600000 --set loss.edge_tv_union_guide=true --set loss.edge_tv_union_kappa_scale=0.5 --set loss.lambda_ptv_plain=0.01 --set loss.lambda_ptv_contrast=0.02 --set loss.lambda_wav_plain=0.045 --set loss.lambda_wav_plain=0.03 --edge_tv_wfloor 0.05",
+  "command_note": "the registered gs_joint_p5 command (p5_ptvp001c002_i8000, worktree ledger autoresearch_peds.tsv) plus the kept changes of the tuning loop; the later --set of a key wins (T1w wavelet weight 0.045 -> 0.03); --gpu is the card gpu.py gave the job",
+  "changes_vs_gs_joint_p5": [
+    "--set",
+    "loss.lambda_wav_plain=0.045",
+    "--set",
+    "loss.lambda_wav_plain=0.03",
+    "--edge_tv_wfloor",
+    "0.05"
+  ],
+  "head_scores": {
+    "T1w": {
+      "head_psnr": 39.135895588663516,
+      "head_ssim": 0.9693545699119568,
+      "head_hfen": 0.07358096129768174
+    },
+    "T2s": {
+      "head_psnr": 34.3282415004237,
+      "head_ssim": 0.9115877151489258,
+      "head_hfen": 0.17577472658635193
+    }
+  },
+  "head_margins_over_best_other_arm": {
+    "T1w": {
+      "head_psnr": 0.14306424560983544,
+      "head_ssim": 0.0006930828094482422,
+      "head_hfen": -0.005705548842971364
+    },
+    "T2s": {
+      "head_psnr": 0.15365708524521438,
+      "head_ssim": 0.006371557712554932,
+      "head_hfen": 0.009696482125581524
+    }
+  },
+  "margins_note": "the topic's scripts/score_candidate.py: this run minus the best value any other arm reaches in logs/rescore.json (every GS-single run counted, joint GS arms excluded); positive = MC-GS better",
+  "ledger": "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/mcgs_peds_af12_tune_20261130/experiments.jsonl"
+}

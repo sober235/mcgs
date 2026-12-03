@@ -46,7 +46,9 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
+import sys
 from pathlib import Path
 
 ap = argparse.ArgumentParser()
@@ -84,6 +86,15 @@ ap.add_argument("--note", default="", help="free text for MANIFEST.json (who ask
 ap.add_argument("--sag_mask_rot", type=int, default=1, choices=[0, 1, 2, 3],
                 help="quarter turns of the sampling-mask cell of the sagittal rows (user 2026-11-11: 1)")
 ap.add_argument("--tag", default="", help="suffix of the output file name")
+ap.add_argument("--mcgs_run", help="MC-GS column from a run of the tuning worktree (results_arc/<RUN>_volumes.npz, "
+                "keys recT1 / recFL) instead of the registered gs_joint_p5, e.g. p6_f1_wfloor005 (tuning loop of "
+                "2026-12-02). Its panel numbers are not in the topic's record; they are checked with --mcgs_expect")
+ap.add_argument("--mcgs_base_run", default="p5_ptvp001c002_i8000",
+                help="the run whose npz must equal the registered gs_joint_p5 files (proves the npz key mapping)")
+ap.add_argument("--mcgs_expect", nargs="*", default=[], metavar="PLANE:IDX:CONTRAST:PSNR",
+                help="PSNR of the MC-GS column from an independent source (tuning ledger / viz_keeper.py), "
+                     "checked to the number of decimals given")
+ap.add_argument("--mcgs_title", default="", help="MC-GS description at the end of the title (default: the stage-5 text)")
 args = ap.parse_args()
 
 import h5py  # noqa: E402
@@ -105,6 +116,8 @@ R = Path("/data0/congcong/code/GS/Results_20260908/Peds_TSC_MTP_AF12_retro")
 CONTRASTS = ("T1w", "T2s")
 SHOW = {"T1w": "T1w", "T2s": "T2*"}
 MCGS_KEY = "gs_joint_p5"
+W_ARC = Path("/data0/congcong/code/GS/mcgs_peds_wt/results_arc")   # tuning worktree (read-only here)
+NPZ_KEY = {"T1w": "recT1", "T2s": "recFL"}                         # the trainer names the second contrast FL
 SINGLE_KEY = {"T1w": "gs_single_p3f", "T2s": "gs_single_ar"}
 MC = "MC-GS"
 PLANES = [(2, "Transverse"), (0, "Coronal"), (1, "Sagittal")]      # display order; this topic's axes
@@ -184,7 +197,15 @@ def arms(c):
             ("inr", "3D-INR", R / f"recon/inr_{c}_complex.npy"),
             ("mcinr", "MC-INR", R / f"recon/mcinr_{c}_complex.npy"),
             (SINGLE_KEY[c], "GS-single", R / f"recon/{SINGLE_KEY[c]}_{c}_mag.npy"),
+            (args.mcgs_run, MC, W_ARC / f"{args.mcgs_run}_volumes.npz") if args.mcgs_run else
             (MCGS_KEY, MC, R / f"recon/{MCGS_KEY}_{c}_mag.npy")]
+
+
+def load_mag(p, c):
+    if p.suffix == ".npz":
+        with np.load(p) as z:
+            return np.abs(z[NPZ_KEY[c]]).astype(np.float32)
+    return np.abs(np.load(p)).astype(np.float32)
 
 
 ARMS = {c: arms(c) for c in CONTRASTS}
@@ -193,8 +214,17 @@ assert LABELS == [lab for _, lab, _ in ARMS["T2s"]] and LABELS[-1] == MC
 KEY = {c: {lab: key for key, lab, _ in ARMS[c]} for c in CONTRASTS}
 gt, gmax, head, vol = {}, {}, {}, {c: {} for c in CONTRASTS}
 record = dict(topic=str(R), format="plain-scan / enhanced record format (zoom rows, single bars) in the optimal look",
-              mcgs_key=MCGS_KEY, single_key=SINGLE_KEY, slices=dict(zip(("transverse", "coronal", "sagittal"), slices)),
+              mcgs_key=args.mcgs_run or MCGS_KEY, single_key=SINGLE_KEY,
+              slices=dict(zip(("transverse", "coronal", "sagittal"), slices)),
               volumes={c: {} for c in CONTRASTS}, gt_sha256={}, rows=[])
+if args.mcgs_run:      # the npz key mapping: the registered gs_joint_p5 files are the base run's npz volumes
+    record["mcgs_mapping_check"] = {}
+    for c in CONTRASTS:
+        reg = np.abs(np.load(R / f"recon/{MCGS_KEY}_{c}_mag.npy")).astype(np.float32)
+        d = float(np.abs(reg - load_mag(W_ARC / f"{args.mcgs_base_run}_volumes.npz", c)).max())
+        assert d == 0.0, f"{c}: {args.mcgs_base_run} {NPZ_KEY[c]} differs from the registered {MCGS_KEY} by {d}"
+        record["mcgs_mapping_check"][c] = dict(base_run=args.mcgs_base_run, npz_key=NPZ_KEY[c], max_abs_diff=d)
+    log(f"npz key mapping checked: {args.mcgs_base_run} recT1 / recFL == registered {MCGS_KEY} T1w / T2s (max |diff| 0)")
 for c in CONTRASTS:
     g = R / f"recon/gt_{c}_complex.npy"
     gt[c] = np.abs(np.load(g)).astype(np.float32)
@@ -203,7 +233,7 @@ for c in CONTRASTS:
     record["gt_sha256"][c] = sha(g)
     for key, lab, p in ARMS[c]:
         assert p.exists(), f"missing volume {p}"
-        vol[c][lab] = np.abs(np.load(p)).astype(np.float32)
+        vol[c][lab] = load_mag(p, c)
         assert vol[c][lab].shape == gt[c].shape, (c, lab, vol[c][lab].shape)
         record["volumes"][c][lab] = dict(key=key, path=str(p), sha256=sha(p))
 SHAPE = gt["T1w"].shape
@@ -260,6 +290,8 @@ for (axis, pname), idx in zip(PLANES, slices):
         e = M[c].get((pname.lower(), idx))
         assert e is not None, f"{pname} {idx} {c}: not in the topic's per-slice record"
         for lab in LABELS[1:]:                       # ZF is not in the record
+            if lab == MC and args.mcgs_run:          # a tuning run is not in the record: --mcgs_expect checks it
+                continue
             for m in ("psnr", "ssim"):
                 ref = (e.get(m) or {}).get(KEY[c][lab])
                 if ref is None:
@@ -278,6 +310,17 @@ for (axis, pname), idx in zip(PLANES, slices):
                          med=float(np.median(g2[m2]))))
 log(f"{checked} panel numbers match logs/find_slice_all_first_*.json (max |diff| PSNR {maxdiff['psnr']:.2e} dB, SSIM {maxdiff['ssim']:.2e})")
 record["check"] = dict(n_compared=checked, max_abs_diff=maxdiff, tolerance=TOL)
+if args.mcgs_run:
+    record["mcgs_expect_check"] = []
+    for s in args.mcgs_expect:
+        pl, ix, c, val = s.split(":")
+        r = [r for r in rows if r["pname"].lower() == pl.lower() and r["idx"] == int(ix) and r["c"] == c]
+        assert len(r) == 1, f"--mcgs_expect {s}: no such drawn row"
+        got, nd = r[0]["num"][MC]["psnr"], len(val.split(".")[1]) if "." in val else 0
+        assert abs(got - float(val)) <= 0.5 * 10 ** -nd + 1e-9, f"--mcgs_expect {s}: drawn {got}"
+        record["mcgs_expect_check"].append(dict(expect=s, drawn=got))
+        log(f"MC-GS {pl} {ix} {c}: drawn {got:.6f} dB matches the independent value {val}")
+    assert args.mcgs_expect, "--mcgs_run needs at least one --mcgs_expect value"
 
 for c in CONTRASTS:      # house grey windows: slice P99.9; the sagittal row at the other planes' in-head median level
     other = [r["med"] / r["vmax"] for r in rows if r["c"] == c and r["axis"] != 1]
@@ -394,10 +437,12 @@ fw = ncol * pw + (ncol - 1) * gap + cbpad + cbw + cbroom
 
 t_, c_, s_ = slices
 TITLE = (f"{args.role}: T1w + T2*, acceleration factor {AF:.0f}   --   Transverse {t_} / Coronal {c_} / Sagittal {s_}"
-         + (f" ({args.what})" if args.what else "") + f"   --   MC-GS = {MCGS_KEY} (stage 5: phase TV, 8000 it.)")
+         + (f" ({args.what})" if args.what else "")
+         + f"   --   MC-GS = {args.mcgs_title or MCGS_KEY + ' (stage 5: phase TV, 8000 it.)'}")
 win = "slice P99.9" + (f" / {args.brightness:g}" if args.brightness != 1 else "")
-CAP = ["head-masked slice PSNR / SSIM (7x7 window) / NMSE in each panel = computed from the topic's registered volumes, "
-       "the best of each row in bold" + ("; text placed in a panel corner clear of the outlined box" if args.text_corner == "auto" else ""),
+CAP = ["head-masked slice PSNR / SSIM (7x7 window) / NMSE in each panel = computed from the topic's registered volumes"
+       + (f" (MC-GS: tuning run {args.mcgs_run}, seed 42, not a registered arm)" if args.mcgs_run else "")
+       + ", the best of each row in bold" + ("; text placed in a panel corner clear of the outlined box" if args.text_corner == "auto" else ""),
        f"error |recon - GT| / max(GT), {args.err_cmap} [0, {args.err_vmax:g}], inside the head only",
        "row under each image row: left = the magnified box of the image, right = the same box of the error map; "
        "GT column: GT box | sampling mask in that plane (k-space"
@@ -648,10 +693,16 @@ if args.out_dir:
                mcgs_first_on_every_row_and_metric=record["mcgs_first_on_every_row_and_metric"],
                volumes="every column's file and SHA-256: record_" + stem + ".json",
                caveats="one subject; MC-GS and the GS-single arms were tuned on this subject against its reference; the "
-                       "reference is GRAPPA-completed 2x data; the T1w leads are hundredths of a dB",
+                       "reference is GRAPPA-completed 2x data; the T1w leads are hundredths of a dB"
+                       + (f"; MC-GS = tuning run {args.mcgs_run} (seed 42), not a registered arm of the topic: its "
+                          "settings were chosen on this subject's T1w head PSNR and differ per contrast, and GS-single "
+                          "was not re-run with the same settings, so the lead over GS-single is tuned MC-GS against the "
+                          "registered arms, not evidence for joint modelling" if args.mcgs_run else ""),
                regenerate="gpu.py run --cpu -- @python autoresearch/peds_af12_optimal_20261128/fig_peds_optimal.py "
-                          f"--slices {t_} {c_} {s_} --box_center {cen[0]} {cen[1]} {cen[2]} --err_vmax {args.err_vmax:g} "
-                          "--out_dir <new folder>",
+                          + (shlex.join([("<new folder>" if sys.argv[i - 1] == "--out_dir" else x)
+                                         for i, x in enumerate(sys.argv[1:], 1)]) if args.mcgs_run else
+                             f"--slices {t_} {c_} {s_} --box_center {cen[0]} {cen[1]} {cen[2]} --err_vmax {args.err_vmax:g} "
+                             "--out_dir <new folder>"),
                files=files)
     (dest_hi / "MANIFEST.json").write_text(json.dumps(man, indent=2))
     shutil.copyfile(dest_hi / "MANIFEST.json", art / "MANIFEST.json")

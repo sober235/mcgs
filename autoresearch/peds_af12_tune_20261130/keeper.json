@@ -1,0 +1,11 @@
+{
+ "args": [
+  "--set",
+  "loss.lambda_wav_plain=0.045",
+  "--set",
+  "loss.lambda_wav_plain=0.03",
+  "--edge_tv_wfloor",
+  "0.05"
+ ],
+ "note": "best kept candidate of stage final decision: f1_wfloor005 (T1w +0.0299 dB over w2_wavT1_003); written by next_batch.py"
+}

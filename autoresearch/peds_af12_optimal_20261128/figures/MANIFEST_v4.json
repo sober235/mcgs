@@ -1,0 +1,138 @@
+{
+  "what": "pediatric TSC T1w + T2* AF12 (Peds_TSC_MTP_AF12_retro): planes transverse 46 / coronal 166 / sagittal 174 in the optimal-result look (inferno [0, 0.08], zoom-box arrows at the nodules, the same in all panels)",
+  "note": "user 2026-12-02 21:19 PST: header row font kept, 600-dpi PDF on the server, recorded as the stage-optimal result for children",
+  "columns": [
+    "GT",
+    "ZF",
+    "CG-SENSE",
+    "CS-SENSE",
+    "Joint SENSE",
+    "L1-SPIRiT",
+    "ZS-SSDU",
+    "3D-DIP",
+    "3D-INR",
+    "MC-INR",
+    "GS-single",
+    "MC-GS"
+  ],
+  "zoom_box": {
+    "centre_ro_pe_spe": [
+      157,
+      171,
+      46
+    ],
+    "extent_voxels": [
+      48,
+      48,
+      24
+    ],
+    "extent_mm": [
+      33.599999999999994,
+      33.599999999999994,
+      32.400000000000006
+    ]
+  },
+  "gt_sha256": {
+    "T1w": "72d8d19a519ee7347d484e4538a6c248f3e8160d4af73b0481a7cc7c93a2795f",
+    "T2s": "db1bb3f50f4516ff095b161c2867c6ed59599d17d47b57523f55dd6032aa3343"
+  },
+  "per_row": {
+    "Transverse 46 T1w": {
+      "mcgs_psnr": 39.925,
+      "lead_psnr": 0.163,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Transverse 46 T2s": {
+      "mcgs_psnr": 34.78,
+      "lead_psnr": 0.261,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Coronal 166 T1w": {
+      "mcgs_psnr": 39.626,
+      "lead_psnr": 0.142,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Coronal 166 T2s": {
+      "mcgs_psnr": 33.952,
+      "lead_psnr": 0.066,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Sagittal 174 T1w": {
+      "mcgs_psnr": 39.366,
+      "lead_psnr": 0.065,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    },
+    "Sagittal 174 T2s": {
+      "mcgs_psnr": 34.066,
+      "lead_psnr": 0.185,
+      "vs": "GS-single",
+      "mcgs_rank": {
+        "psnr": 1,
+        "ssim": 1,
+        "nmse": 1
+      }
+    }
+  },
+  "mcgs_first_on_every_row_and_metric": true,
+  "volumes": "every column's file and SHA-256: record_peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow_tuned_f1.json",
+  "caveats": "one subject; MC-GS and the GS-single arms were tuned on this subject against its reference; the reference is GRAPPA-completed 2x data; the T1w leads are hundredths of a dB; MC-GS = tuning run p6_f1_wfloor005 (seed 42), not a registered arm of the topic: its settings were chosen on this subject's T1w head PSNR and differ per contrast, and GS-single was not re-run with the same settings, so the lead over GS-single is tuned MC-GS against the registered arms, not evidence for joint modelling",
+  "regenerate": "gpu.py run --cpu -- @python autoresearch/peds_af12_optimal_20261128/fig_peds_optimal.py --slices 46 166 174 --what 'three planes through the same ventricular-wall nodule, consistent with a subependymal nodule' --mcgs_run p6_f1_wfloor005 --mcgs_expect transverse:46:T1w:39.925476 coronal:166:T1w:39.625748 sagittal:174:T1w:39.365887 sagittal:174:T2s:34.0663 --mcgs_title 'gs_joint_p5 tuned (T1w wavelet 0.03, TV floor 0.05)' --tag _tuned_f1 --out_dir '<new folder>' --note 'user 2026-12-02 21:19 PST: header row font kept, 600-dpi PDF on the server, recorded as the stage-optimal result for children'",
+  "files": {
+    "fig_peds_optimal.py": {
+      "bytes": 43373,
+      "sha256": "067378b958c67a3d74adf72c9ded685bf78e227a3120e22de600c03d052bb21a"
+    },
+    "peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow_tuned_f1_600dpi.pdf": {
+      "bytes": 7642544,
+      "sha256": "0598f488b38585207dc85484aba5acd4fe1b0c9238037004009fbbf8b84d5f58",
+      "image_dpi": 600,
+      "text": "vector (TrueType embedded)"
+    },
+    "peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow_tuned_f1_600dpi.png": {
+      "bytes": 12202924,
+      "sha256": "6a0043c3fa5ef1f87d960139581fb050a41f2bc5c10e039cc9d1f691cd1dc511",
+      "px": [
+        19569,
+        13011
+      ],
+      "dpi": 600
+    },
+    "peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow_tuned_f1_data.npz": {
+      "bytes": 14127219,
+      "sha256": "24d6e5dbe090574246d16cd4b6cf6b1c1089d1d46cde2fafc3c0b3172345ef64"
+    },
+    "peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow_tuned_f1_preview.jpg": {
+      "bytes": 1326750,
+      "sha256": "5425548e24f56169e85bb5bc73b79f642e6feff17fd99029db69a45fe938c795"
+    },
+    "record_peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow_tuned_f1.json": {
+      "bytes": 25108,
+      "sha256": "bdf160d68278181e521fee62040680271eb8b952aaafc9be119938e2bdf18d33"
+    }
+  }
+}

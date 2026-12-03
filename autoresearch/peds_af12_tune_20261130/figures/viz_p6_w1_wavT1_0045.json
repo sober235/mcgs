@@ -1,0 +1,17 @@
+{
+ "Transverse 46 | Reference (GT)": null,
+ "Transverse 46 | GS-single (registered)": 39.76197581040281,
+ "Transverse 46 | GS-single run n96 i6000": 39.772770831049186,
+ "Transverse 46 | MC-GS control": 39.81416090289772,
+ "Transverse 46 | MC-GS candidate": 39.882280668265466,
+ "Coronal 166 | Reference (GT)": null,
+ "Coronal 166 | GS-single (registered)": 39.48328555699297,
+ "Coronal 166 | GS-single run n96 i6000": 39.48681230354585,
+ "Coronal 166 | MC-GS control": 39.481373341726886,
+ "Coronal 166 | MC-GS candidate": 39.567849973347364,
+ "Sagittal 174 | Reference (GT)": null,
+ "Sagittal 174 | GS-single (registered)": 39.30069298389141,
+ "Sagittal 174 | GS-single run n96 i6000": 39.31172272564082,
+ "Sagittal 174 | MC-GS control": 39.30791857648309,
+ "Sagittal 174 | MC-GS candidate": 39.354535389589344
+}

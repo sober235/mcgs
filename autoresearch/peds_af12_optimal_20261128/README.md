@@ -4,9 +4,14 @@ User, 2026-11-28 (session "Children"): the pediatric data had a paper figure (le
 "optimal result of the stage" edition like the plain-scan / enhanced, different-mask and acceleration studies.
 This folder holds that edition. Nothing was retrained; only the figure is new.
 
-## RECORD (user, 2026-11-30 05:56 PST)
+## CURRENT RECORD (user, 2026-12-02 about 21:20 PST): version 4 = tuned MC-GS, planes 46 / 166 / 174
 
-**Version 2 is the optimal result for the children's data** (user: "Record v2 as the optimal solution for children.
+See the last section, "RECORD since 2026-12-02". Version 2 below was the record from 2026-11-30 05:56 PST until then;
+it is kept unchanged on the server (`v2_lesion_arrows_46_149_171/`, its RECORD.md in `previous_record_v2/`).
+
+## Former record (user, 2026-11-30 05:56 PST)
+
+**Version 2 was the optimal result for the children's data** (user: "Record v2 as the optimal solution for children.
 Then the corresponding original data and the 600 dpi pdf are saved to this GPU server.").
 
 - Figure to show: `figures/peds_af12_optimal_46_149_171_T1w_T2s_lesionarrow.png` (200 dpi, local, ignored by git).
@@ -148,3 +153,52 @@ are my visual reading of the reference, not a radiologist's.
   `v2_lesion_arrows_46_149_171/` (current) and `v1_lesion_46_149_171/`, each with the 600-dpi PNG, the PDF (vector
   text, panels at 600 dpi), `..._data.npz` (every drawn slice), the record JSON and the script as run. 200-dpi viewing
   PNGs are in the local `figures/` folder (ignored by git).
+
+## Tuned MC-GS in the version-3 layout (2026-12-02 19:56 PST, user: look at the figure after the tuning loop)
+
+- `figures/peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow_tuned_f1.png` (200 dpi, git-ignored, sha256 cd0eefb9...),
+  preview jpg and record JSON beside it. Same planes, box, arrows and arms as version 3; only the MC-GS column is the
+  final keeper of the tuning loop (`autoresearch/peds_af12_tune_20261130`, run `p6_f1_wfloor005`, seed 42: gs_joint_p5
+  + T1w wavelet 0.03 + edge-TV floor 0.05). Not a record; versions 2 / 3 and the server's RECORD.md are unchanged.
+- New options of `fig_peds_optimal.py`: `--mcgs_run` (MC-GS volume from `results_arc/<RUN>_volumes.npz`, keys recT1 /
+  recFL; the script first proves the mapping: the base run's npz equals the registered gs_joint_p5 files, max |diff| 0),
+  `--mcgs_expect` (MC-GS PSNR checked against the tuning ledger / viz_keeper.py), `--mcgs_title`. The other ten columns
+  are still checked against the topic's per-slice record (99 numbers, max |diff| 0).
+- MC-GS first on PSNR, SSIM and NMSE in all six rows. PSNR lead over the best other drawn arm (GS-single in every
+  row), tuned (version 3): T1w transverse 46 +0.163 (+0.051), coronal 166 +0.142 (+0.006), sagittal 174 +0.065
+  (+0.001); T2* +0.261 (+0.220), +0.066 (+0.078), +0.185 (+0.168) dB. Sagittal 174 T1w against every GS-single run of
+  the topic (also the not-drawn `run:p5_single_T1w_n96_i6000`): +0.054 dB (version 3: -0.010).
+- Run: `... fig_peds_optimal.py --slices 46 166 174 --what "three planes through the same ventricular-wall nodule,
+  consistent with a subependymal nodule" --mcgs_run p6_f1_wfloor005 --mcgs_expect transverse:46:T1w:39.925476
+  coronal:166:T1w:39.625748 sagittal:174:T1w:39.365887 sagittal:174:T2s:34.0663 --mcgs_title "gs_joint_p5 tuned (T1w
+  wavelet 0.03, TV floor 0.05)" --tag _tuned_f1`.
+
+## RECORD since 2026-12-02 (version 4 = tuned MC-GS)
+
+User, 2026-12-02 about 21:20 PST, after viewing the tuned figure: "OK, please keep the font of the "Comparison
+Method" row on the top of the result chart. Then it was converted to a 600 dpi PDF and saved on the server of the
+GPU. Then it was recorded as the phased optimal "for children" experiment."
+
+- Header row: unchanged (same script and settings; the 200-dpi viewing PNG of the 600-dpi run is byte-identical to the
+  one the user viewed, sha256 cd0eefb9...; in the PDF the method names are DejaVu Sans, 22 pt, the fonts embedded).
+- Figure to show: `figures/peds_af12_optimal_46_166_174_T1w_T2s_lesionarrow_tuned_f1.png` (200 dpi, git-ignored).
+- Server: `.../codex_artifacts/mcgs_peds_af12_optimal_20261128/`
+  - `RECORD.md` (sha256 b6d18cf2..., copy `figures/RECORD_server.md`) and the fixed names
+    `peds_af12_optimal_600dpi.pdf` / `.png` = byte copies of version 4;
+  - `v4_tuned_f1_46_166_174/` = the record: 600-dpi PDF (7.3 MiB, text as vectors, DejaVu Sans / DejaVu Sans Bold
+    embedded, 218 panels at 600 ppi), 600-dpi PNG (19569 x 13011), drawn slices, record JSON, script as run
+    (`figures/MANIFEST_v4.json`); `recon_data/` = `p6_f1_wfloor005_volumes.npz` (tuned MC-GS, both contrasts, 639 MiB)
+    and `training_settings.json` (trainer command, changes, head scores; copy `figures/training_settings_v4.json`);
+    the other 23 volumes (reference, ten other methods x 2 contrasts, mask) are those of `v2_lesion_arrows_46_149_171/recon_data/`,
+    checked equal to the SHA-256 of the new figure's record JSON (`figures/MANIFEST_recon_data_v4.json`);
+  - `previous_record_v2/` = the former RECORD.md and fixed-name files, moved after checking that the fixed-name files
+    were byte copies of `v2_lesion_arrows_46_149_171/` (nothing deleted).
+- Scripts: `fig_peds_optimal.py --out_dir` (MANIFEST now records the full command and the tuning caveat when
+  `--mcgs_run` is set), `promote_record.py` (makes an edition the record, keeps the former one),
+  `fix_record_settings.py` (one correction: the score margins in `training_settings.json` are over the best OTHER arm,
+  not over gs_joint_p5; key renamed, values unchanged).
+- MC-GS first on PSNR, SSIM and NMSE in all six rows; PSNR lead over GS-single: T1w +0.163 / +0.142 / +0.065, T2*
+  +0.261 / +0.066 / +0.185 dB (transverse 46 / coronal 166 / sagittal 174).
+- Caveat that goes with the record: MC-GS is a tuning run chosen on this subject's T1w head PSNR with per-contrast
+  settings, and GS-single was not re-run with the same settings, so the lead is tuned MC-GS against the registered
+  arms, not evidence for joint modelling; one subject, no reader study.
