@@ -175,3 +175,52 @@ gpu.py run --cpu -- @python autoresearch/diffmask_af16_masks_20261111/fig_masks_
     --brightness 1 --role "Sampling-mask generalization" --save_data --tag _article_boxsel_zoomarrow_maxerr_inbrain \
     --png_dpi 600 --pdf --pdf_dpi 600 --out_dir <new folder>
 ```
+
+## Optimal result replaced: zoom box at the largest error, no text above the method names (user, 2026-12-03, local clock PST)
+
+The user looked at the figure above and asked: "Select the map with the largest 'error map' for the zoom-in view"
+(2026-12-03 about 00:00 PST). After seeing the redrawn candidate: "OK, delete the top text above the row of comparison
+methods in this figure, and only keep the text of the different methods. Then it is recorded as the optimal result for
+the diff mask at this stage" (2026-12-03 about 00:12 PST).
+
+- Figure: `t1flair_v3_af16_masks_record_format_tra205_box48_article_boxmaxerr_zoomarrow_maxerr_inbrain_nocap_600dpi.{pdf,png}`
+  (PNG 19569 x 18832 px, sha256 `c6820099aacd…`; PDF `f097af03d5bf…`).
+- What changed:
+  1. The zoom boxes (`--box_rule maxerr --box_inner 16`): one 48-voxel box per sampling mask (the same for T1 and
+     FLAIR, as before), now where the error is largest: box mean of the median error map of the ten reconstructions
+     (every method but ZF, the same set as the GT-panel arrow), T1 + FLAIR summed; the whole box at least 16 voxels
+     inside the outline of the filled head mask, so that it stays off scalp and skull. Boxes (J, K): vd-Poisson
+     (159, 59), uniform density (164, 67), pseudo-radial (156, 56); before (147, 69) / (167, 75) / (163, 58).
+     The box-mean median error there is 0.030 / 0.041 / 0.045 (T1 + FLAIR), against a median of 0.023 / 0.031 / 0.030
+     over all allowed box positions. In every one of the six new boxes MC-GS still has the lowest box-mean error
+     (1.6 % to 14.4 % below the best other method).
+  2. No text above the row of method names (`--no_caption`): title and caption lines are in
+     `..._nocap_600dpi_caption.txt` beside the figure (and in the record JSON).
+- Unchanged: slice 205, every panel number (MC-GS first on PSNR, SSIM and NMSE in all six rows, 18 of 18), the arrow
+  rule (`--arrow_mode own --arrow_inner 28 --arrow_margin 8 --arrow_on zoom`), inferno [0, 0.1], the grey and error bars.
+  Boxes and arrows are chosen against GT, for display only.
+- The script's defaults keep the earlier figures reproducible (`--box_rule lead`, caption shown).
+
+GPU server: `codex_artifacts/mcgs_diffmask_masks_article_tra205_20261122/optimal_boxmaxerr_nocap_20261203/` (new
+subfolder; `optimal_boxsel_zoomarrow_maxerr_inbrain/` and `optimal_boxsel_zoomarrow/` stay, superseded). Reconstructed
+data: `recon_data/` of the same folder, unchanged; all 66 volumes of the figure and both GT volumes are in its
+`DATA_MANIFEST.json` by sha256 (checked 2026-12-03 00:24 PST).
+
+| file | content | sha256 (first 12) |
+|---|---|---|
+| `..._nocap_600dpi.pdf` | THE FIGURE: vector text and line work, image panels embedded at 600 dpi | f097af03d5bf |
+| `..._nocap_600dpi.png` | 600-dpi raster, 19569 x 18832 px | c6820099aacd |
+| `..._nocap_600dpi_data.npz` | every slice the figure draws | b0506f2798c2 |
+| `..._nocap_600dpi_caption.txt` | the title and caption taken out of the figure | defcd4a5a475 |
+| record JSON, `MANIFEST.json`, preview, script | box scores, per-panel arrow points, numbers; all seven manifest entries re-hashed, no mismatch | |
+
+```sh
+gpu.py run --cpu -- @python autoresearch/diffmask_af16_masks_20261111/fig_masks_record_format.py --tra 205 --box 48 \
+    --box_select --box_rule maxerr --box_inner 16 --what "" --err_cmap inferno --arrow --arrow_mode own --arrow_inner 28 \
+    --arrow_margin 8 --arrow_on zoom --brightness 1 --role "Sampling-mask generalization" --no_caption --save_data \
+    --tag _article_boxmaxerr_zoomarrow_maxerr_inbrain_nocap --png_dpi 600 --pdf --pdf_dpi 600 --out_dir <new folder>
+```
+
+The statistics of the different-mask study (test set, 6 scans, 4 persons) belong to the generalization tests of the
+paper (user, 2026-12-02); they are in `../diffmask_testset_20261122/` (candidate formal figure
+`masks_all_fig10_table_mean_sd`, not yet designated).

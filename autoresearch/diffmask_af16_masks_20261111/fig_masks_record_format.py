@@ -98,6 +98,19 @@ ap.add_argument("--box_select", action="store_true",
 ap.add_argument("--box_centres", type=int, nargs=6, default=None, metavar="V",
                 help="one zoom box per sampling pattern, given: J K of vd-Poisson, uniform density, pseudo-radial")
 ap.add_argument("--head_frac", type=float, default=0.95)
+ap.add_argument("--box_rule", choices=["lead", "maxerr"], default="lead",
+                help="with --box_select: lead = the find_zoom_box.py criterion above (MC-GS furthest below the best other "
+                     "method); maxerr (user, 2026-12-02: 'Select the map with the largest error map for the zoom-in view') = "
+                     "the box with the largest error: box mean of the median error map of the ten reconstructions (all "
+                     "methods but ZF, as for the GT-panel arrow), summed over T1 and FLAIR; the whole box at least "
+                     "--box_inner voxels inside the outline of the filled head mask")
+ap.add_argument("--no_caption", action="store_true",
+                help="no text above the row of method names (user, 2026-12-03: 'delete the top text above the row of comparison "
+                     "methods in this figure, and only keep the text of the different methods'): the title and the caption lines "
+                     "go to <stem>_caption.txt instead")
+ap.add_argument("--box_inner", type=int, default=0,
+                help="--box_rule maxerr: keep the box off the scalp and skull (the whole box this many voxels inside the "
+                     "head outline); 0 = the --head_frac rule")
 args = ap.parse_args()
 
 import h5py  # noqa: E402
@@ -250,29 +263,46 @@ if args.box_centres:
 if args.box_select:
     # find_zoom_box.py on this slice: per method the box mean of the figure's error map; score = (lowest box mean
     # among the ten other columns) - (MC-GS box mean), summed over T1 and FLAIR; only boxes inside the head count
-    record["box_select"] = dict(criterion="find_zoom_box.py (t1flair_af_record_fig_20261120): MC-GS box-mean error furthest "
-                                          "below the best other column, T1 + FLAIR", head_frac=args.head_frac, rows=[])
-    log(f"\nbox selection on transverse {args.tra}, {args.box}-voxel box, per sampling pattern (T1 + FLAIR):")
+    record["box_select"] = dict(criterion=("find_zoom_box.py (t1flair_af_record_fig_20261120): MC-GS box-mean error furthest "
+                                           "below the best other column, T1 + FLAIR") if args.box_rule == "lead" else
+                                          ("largest error: box mean of the median error map of the ten reconstructions (all "
+                                           "methods but ZF), T1 + FLAIR"),
+                                box_rule=args.box_rule, head_frac=args.head_frac, box_inner=args.box_inner, rows=[])
+    log(f"\nbox selection ({args.box_rule}) on transverse {args.tra}, {args.box}-voxel box, per sampling pattern (T1 + FLAIR):")
     for name, _ in TOPICS:
         score, ok, bmean = 0.0, None, {}
         for c in CONTRASTS:
             m = HEAD[c][args.tra]
             g = GT[c][args.tra].astype(np.float64)
-            bmean[c] = {lab: uniform_filter(np.abs(SL[(name, c)][lab][args.tra] - g) / GMAX[c] * m, size=args.box, mode="constant")
-                        for lab in LABELS}
-            valid = uniform_filter(m.astype(np.float32), size=args.box, mode="constant") >= args.head_frac
+            err = {lab: np.abs(SL[(name, c)][lab][args.tra] - g) / GMAX[c] * m for lab in LABELS}
+            bmean[c] = {lab: uniform_filter(err[lab], size=args.box, mode="constant") for lab in LABELS}
+            if args.box_rule == "maxerr" and args.box_inner > 0:
+                inn = binary_erosion(binary_fill_holes(m), iterations=args.box_inner).astype(np.float32)
+                valid = uniform_filter(inn, size=args.box, mode="constant") >= 1 - 1e-6
+            else:
+                valid = uniform_filter(m.astype(np.float32), size=args.box, mode="constant") >= args.head_frac
             valid[:hw] = valid[-hw:] = False
             valid[:, :hw] = valid[:, -hw:] = False
             ok = valid if ok is None else ok & valid
-            score = score + np.minimum.reduce([bmean[c][lab] for lab in LABELS if lab != MC]) - bmean[c][MC]
-        assert ok.any(), f"{name}: no {args.box}-voxel box with {args.head_frac:g} of its pixels in the head"
+            if args.box_rule == "maxerr":
+                score = score + uniform_filter(np.median([err[lab] for lab in LABELS if lab != "ZF"], axis=0),
+                                               size=args.box, mode="constant")
+            else:
+                score = score + np.minimum.reduce([bmean[c][lab] for lab in LABELS if lab != MC]) - bmean[c][MC]
+        assert ok.any(), (f"{name}: no {args.box}-voxel box " + (f"{args.box_inner} voxels inside the head outline"
+                          if args.box_rule == "maxerr" and args.box_inner > 0 else f"with {args.head_frac:g} of its pixels in the head"))
         pos = tuple(int(v) for v in np.unravel_index(np.argmax(np.where(ok, score, -np.inf)), score.shape))
         CENTRES[name] = pos
+        if args.box_rule == "maxerr":
+            sc_ok = np.where(ok, score, np.nan)
+            log(f"  {name:<16} score (T1 + FLAIR box-mean median error) at the chosen box {float(score[pos]):.5f}; over all "
+                f"allowed boxes: median {float(np.nanmedian(sc_ok)):.5f}, lowest {float(np.nanmin(sc_ok)):.5f}; allowed boxes {int(ok.sum())}")
         for c in CONTRASTS:
             means = {lab: float(bmean[c][lab][pos]) for lab in LABELS}
             best = min((lab for lab in LABELS if lab != MC), key=means.get)
             record["box_select"]["rows"].append(dict(pattern=name, contrast=c, centre_JK=list(pos), box_mean_error=means,
-                                                     best_other=best, mcgs_over_best_other=means[MC] / means[best]))
+                                                     best_other=best, mcgs_over_best_other=means[MC] / means[best],
+                                                     score_at_box=float(score[pos]), allowed_boxes=int(ok.sum())))
             log(f"  {name:<16} {c:<5} centre (J, K) = {pos}  MC-GS {means[MC]:.5f}  best other {best} {means[best]:.5f} "
                 f"({100 * (1 - means[MC] / means[best]):+.1f}% lower)")
 PER_PATTERN = len(set(CENTRES.values())) > 1
@@ -285,8 +315,9 @@ for name, _ in TOPICS:
     rr, cc = np.nonzero(D(BMS[name]))
     ZOOMS[name] = dict(x0=int(cc.min()), y0=int(rr.min()), w=int(cc.max() - cc.min() + 1), h=int(rr.max() - rr.min() + 1))
 record["zoom_box"] = dict(edge_voxels=args.box, per_pattern_centres_JK={n: list(v) for n, v in CENTRES.items()},
-                          note=("chosen with the find_zoom_box.py criterion against GT, for display only" if args.box_select
-                                else "given" if args.box_centres else "one box for all rows"))
+                          note=(("chosen with the find_zoom_box.py criterion against GT, for display only" if args.box_rule == "lead"
+                                 else "chosen where the error is largest (median of the ten reconstructions), against GT, for display only")
+                                if args.box_select else "given" if args.box_centres else "one box for all rows"))
 BM, ZOOM = BMS[TOPICS[0][0]], ZOOMS[TOPICS[0][0]]        # geometry (every box has the same size); --scan uses the first
 
 
@@ -397,7 +428,11 @@ CAP = ["head-masked slice PSNR / SSIM (7x7 window) / NMSE in each panel, the bes
        "GT column: GT box | that pattern's (ky, kz) sampling mask",
        "AF in the GT panel = PE-plane points / sampled points carrying that contrast's data ("
        + ", ".join(f"{n} {NSAMP[n]} points" for n, _ in TOPICS) + ")",
-       (f"one {args.box}-voxel box per sampling mask (the same for T1 and FLAIR), placed where MC-GS's error is furthest "
+       (f"one {args.box}-voxel box per sampling mask (the same for T1 and FLAIR), placed where the error is largest (box mean of the "
+        f"median error of the ten reconstructions, T1 + FLAIR" + (f", the whole box at least {args.box_inner} voxels inside the head "
+        f"outline" if args.box_inner > 0 else "") + "; chosen against GT, for display only); "
+        if args.box_select and args.box_rule == "maxerr" else
+        f"one {args.box}-voxel box per sampling mask (the same for T1 and FLAIR), placed where MC-GS's error is furthest "
         f"below the best other method (chosen against GT, for display only); " if args.box_select else
         f"one {args.box}-voxel box per sampling mask (the same for T1 and FLAIR), outlined on every slice; " if PER_PATTERN else
         f"the {args.box}x{args.box} box, the same in every row, is outlined on every slice; ")
@@ -434,6 +469,8 @@ def wrap(parts, width_in, fs):
 cap_lines = wrap(CAP, fw, 11)
 cap_y = 0.10 + 13 * 1.35 / 72 + 0.06
 top_in = cap_y + len(cap_lines) * 11 * 1.32 / 72 + 0.10 + (args.title_fs * 1.2 + 4) / 72
+if args.no_caption:       # only the method names above the first row
+    top_in = 0.10 + (args.title_fs * 1.2 + 4) / 72
 fh = top_in + len(rows) * (h + eh) + (2 * len(rows) - 1) * gap + 0.16
 fig = plt.figure(figsize=(fw, fh))
 
@@ -594,8 +631,11 @@ for k, r in enumerate(rows):
             cb.set_label(lab_, fontsize=10)
     y += h + eh + 2 * gap
 
-fig.suptitle(TITLE, fontsize=13, fontweight="bold", y=1 - 0.10 / fh, va="top")
-fig.text(0.5, 1 - cap_y / fh, "\n".join(cap_lines), ha="center", va="top", fontsize=11, linespacing=1.32)
+if not args.no_caption:
+    fig.suptitle(TITLE, fontsize=13, fontweight="bold", y=1 - 0.10 / fh, va="top")
+    fig.text(0.5, 1 - cap_y / fh, "\n".join(cap_lines), ha="center", va="top", fontsize=11, linespacing=1.32)
+record["caption_in_figure"] = not args.no_caption
+record["title"], record["caption_lines"] = TITLE, cap_lines
 dest = art
 if args.out_dir:
     dest = Path(args.out_dir)
@@ -620,6 +660,10 @@ with Image.open(dest / f"{stem}.png") as I:
     log("figure size (px):", png_px, " dpi in the PNG header:", png_dpi_meta)
     I.convert("RGB").resize((2400, round(2400 * I.height / I.width)), Image.LANCZOS).save(dest / f"{stem}_preview.jpg", quality=88)
 record["figure"] = f"{stem}.png"
+if args.no_caption:
+    (dest / f"{stem}_caption.txt").write_text(TITLE + "\n\n" + "\n".join(CAP) + "\n")
+    if dest != art:
+        (art / f"{stem}_caption.txt").write_text(TITLE + "\n\n" + "\n".join(CAP) + "\n")
 record["figure_sha256"] = sha(dest / f"{stem}.png")
 record["figure_px"], record["figure_dpi"] = list(png_px), args.png_dpi
 (dest / f"record_{stem}.json").write_text(json.dumps(record, indent=2))
@@ -659,9 +703,11 @@ if args.out_dir:
                volumes="every column's file and SHA-256: record_" + stem + ".json",
                regenerate=f"gpu.py run --cpu -- @python autoresearch/diffmask_af16_masks_20261111/{Path(__file__).name} "
                           f"--tra {args.tra} --box {args.box} "
-                          + ("--box_select" if args.box_select else "--box_centres " + " ".join(str(v) for n, _ in TOPICS for v in CENTRES[n])
+                          + ((f"--box_select --box_rule {args.box_rule} --box_inner {args.box_inner}" if args.box_rule == "maxerr"
+                              else "--box_select") if args.box_select else "--box_centres " + " ".join(str(v) for n, _ in TOPICS for v in CENTRES[n])
                              if args.box_centres else f"--center {J} {K}") + f" --png_dpi {args.png_dpi}"
-                          + (f" --pdf --pdf_dpi {args.pdf_dpi}" if args.pdf else "") + " --out_dir <new folder>",
+                          + (f" --pdf --pdf_dpi {args.pdf_dpi}" if args.pdf else "") + (" --no_caption" if args.no_caption else "")
+                          + " --out_dir <new folder>",
                files=files)
     (dest / "MANIFEST.json").write_text(json.dumps(man, indent=2))
     for f in (f"{stem}_preview.jpg", f"record_{stem}.json", "MANIFEST.json"):      # the small files also to the artifacts
