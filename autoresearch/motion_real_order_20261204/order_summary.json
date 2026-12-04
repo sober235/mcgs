@@ -1,0 +1,44 @@
+{
+ "records": 71005,
+ "prescan_lines_at_centre": 945,
+ "flagged_central_lines_in_trains": 1750,
+ "noise_lines_at_00": 32,
+ "imaging_lines": 70028,
+ "trains": 224,
+ "lines_per_train": {
+  "49": 2,
+  "315": 222
+ },
+ "identical_back_to_back_pairs": 112,
+ "distinct_trains": 112,
+ "positions_per_repeat": 35014,
+ "ky_used": [
+  9,
+  255,
+  247
+ ],
+ "kz_used_sim_grid": [
+  0,
+  175,
+  176
+ ],
+ "time_fraction_at_kspace_centre": 0.495,
+ "echo_at_ky128_median": 155.0,
+ "real_kz_lines_per_train": {
+  "median": 38.0,
+  "min": 3,
+  "max": 66
+ },
+ "sim_linear": {
+  "trains": 110,
+  "spearman_with_real": 0.9847,
+  "kz_lines_per_train_median": 2.5,
+  "mean_abs_time_difference": 0.0347
+ },
+ "sim_interleaved": {
+  "trains": 110,
+  "spearman_with_real": -0.0024,
+  "kz_lines_per_train_median": 173.0,
+  "mean_abs_time_difference": 0.3319
+ }
+}
