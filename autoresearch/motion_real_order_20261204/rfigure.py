@@ -56,7 +56,7 @@ def load():
     return r2, n3, rows, rec
 
 
-def panel_a(ax, rec):
+def panel_a(ax, rec, ta_db=None):
     groups = [("Tc", "B123", "persistent rigid shift\nv2 method (B123)", 0.25, "<"),
               ("Tc", "Op", "persistent rigid shift\nknown time + pose (Op)", 0.5, ">="),
               ("Ta", "B123", "brief rigid motion\nv2 method (B123)", None, None),
@@ -77,6 +77,9 @@ def panel_a(ax, rec):
             ax.plot([g - 0.45, g + 0.45], [thr, thr], ls=(0, (3, 2)), lw=0.6, color="0.3")
             ax.text(g + 0.46, thr, f"{'<' if op == '<' else '≥'}{thr:g}", fontsize=5, va="center", ha="left",
                     color="0.3")
+    if ("rl", "Ta", "B123") in rec and ta_db is not None:          # the Ta criterion of PLAN is in dB, not a share
+        ax.text(1.9, 0.3, f"real order:\n{ta_db:+.2f} dB vs B0\n(< +0.05 needed)", ha="left", va="bottom",
+                fontsize=5, color="0.3")
     ax.axhline(0, lw=0.5, color="k")
     ax.set_xticks(range(len(groups)))
     ax.set_xticklabels([g[2] for g in groups])
@@ -140,7 +143,7 @@ def panel_z(ax, d, title_cond):
     ax.set_yticks(ticks)
     ax.set_yticklabels([str(v) for v in ticks])
     ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
-    ax.set_ylim(-12, 400)
+    ax.set_ylim(-12, 900)
     ax.set_xlim(-2, z.size + 1)
     ax.set_xlabel("echo train (acquisition order)")
     ax.set_ylabel(f"detection statistic z, {title_cond}")
@@ -158,10 +161,11 @@ def main():
                           left=0.07, right=0.985, top=0.9, bottom=0.08)
     axa, axb = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])
     axc, axd = fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])
-    panel_a(axa, rec)
+    ta = rows.get(("Ta", "B123"))
+    panel_a(axa, rec, None if ta is None else ta.get("minus_B0_dB"))
     panel_b(axb, r2, rows, n3)
     tc = rows.get(("Tc", "B123"))
-    ta = rows.get(("Ta", "B123")) or rows.get(("Ta", "B0"))
+    ta = ta or rows.get(("Ta", "B0"))
     if tc:
         panel_z(axc, tc, "Tc (B123)")
     if ta:
