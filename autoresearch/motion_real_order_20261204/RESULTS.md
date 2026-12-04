@@ -3,6 +3,7 @@
 图：`figures/fig_real_order_check.png`（PDF 同名）。服务器 `codex_artifacts/mcgs_motion_real_order_20261204/figures/` 有同样的两份
 （sha256 `2eb22caf52ff…` / `cec309024e82…`，与本机逐字节相同）。判定按 `PLAN.md`（结果出来之前写定），阈值没有改。
 一个受试者（hyw T1W + T2W，AF12）、一个种子（42），每行一次训练；差别小于 0.05 dB 不解读。
+第二部分（运动时刻的检测，`PLAN_B.md`）的结果在 `RESULTS_B.md`。
 
 ## 结论
 

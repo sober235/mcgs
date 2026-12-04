@@ -7,7 +7,8 @@ Input: eval/rjudge_b.json (rjudge_b.py, fetched from the server). Rows not yet r
 Panels: a the junction statistic at the detection (iteration 1000) of the junction arm (Bj) without motion (C0) and in
 the two held-out conditions (DTc persistent shift, DTa brief motion); b share of the T2W loss taken back; c size of the
 non-reference state's pose error with no pose (identity) and with the learned pose; d the weights at the end of
-training in the brief-motion condition (junction rule against the truth's weights).
+training in the brief-motion condition around the moved trains (junction arm against the truth's weights; the shaded
+band = the truth's moved trains).
 """
 import json
 from pathlib import Path
@@ -65,18 +66,18 @@ def panel_z(ax, d, label, last):
     ax.axhline(ZB, ls=(0, (3, 2)), lw=0.6, color="0.3")
     ax.axhline(0, lw=0.4, color="0.6")
     ax.scatter(t[~cont & ~rim], z[~cont & ~rim], s=4, color=NPG["grey"], lw=0, zorder=3)
-    ax.scatter(t[cont], z[cont], s=4, color=NPG["red"], lw=0, zorder=3)
+    ax.scatter(t[cont & ~rim], z[cont & ~rim], s=4, color=NPG["red"], lw=0, zorder=3)
     ax.scatter(t[rim], np.zeros(rim.sum()), s=4, marker="x", color="0.55", lw=0.5, zorder=3)
     for j in d.get("true_junctions") or []:
         ax.axvline(j - 0.5, ls=(0, (3, 2)), lw=0.6, color=NPG["red"])
     for j in d.get("junctions_found") or []:
         ax.plot(j - 0.5, 600, marker="v", ms=3.2, color="k", lw=0, zorder=4)
     ax.set_yscale("symlog", linthresh=10, linscale=1.0)
-    ticks = [0, 5, 10, 100]
+    ticks = [-5, 0, 5, 10, 100]
     ax.set_yticks(ticks)
     ax.set_yticklabels([str(v) for v in ticks])
     ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
-    ax.set_ylim(-3, 1200)
+    ax.set_ylim(-8, 1200)
     ax.set_xlim(-1.5, z.size + 0.5)
     ax.set_ylabel(f"z, {label}")
     if last:
@@ -117,10 +118,11 @@ def panel_rec(ax, rows):
             ax.bar(x, v, wbar * 0.9, color=ARM_COL[a], lw=0)
             ax.text(x, v + (0.02 if v >= 0 else -0.02), f"{round(v, 2) + 0.0:.2f}", ha="center",
                     va="bottom" if v >= 0 else "top", fontsize=5)
-            if cond == "DTa" and a == "Bj" and d.get("minus_B0_dB") is not None:
-                ax.text(x, -0.06, f"{d['minus_B0_dB']:+.2f} dB\nvs B0", ha="center", va="top", fontsize=4.8)
+            if cond == "DTa" and d.get("minus_B0_dB") is not None:
+                ax.text(x, -0.05, f"{d['minus_B0_dB']:+.3f}\ndB", ha="center", va="top", fontsize=4.8)
     for g, thr in ((0, 0.5), (0, 0.25), (1, 0.5)):
         ax.plot([g - 0.42, g + 0.42], [thr, thr], ls=(0, (3, 2)), lw=0.6, color="0.3")
+    ax.text(2, 0.2, "judged in dB vs B0:\nBj needs ≥ +0.05", ha="center", va="bottom", fontsize=4.8, color="0.3")
     ax.axhline(0, lw=0.5, color="k")
     ax.set_xticks(range(len(groups)))
     ax.set_xticklabels([g[2] for g in groups])
@@ -129,6 +131,7 @@ def panel_rec(ax, rows):
     ax.set_yticks([-0.2, 0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_ylabel("share of the T2W loss taken back")
     h = [plt.Rectangle((0, 0), 1, 1, color=ARM_COL[a], lw=0, label=ARM_LAB[a]) for a in ("Ob", "Bj", "Op")]
+    h.append(plt.Line2D([], [], ls=(0, (3, 2)), lw=0.6, color="0.3", label="pre-registered threshold"))
     ax.legend(handles=h, frameon=False, loc="upper left", bbox_to_anchor=(0.0, 1.0), handlelength=1.0,
               borderaxespad=0.1)
     clean(ax)
@@ -140,20 +143,25 @@ def panel_pose(ax, rows):
     for g, (cond, a) in enumerate(items):
         d = rows.get((cond, a)) or {}
         s, s0 = d.get("states") or {}, d.get("states_identity") or {}
-        for k, (v, col, lab) in enumerate(((s0.get("tre_mean_mm_max"), "0.75", "no pose (true shift)"),
-                                           (s.get("tre_mean_mm_max"), ARM_COL[a], "learned pose"))):
+        for k, (v, col) in enumerate(((s0.get("tre_mean_mm_max"), "0.75"),
+                                      (s.get("tre_mean_mm_max"), ARM_COL[a]))):
             x = g + (k - 0.5) * wbar
             if v is None:
                 note = "not run" if not d else "states differ\nfrom truth"
                 ax.text(x, 0.02, note, rotation=90, ha="center", va="bottom", fontsize=5, color="0.5")
                 continue
-            ax.bar(x, v, wbar * 0.9, color=col, lw=0, label=lab if g == 0 else None)
+            ax.bar(x, v, wbar * 0.9, color=col, lw=0)
             ax.text(x, v + 0.03, f"{v:.2f}", ha="center", va="bottom", fontsize=5)
     ax.set_xticks(range(len(items)))
     ax.set_xticklabels([f"{c}, {a}" for c, a in items])
     ax.set_xlim(-0.6, len(items) - 0.4)
+    ax.set_ylim(0, 2.6)
+    ax.set_yticks([0, 0.5, 1.0, 1.5, 2.0])
     ax.set_ylabel("pose error of the moved state\n(mean brain displacement, mm)")
-    ax.legend(frameon=False, loc="upper right", handlelength=1.0, borderaxespad=0.1)
+    h = [plt.Rectangle((0, 0), 1, 1, color="0.75", lw=0, label="no pose (error = true motion)"),
+         plt.Rectangle((0, 0), 1, 1, color=ARM_COL["Ob"], lw=0, label="learned pose, Ob"),
+         plt.Rectangle((0, 0), 1, 1, color=ARM_COL["Bj"], lw=0, label="learned pose, Bj")]
+    ax.legend(handles=h, frameon=False, loc="upper right", handlelength=1.0, borderaxespad=0.1)
     clean(ax)
 
 
@@ -166,18 +174,24 @@ def panel_w(ax, rows):
         return
     cont = np.asarray(ref["curves"]["truth_contaminated"], dtype=bool)
     for a, b in _runs(cont):
-        ax.axvspan(a - 0.5, b - 0.5, color=NPG["red"], alpha=0.15, lw=0, zorder=0)
+        ax.axvspan(a - 0.5, b - 0.5, ymax=0.71, color=NPG["red"], alpha=0.15, lw=0, zorder=0)
     for d, a, off in ((ow, "Ow", 0.0), (bj, "Bj", -0.03)):
         if d is None:
             continue
         w = arr(d["curves"]["w"], 1.0)
-        ax.step(np.arange(w.size), w + off, where="mid", lw=0.8, color=ARM_COL[a],
-                label="Bj: junction rule" if a == "Bj" else "Ow: truth weights")
-    ax.set_ylim(-0.1, 1.12)
-    ax.set_xlim(-1.5, cont.size + 0.5)
+        found = d.get("junctions_found")
+        lab = ("Ow: truth weights" if a == "Ow" else
+               "Bj: no junction found, M2 weights only\n(drawn 0.03 lower)" if found == [] else
+               "Bj: junction rule (drawn 0.03 lower)")
+        ax.step(np.arange(w.size), w + off, where="mid", lw=0.8, color=ARM_COL[a], label=lab)
+    on = np.flatnonzero(cont)
+    lo, hi = (int(on.min()) - 12, int(on.max()) + 13) if on.size else (-1, cont.size)
+    ax.set_ylim(-0.1, 1.6)
+    ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax.set_xlim(lo - 0.5, hi - 0.5)
     ax.set_xlabel("echo train (acquisition order)")
     ax.set_ylabel("weight at the end, DTa")
-    ax.legend(frameon=False, loc="lower left", handlelength=1.2, borderaxespad=0.1)
+    ax.legend(frameon=False, loc="upper left", handlelength=1.2, borderaxespad=0.1)
     clean(ax)
 
 
@@ -197,8 +211,9 @@ def main():
          plt.Line2D([], [], marker="x", ms=2.5, lw=0, color="0.55", label="rim train: left out (z = 0)"),
          plt.Line2D([], [], ls=(0, (3, 2)), lw=0.6, color="0.3", label=f"junction threshold z = {ZB:g}"),
          plt.Line2D([], [], marker="v", ms=3, lw=0, color="k", label="junction found"),
-         plt.Line2D([], [], ls=(0, (3, 2)), lw=0.6, color=NPG["red"], label="true motion start / end"),
-         plt.Rectangle((0, 0), 1, 1, color=NPG["salmon"], alpha=0.35, lw=0, label="brief excursion (weight 0)")]
+         plt.Line2D([], [], ls=(0, (3, 2)), lw=0.6, color=NPG["red"], label="true motion start / end")]
+    if any((rows.get((c, "Bj")) or {}).get("excursion") for c in ("C0", "DTc", "DTa")):
+        h.append(plt.Rectangle((0, 0), 1, 1, color=NPG["salmon"], alpha=0.35, lw=0, label="brief excursion (weight 0)"))
     axz[0].legend(handles=h, frameon=False, loc="lower left", bbox_to_anchor=(0.0, 1.16), ncol=4,
                   handlelength=1.2, columnspacing=1.0, borderaxespad=0.1)
     bot = gs[1].subgridspec(1, 3, width_ratios=[1.35, 0.8, 1.1], wspace=0.42)
