@@ -4,9 +4,11 @@
     python rfigure.py            -> figures/fig_real_order_check.png / .pdf
 
 Inputs: eval/rjudge_r2.json (rjudge.py, rigid rows), eval/rjudge_r3.json (third version's neval, non-rigid rows),
-the second version's summary.json (interleaved and kz-linear rows) and the third version's summary.json (interleaved
-non-rigid rows). Panels: a recovered share of the T2W loss per method under the three orders; b T2W head PSNR of the
-real-order rows; c, d the per-train detection statistic of the second version (z) for the rigid conditions.
+the second version's summary.json (interleaved and kz-linear rows), the third version's summary.json (interleaved
+non-rigid rows), eval/rim_check.json (rim_check.py) and the real order's table (rorder.py). Panels: a recovered share
+of the T2W loss per method under the three orders; b T2W head PSNR of the real-order rows; c, d the per-train
+detection statistic of the second version (z) for the rigid conditions; e where the echo trains lie in k-space under
+the real and the kz-linear order; f z of the trains without motion against the train's mean k-space radius.
 """
 import json
 from pathlib import Path
@@ -15,6 +17,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.colors  # noqa: E402
 import matplotlib.ticker  # noqa: E402
 import numpy as np  # noqa: E402
 
@@ -154,13 +157,111 @@ def panel_z(ax, d, title_cond):
         ax.spines[s].set_visible(False)
 
 
+def order_maps(geo):
+    """Train of every (ky, kz) point: the real order (rorder's table) and the second version's kz-linear rule
+    (raster kz outer, ky inner, 320 lines per train). Checked against rim_check.json's per-train mean radius."""
+    import sys
+    sys.path.insert(0, str(HERE))
+    import rorder
+    y, z, t, _ = rorder.real_positions()
+    shape = tuple(geo["rl"]["shape"])
+    rl = np.full(shape, -1)
+    rl[y, z] = t
+    sup = rl >= 0
+    idx = np.cumsum(sup.T.reshape(-1)) - 1
+    kz = np.where(sup.T.reshape(-1), idx // 320, -1).reshape(sup.T.shape).T
+    n1, n2 = shape
+    gy, gz = np.meshgrid(np.arange(n1) - n1 // 2, np.arange(n2) - n2 // 2, indexing="ij")
+    r = np.sqrt((gy / (n1 / 2.0)) ** 2 + (gz / (n2 / 2.0)) ** 2)
+    for name, m in (("rl", rl), ("kz", kz)):
+        ok = m >= 0
+        rm = np.bincount(m[ok], weights=r[ok]) / np.bincount(m[ok])
+        ref = np.asarray(geo[name]["r_mean"], dtype=float)
+        assert rm.size == ref.size and np.allclose(rm, ref, atol=2e-4), f"{name}: map differs from the server schedule"
+    return dict(rl=rl, kz=kz)
+
+
+RIM = 0.95                         # mean normalised radius from which a train counts as a rim train (panels e, f)
+
+
+def panel_maps(fig, sub, geo):
+    maps = order_maps(geo)
+    axes = [fig.add_subplot(sub[0, k]) for k in range(2)]
+    for ax, name, title in zip(axes, ("rl", "kz"), ("real scanner order", "kz-linear (v2 control)")):
+        rim = np.flatnonzero(np.asarray(geo[name]["r_mean"], dtype=float) >= RIM)
+        m = maps[name]
+        n = int(m.max()) + 1
+        img = np.where(m >= 0, m / (n - 1), np.nan).T
+        n1, n2 = m.shape
+        ext = [-n1 // 2 - 0.5, n1 - n1 // 2 - 0.5, -n2 // 2 - 0.5, n2 - n2 // 2 - 0.5]
+        ax.imshow(img, origin="lower", cmap="Greys", vmin=-0.35, vmax=1.0, extent=ext, interpolation="nearest")
+        hi = np.where(np.isin(m, rim), 1.0, np.nan).T
+        ax.imshow(hi, origin="lower", cmap=matplotlib.colors.ListedColormap([NPG["red"]]), vmin=0, vmax=1,
+                  extent=ext, interpolation="nearest")
+        runs = np.split(rim, np.flatnonzero(np.diff(rim) > 1) + 1)
+        txt = ", ".join(f"{r[0]}" if r.size == 1 else f"{r[0]}–{r[-1]}" for r in runs)
+        ax.set_title(f"{title}\nrim trains {txt}", fontsize=5.5, pad=2)
+        ax.set_xlabel("ky")
+        ax.set_xticks([-100, 0, 100])
+        ax.set_yticks([-80, 0, 80])
+        if name == "rl":
+            ax.set_ylabel("kz")
+        else:
+            ax.set_yticklabels([])
+        for sp in ax.spines.values():
+            sp.set_linewidth(0.4)
+    axes[0].text(0.0, 1.25, "grey: first (light) to last (dark) echo train; red: trains with mean radius "
+                 f"≥ {RIM:g}", transform=axes[0].transAxes, fontsize=5.5, va="bottom", ha="left")
+    return axes
+
+
+def panel_rim(ax, rc):
+    """z (end of training) of every echo train without motion, against its mean k-space radius; rows without
+    weights (B0). Trains with motion and two trains on either side are left out (they carry the junction peak)."""
+    for order in ("il", "kz", "rl"):
+        r = np.asarray(rc["geometry"][order]["r_mean"], dtype=float)
+        first = True
+        for d in rc["rows"]:
+            if not d.get("done") or d["order"] != order or d["arm"] != "B0":
+                continue
+            z = np.asarray([np.nan if v is None else v for v in d["z_final"]], dtype=float)
+            c = np.asarray(d["contaminated"], dtype=bool) if d["contaminated"] else np.zeros(z.size, bool)
+            near = np.convolve(c.astype(float), np.ones(5), mode="same") > 0
+            keep = ~near & np.isfinite(z)
+            ax.scatter(r[keep], z[keep], s=4, lw=0, color=ORDER_COL[order], alpha=0.8,
+                       label=ORDER_LAB[order] if first else None)
+            first = False
+    ax.axhline(6.0, ls=(0, (3, 2)), lw=0.6, color="0.3")
+    ax.text(0.70, 6.6, "z0 = 6: M2 starts to down-weight", fontsize=5, color="0.3", va="bottom")
+    ax.axvline(RIM, ls=":", lw=0.5, color=NPG["red"])
+    ax.text(RIM - 0.005, 150, f"rim (≥ {RIM:g})", fontsize=5, color=NPG["red"], ha="right", va="center")
+    ax.set_yscale("symlog", linthresh=10, linscale=1.0)
+    ticks = [-10, -5, 0, 5, 10, 100]
+    ax.set_yticks(ticks)
+    ax.set_yticklabels([str(v) for v in ticks])
+    ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    ax.set_ylim(-12, 200)
+    ax.set_xlim(0.38, 1.01)
+    ax.set_xlabel("mean normalised k-space radius of the echo train")
+    ax.set_ylabel("z at the end, trains without motion (B0)")
+    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 1.0), handlelength=1.0, borderaxespad=0.1,
+              markerscale=1.5, ncol=2, columnspacing=1.0)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+
+
 def main():
     r2, n3, rows, rec = load()
-    fig = plt.figure(figsize=(183 / 25.4, 118 / 25.4))
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.25, 1], height_ratios=[1, 0.85], hspace=0.62, wspace=0.28,
-                          left=0.07, right=0.985, top=0.9, bottom=0.08)
+    rc = json.loads((HERE / "eval" / "rim_check.json").read_text())
+    h_mm = 172
+    fig = plt.figure(figsize=(183 / 25.4, h_mm / 25.4))
+    gs = fig.add_gridspec(3, 2, width_ratios=[1.25, 1], height_ratios=[1, 0.85, 0.85], hspace=0.62, wspace=0.28,
+                          left=0.07, right=0.985, top=0.93, bottom=0.055)
     axa, axb = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])
     axc, axd = fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])
+    axe = panel_maps(fig, gs[2, 0].subgridspec(1, 2, wspace=0.08), rc["geometry"])
+    axf = fig.add_subplot(gs[2, 1])
+    panel_rim(axf, rc)
     ta = rows.get(("Ta", "B123"))
     panel_a(axa, rec, None if ta is None else ta.get("minus_B0_dB"))
     panel_b(axb, r2, rows, n3)
@@ -170,9 +271,10 @@ def main():
         panel_z(axc, tc, "Tc (B123)")
     if ta:
         panel_z(axd, ta, f"Ta ({ta['arm']})")
-    for ax, l, ref in zip((axa, axb, axc, axd), "abcd", (axb, axb, axd, axd)):     # one height per row
-        x0 = ax.get_position().x0 - (0.055 if ax in (axa, axc) else 0.06)
-        fig.text(x0, ref.get_position().y1 + 0.06, l, fontsize=8, fontweight="bold", va="bottom")
+    dy = 7.1 / h_mm                                                                  # letters 7 mm above the axes
+    for ax, l, ref in zip((axa, axb, axc, axd, axe[0], axf), "abcdef", (axb, axb, axd, axd, axf, axf)):
+        x0 = ax.get_position().x0 - (0.055 if ax in (axa, axc, axe[0]) else 0.06)
+        fig.text(x0, ref.get_position().y1 + dy, l, fontsize=8, fontweight="bold", va="bottom")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT.with_suffix(".png"), dpi=600)
     fig.savefig(OUT.with_suffix(".pdf"), metadata={"CreationDate": None})
