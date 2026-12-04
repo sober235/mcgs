@@ -52,6 +52,9 @@ def main():
             truth = ev._truth(order, cond)
             if mm.get("m2"):
                 d["weights"] = ev.weight_detection(mm, truth)
+                d["per_train"] = dict(w=mm["m2"].get("w"), z=mm["m2"].get("z"),
+                                      contaminated=truth.get("contaminated"),
+                                      brain_disp_mm=truth.get("train_brain_disp_mm"))
             if mm.get("m3"):
                 d["n_states"] = int(mm["m3"].get("n", 1))
                 d["boundaries"] = mm["m3"].get("boundaries")
