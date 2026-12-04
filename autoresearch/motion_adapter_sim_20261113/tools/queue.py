@@ -69,14 +69,21 @@ def tag(job_id):
     return job_id.rsplit("-", 1)[-1]
 
 
-def claim(card, exp):
-    """exp=None releases the card. Returns False if another queue holds it."""
+def claim(card, exp, cap=0):
+    """exp=None releases the card. Returns False if another queue holds it, or (cap > 0) if taking it would put the
+    mcgs project over cap cards: the cards with an mcgs process on amax plus the cards claimed by these queues
+    (a job just launched is not yet visible on the card), counted under the same lock as the claim."""
     with open(str(CLAIMS) + ".lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         c = json.loads(CLAIMS.read_text()) if CLAIMS.exists() else {}
         if exp is None:
             c.pop(str(card), None)
         elif str(card) in c:
+            return False
+        elif cap > 0 and (held := mcgs_cards()) is None:
+            return False
+        elif cap > 0 and len(held | {int(k) for k in c} | {card}) > cap:
+            say(f"card {card} free but the project holds {sorted(held | {int(k) for k in c})} (cap {cap}); waiting")
             return False
         else:
             c[str(card)] = exp
@@ -132,6 +139,25 @@ MCGS = ('nvidia-smi --query-gpu=index,uuid --format=csv,noheader | tr -d " " > /
         'sort -u | tr "\\n" " "; rm -f /tmp/.maq_u.$$; echo')
 
 
+# cards every compute process of which belongs to the mcgs project and whose free memory is at least {need} MiB
+SHARE = ('nvidia-smi --query-gpu=index,uuid,memory.used,memory.total --format=csv,noheader,nounits | tr -d " " > /tmp/.maq_s.$$; '
+         'nvidia-smi --query-compute-apps=gpu_uuid,pid --format=csv,noheader | tr -d " " > /tmp/.maq_p.$$; '
+         'while IFS=, read i u m t; do n=0; bad=0; while IFS=, read pu p; do [ "$pu" = "$u" ] || continue; n=$((n+1)); '
+         'c="$(readlink /proc/$p/cwd 2>/dev/null) $(tr "\\0" " " < /proc/$p/cmdline 2>/dev/null)"; '
+         'case "$c" in *codex_artifacts/mcgs_*|*mcgs-vscode*) ;; *) bad=1;; esac; done < /tmp/.maq_p.$$; '
+         'if [ $n -gt 0 ] && [ $bad -eq 0 ] && [ $((t-m)) -ge {need} ]; then printf "%s " $i; fi; done < /tmp/.maq_s.$$; '
+         'rm -f /tmp/.maq_s.$$ /tmp/.maq_p.$$; echo')
+
+
+def share_cards(need_mb):
+    """Cards an mcgs job may share now (all processes mcgs, free memory >= need_mb); empty set if the check failed."""
+    try:
+        return {int(x) for x in ssh(SHARE.replace("{need}", str(int(need_mb)))).split()}
+    except Exception as e:
+        say(f"share check failed ({type(e).__name__})")
+        return set()
+
+
 def mcgs_cards():
     """Cards held by the mcgs project now (None if the check failed: then nothing is launched)."""
     try:
@@ -169,6 +195,9 @@ def main():
     ap.add_argument("--tag", default="", help="development round (run.py --tag)")
     ap.add_argument("--max-cards", type=int, default=8)
     ap.add_argument("--poll", type=int, default=75)
+    ap.add_argument("--share-need-mb", type=int, default=0,
+                    help="if > 0: when no card is free, also use a card whose processes are all mcgs jobs and whose "
+                         "free memory is at least this many MiB (two checks >= 70 s apart); free cards come first")
     ap.add_argument("--project-cap", type=int, default=0,
                     help="if > 0: launch only while the mcgs project (all sessions) holds fewer cards than this")
     ap.add_argument("--name", help="queue name (state file); default: tag, part or 'main'")
@@ -228,24 +257,23 @@ def main():
             del state[exp]
             STATE.write_text(json.dumps(state, indent=1))
         if pending and len(state) < args.max_cards:
-            free = free_cards() - {j["gpu"] for j in state.values()}
-            free -= set(json.loads(AVOID.read_text())) if AVOID.exists() else set()
+            mine = {j["gpu"] for j in state.values()}
+            avoid = set(json.loads(AVOID.read_text())) if AVOID.exists() else set()
+            free = free_cards() - mine - avoid
+            shared = (share_cards(args.share_need_mb) - mine - avoid - free) if args.share_need_mb > 0 else set()
             t = time.time()
-            ready = sorted(c for c in free if c in seen and t - seen[c] >= 70)
-            seen = {c: seen.get(c, t) for c in free}         # a card that was busy in between starts over
+            okf = sorted(c for c in free if ("f", c) in seen and t - seen[("f", c)] >= 70)
+            oks = sorted(c for c in shared if ("s", c) in seen and t - seen[("s", c)] >= 70)
+            ready = okf or oks                               # a free card first; share only when none is ready
+            seen = {**{("f", c): seen.get(("f", c), t) for c in free},
+                    **{("s", c): seen.get(("s", c), t) for c in shared}}   # busy in between: starts over
             for card in ready:
                 if not pending or len(state) >= args.max_cards:
                     break
                 assert code_sha(args.settings) == sha0, "training code changed while the queue runs"
                 row = pending[0]
                 exp = exp_name(*row, args.seed, args.tag)
-                if args.project_cap > 0:
-                    held = mcgs_cards()
-                    if held is None or len(held | {card}) > args.project_cap:
-                        say(f"card {card} free but the project holds {sorted(held) if held is not None else '?'} "
-                            f"(cap {args.project_cap}); waiting")
-                        break
-                if not claim(card, exp):
+                if not claim(card, exp, cap=args.project_cap):
                     continue
                 pending.pop(0)
                 argv = queue_study.launch_argv(args.study, row, card, args.seed, args.settings, args.tag)
@@ -259,8 +287,9 @@ def main():
                     break
                 state[exp] = dict(job_id=job["id"], gpu=card, local_start=start, code_sha256=sha0)
                 STATE.write_text(json.dumps(state, indent=1))
-                seen.pop(card, None)
-                say(f"LAUNCH {exp} gpu {card} job {tag(job['id'])}")
+                seen.pop(("f", card), None)
+                seen.pop(("s", card), None)
+                say(f"LAUNCH {exp} gpu {card} job {tag(job['id'])}" + (" SHARED with an mcgs job" if card in oks and not okf else ""))
         if pending or state:
             time.sleep(args.poll)
     say(f"queue finished; failed: {failed or 'none'}")
