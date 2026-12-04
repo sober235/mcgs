@@ -4,8 +4,10 @@ reveal head motion? Runs on amax (any Python 3 + numpy) through gpu.py --cpu:
 
     @python autoresearch/motion_real_order_20261204/pairs_probe.py [--inject]
 
-The raw file (UIH 'RAWDATA-V004': XML protocol, then records of a 704-byte line header + 32 channels x 512 samples
-complex64) holds every train twice: trains 2j and 2j+1 follow the same path one TR apart (probe_t2_order.py). For every
+The raw file (UIH 'RAWDATA-V004': XML protocol, then records of a 704-byte line header + 32 channels x 512 complex
+samples, channel-major; every float32 is stored as two little-endian 16-bit words, HIGH word first -- found
+2026-12-04: read plainly the values are not finite, read this way the central line is an echo in every channel)
+holds every train twice: trains 2j and 2j+1 follow the same path one TR apart (probe_t2_order.py). For every
 pair j (0..111) this computes the relative difference of the two repeats,
     d_j = sum |y1 - a y2|^2 / sum (|y1|^2 + |a y2|^2),  a = <y2, y1> / <y2, y2>  (one complex factor per pair: drift),
 also per channel-summed echo, and the same with a = 1. The noise lines (32 lines at ky = kz = 0 before the first train)
@@ -53,14 +55,16 @@ def open_records(path):
 
 
 def lines(mm, rows):
-    """(len(rows), 32, 512) complex64, channel-major (checked in main)."""
-    a = np.array(mm[rows, HDR:])
-    return a.view("<c8").reshape(len(rows), NCH, NS)
+    """(len(rows), 32, 512) complex64, channel-major (checked in main); float32 with swapped 16-bit halves."""
+    w = np.array(mm[rows, HDR:]).view("<u2").astype(np.uint32).reshape(len(rows), -1, 2)
+    f = ((w[..., 0] << 16) | w[..., 1]).view("<f4")
+    return (f[..., 0::2] + 1j * f[..., 1::2]).astype(np.complex64).reshape(len(rows), NCH, NS)
 
 
-def phase_ramp(ky, kz, shift_mm):
-    """exp(-2 pi i k.d) for every (line, sample): readout sample s -> kx = (s - 256) / 512 mm^-1."""
-    kx = (np.arange(NS) - NS // 2) / FOV_MM[0]
+def phase_ramp(ky, kz, shift_mm, s0):
+    """exp(-2 pi i k.d) for every (line, sample): readout sample s -> kx = (s - s0) / 512 mm^-1, s0 = measured echo
+    centre of the central line (a different s0 only adds a constant phase, which the fitted factor a absorbs)."""
+    kx = (np.arange(NS) - s0) / FOV_MM[0]
     kyv = (ky - KY0) / FOV_MM[1]
     kzv = (kz - KZ0) / FOV_MM[2]
     ph = kx[None, :] * shift_mm[0] + (kyv * shift_mm[1] + kzv * shift_mm[2])[:, None]
@@ -89,13 +93,19 @@ def main():
     nz = lines(mm, noise)
     sigma2 = float(np.mean(np.abs(nz) ** 2))                 # per complex sample, all channels pooled
     sig_ch = np.mean(np.abs(nz) ** 2, axis=(0, 2))
-    # layout check: on the central prescan lines the echo peak lies near sample 256 in every channel block
-    pre = np.where((tr == 0) & (fl == 1))[0][:8]
-    pk = np.argmax(np.abs(lines(mm, pre)).mean(axis=0), axis=1)
-    layout_ok = bool(np.all(np.abs(pk - NS // 2) < 32))
+    # layout check: the imaging line at the k-space centre is an echo in every channel block (peak far above the
+    # block's median, peaks of all channels within 160 samples: coil phase shifts them); the noise lines are not
+    cen = np.where((tr > 0) & (ky == KY0) & (kz == KZ0))[0][:2]
+    m = np.abs(lines(mm, cen)).mean(axis=0)
+    pk = m.argmax(axis=1)
+    ratio = float(np.median(m.max(axis=1) / np.median(m, axis=1)))
+    nratio = float(np.median(np.abs(nz).max(axis=2) / np.median(np.abs(nz), axis=2)))
+    layout_ok = bool(np.ptp(pk) < 160 and ratio > 100 and nratio < 10)
+    s0 = float(np.median(pk))
     res = dict(n_records=int(len(tr)), noise_lines=int(len(noise)), sigma2=sigma2,
-               noise_channel_ratio_max_min=float(sig_ch.max() / sig_ch.min()),
-               echo_peak_samples=pk.tolist(), layout_channel_major=layout_ok, pairs=[])
+               noise_channel_ratio_max_min=float(sig_ch.max() / sig_ch.min()), echo_peak_samples=pk.tolist(),
+               centre_peak_ratio=ratio, noise_peak_ratio=nratio, readout_centre=s0, layout_channel_major=layout_ok,
+               pairs=[])
     assert layout_ok, f"unexpected sample layout: peaks {pk.tolist()}"
     img = ~((tr == 0) & ((fl == 1) | ((ky == 0) & (kz == 0))))
     shifts = [(ax, a) for ax in range(3) for a in (0.05, 0.1, 0.2, 0.5, 1.0)] if args.inject else []
@@ -113,7 +123,7 @@ def main():
         for ax, a in shifts:
             d = np.zeros(3)
             d[ax] = a
-            ramp = phase_ramp(ky[r2], kz[r2], d)
+            ramp = phase_ramp(ky[r2], kz[r2], d, s0)
             for start in ("all", "mid"):
                 m = np.ones(len(r2), bool) if start == "all" else (ec[r2] >= len(r2) // 2)
                 y2s = y2.copy()
