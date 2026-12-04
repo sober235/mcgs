@@ -123,6 +123,24 @@ def free_cards():
         return set()
 
 
+# cards that carry a compute process of the mcgs project (any session): its working directory or command line is
+# under codex_artifacts/mcgs_ or mcgs-vscode; processes of other users cannot be read and count as not mcgs
+MCGS = ('nvidia-smi --query-gpu=index,uuid --format=csv,noheader | tr -d " " > /tmp/.maq_u.$$; '
+        'nvidia-smi --query-compute-apps=gpu_uuid,pid --format=csv,noheader | tr -d " " | '
+        'while IFS=, read u p; do c="$(readlink /proc/$p/cwd 2>/dev/null) $(tr "\\0" " " < /proc/$p/cmdline 2>/dev/null)"; '
+        'case "$c" in *codex_artifacts/mcgs_*|*mcgs-vscode*) grep "$u" /tmp/.maq_u.$$ | cut -d, -f1;; esac; done | '
+        'sort -u | tr "\\n" " "; rm -f /tmp/.maq_u.$$; echo')
+
+
+def mcgs_cards():
+    """Cards held by the mcgs project now (None if the check failed: then nothing is launched)."""
+    try:
+        return {int(x) for x in ssh(MCGS).split()}
+    except Exception as e:
+        say(f"project card check failed ({type(e).__name__})")
+        return None
+
+
 def job_state(client, job_id):
     """(state, exit_code) of a job; only these two fields of the job record are read."""
     j = client.rpc("job", job_id=job_id)
@@ -151,6 +169,8 @@ def main():
     ap.add_argument("--tag", default="", help="development round (run.py --tag)")
     ap.add_argument("--max-cards", type=int, default=8)
     ap.add_argument("--poll", type=int, default=75)
+    ap.add_argument("--project-cap", type=int, default=0,
+                    help="if > 0: launch only while the mcgs project (all sessions) holds fewer cards than this")
     ap.add_argument("--name", help="queue name (state file); default: tag, part or 'main'")
     args = ap.parse_args()
     use_study(args.study)
@@ -219,6 +239,12 @@ def main():
                 assert code_sha(args.settings) == sha0, "training code changed while the queue runs"
                 row = pending[0]
                 exp = exp_name(*row, args.seed, args.tag)
+                if args.project_cap > 0:
+                    held = mcgs_cards()
+                    if held is None or len(held | {card}) > args.project_cap:
+                        say(f"card {card} free but the project holds {sorted(held) if held is not None else '?'} "
+                            f"(cap {args.project_cap}); waiting")
+                        break
                 if not claim(card, exp):
                     continue
                 pending.pop(0)

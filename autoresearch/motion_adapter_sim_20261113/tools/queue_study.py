@@ -3,9 +3,13 @@ training code are, and how a row is written. No third-party imports and no gpu.p
 
     v1    the first version (motion adapter)          rows af:cond:arm
     mild  the second version (three small adjustments) rows af:order:cond:arm
+    real2 / real3  the real-order check (2026-12-04): the second / third version's launcher through
+                   motion_real_order_20261204/r2.py / r3.py, rows af:order:cond:arm
 """
 V1 = "autoresearch/motion_adapter_sim_20261113"
 MILD = "autoresearch/motion_mild_adjust_20261121"
+NR = "autoresearch/motion_nonrigid_20261125"
+RO = "autoresearch/motion_real_order_20261204"
 BASE = "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts"
 
 STUDIES = {
@@ -19,6 +23,13 @@ STUDIES = {
                  + tuple(f"{V1}/{f}" for f in ("adapter.py", "common.py", "geom.py", "patch.py", "run.py",
                                                "schedule.py", "warp.py", "probe_reginit.py"))),
 }
+_RO_ROOT = f"{BASE}/mcgs_motion_real_order_20261204"
+_RO_CODE = tuple(f"{RO}/{f}" for f in ("rorder.py", "t2_order_hyw.csv.gz"))
+STUDIES["real2"] = dict(rel=RO, launcher=f"{RO}/r2.py", tool="mrun", root=_RO_ROOT, prefix="mm", fields=4,
+                        code=STUDIES["mild"]["code"] + _RO_CODE + (f"{RO}/r2.py", f"{RO}/r2common.py"))
+STUDIES["real3"] = dict(rel=RO, launcher=f"{RO}/r3.py", tool="nrun", root=_RO_ROOT, prefix="mm", fields=4,
+                        code=STUDIES["mild"]["code"] + _RO_CODE + (f"{RO}/r3.py", f"{RO}/r3common.py")
+                        + tuple(f"{NR}/{f}" for f in ("ncommon.py", "npatch.py", "nrun.py", "nadapter.py", "nsim.py")))
 
 
 def parse_row(study, text):
@@ -38,5 +49,6 @@ def launch_argv(study, row, card, seed, settings, tag):
     else:
         af, order, cond, arm = row
         head = ["--af", af, "--order", order, "--cond", cond, "--arm", arm]
-    return ["@python", STUDIES[study]["launcher"], *head, "--gpu", str(card), "--seed", str(seed)] \
+    tool = [STUDIES[study]["tool"]] if "tool" in STUDIES[study] else []
+    return ["@python", STUDIES[study]["launcher"], *tool, *head, "--gpu", str(card), "--seed", str(seed)] \
         + (["--settings", settings] if settings else []) + (["--tag", tag] if tag else [])

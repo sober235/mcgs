@@ -74,3 +74,26 @@ def test_wrapper_dry_run(wrapper, tool, rows):
         assert r in out, (r, out[-2000:])
     assert "mcgs_motion_real_order_20261204" in out or "dry run: 0 rows" in out
     assert "_il_" not in out and "_kz_" not in out
+
+
+def test_settings_are_the_frozen_ones():
+    assert (R / "settings_r2.json").read_bytes() == (R.parent / "motion_mild_adjust_20261121/settings_frozen.json").read_bytes()
+    assert (R / "settings_r3.json").read_bytes() == (R.parent / "motion_nonrigid_20261125/settings_frozen.json").read_bytes()
+
+
+def test_queue_profiles():
+    sys.path.insert(0, str(R.parent / "motion_adapter_sim_20261113/tools"))
+    import queue_study as q
+    s = "../motion_real_order_20261204/settings_r2.json"
+    assert q.launch_argv("real2", ("af12", "rl", "Tc", "B123"), 3, 42, s, "") == \
+        ["@python", "autoresearch/motion_real_order_20261204/r2.py", "mrun", "--af", "af12", "--order", "rl", "--cond",
+         "Tc", "--arm", "B123", "--gpu", "3", "--seed", "42", "--settings", s]
+    assert q.launch_argv("real3", ("af12", "rl", "Nc", "N4"), 1, 42, s, "")[1:3] == \
+        ["autoresearch/motion_real_order_20261204/r3.py", "nrun"]
+    assert q.exp_name("real2", ("af12", "rl", "Tc", "B123"), 42) == "mm_af12_rl_Tc_B123"
+    assert q.launch_argv("mild", ("af12", "il", "Ta", "B2"), 5, 42, "x.json", "")[1:3] == \
+        ["autoresearch/motion_mild_adjust_20261121/mrun.py", "--af"]
+    root = R.parents[1]
+    for p in ("real2", "real3"):
+        missing = [c for c in q.STUDIES[p]["code"] if not (root / c).exists()]
+        assert not missing, missing
