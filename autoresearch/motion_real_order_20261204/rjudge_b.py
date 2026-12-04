@@ -7,7 +7,10 @@ The second version's evaluation (mevaluate) on this study's root, with the two p
 the part-2 matrix (and the part-1 rows it needs: rl:Tc:B0, rl:Tc:Op): T1, T2 (evaluation image for arms with weights
 or states), recovered share against B0 of the same condition (no-motion level = the second version's il:C0:B0), the
 junctions found, the excursion trains, the states and their poses, the truth's boundaries. Then G0 and P1-P3 as
-written in PLAN_B.md. Written to <root4>/eval/rjudge_b.json (and the artifact folder). No clock value.
+written in PLAN_B.md. Reported only, never judged: the second version's weight summary (weight_detection), the state
+errors (state_errors, final poses and identity) and the per-train curves for the figure (final w and z, z at the
+detection, the truth's contaminated trains and states). Written to <root4>/eval/rjudge_b.json (and the artifact
+folder). No clock value.
 """
 import json
 import os
@@ -78,12 +81,24 @@ def main():
             d["boundaries"] = m3.get("boundaries")
             d["final_poses"] = m3.get("final_poses")
             d["truth_poses"] = truth.get("state_poses")
+            # reported only, never judged (PLAN_B.md has no limit on them): the second version's weight and state
+            # summaries, and the per-train curves the figure draws
+            d["weights"] = ev.weight_detection(mm, truth)
+            if mm.get("m3"):
+                brain = np.load(ev._cdir(order, cond) / "brain.npy")
+                d["states"] = ev.state_errors(mm, truth, brain)
+                d["states_identity"] = ev.state_errors(mm, truth, brain, poses="identity")
+            d["curves"] = dict(w=[round(float(x), 4) for x in w], z_final=mm["m2"].get("z"),
+                               truth_contaminated=[bool(x) for x in truth.get("contaminated", [])],
+                               truth_state=[int(x) for x in truth.get("state_of_train", [])])
             j = m3.get("junction")
             if j is not None:
                 d["junctions_found"] = j.get("junctions")
                 d["junctions_kept"] = j.get("kept")
                 d["excursion"] = m3.get("excursion")
                 d["detected_at"] = j.get("it")
+                d["curves"]["z_detect"] = j.get("z")
+                d["curves"]["rim_trains"] = j.get("rim")
                 if j.get("junctions") is not None:
                     d["detection"] = detection(j["junctions"], d["true_junctions"], LIM["tol"])
         by[(cond, arm)] = d
