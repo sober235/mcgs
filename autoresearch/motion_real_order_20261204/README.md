@@ -33,8 +33,8 @@
 | 文件 | 内容 |
 |---|---|
 | `probe_t2_order.py` | 只读探针：在 amax 上读 UIH 原始文件（RAWDATA-V004，XML 协议 + 每条线 704 字节线头 + 32 通道 × 512 点）的线头，只输出 train / echo / ky / kz / flag 五个小整数字段；不读出、不打印姓名、日期、时间戳、UID 和检查目录名 |
-| `t2_order_hyw.npz` | 探针的输出（71005 条线，文件顺序 = 采集顺序；两个单调计数器每条线固定加 65536，是线计数，不是时间戳） |
+| `t2_order_hyw.csv.gz` | 探针的输出（71005 条线，文件顺序 = 采集顺序；两个单调计数器每条线固定加 65536，是线计数，不是时间戳） |
 | `order_analysis.py` | 映射到仿真网格（ky 不变，kz − 44）、与仿真两种顺序比较、画图 |
 | `order_summary.json` | 上述数字 |
 
-复现：`ssh -p 2222 alias 'python3 -' < probe_t2_order.py > probe.out`，取最后一行 base64 解码为 `t2_order_hyw.npz`，再运行 `python order_analysis.py`。
+复现：`ssh -p 2222 alias 'python3 -' < probe_t2_order.py > probe.out`，取最后一行 base64 解码为 `t2_order_hyw.csv.gz`，再运行 `python order_analysis.py`。

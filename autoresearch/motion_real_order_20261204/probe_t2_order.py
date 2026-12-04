@@ -3,7 +3,8 @@
 
 Run on amax with any Python 3 + numpy, script on stdin:
     ssh -p 2222 alias 'python3 -' < probe_t2_order.py > probe.out
-The last line of the output is a base64 .npz with one row per raw line (file order = acquisition order):
+The last line of the output is base64 of a gzip CSV (t2_order_hyw.csv.gz, header train,echo,ky,kz,flag) with one
+row per raw line (file order = acquisition order):
     train  (header bytes 70-71)  echo-train counter, 0..223
     echo   (bytes 72-73)         echo index inside the train, 0..314
     ky     (bytes 74-75)         phase-encode index, 0..255 (centre 128)
@@ -12,7 +13,7 @@ The last line of the output is a base64 .npz with one row per raw line (file ord
 Layout found on 2026-12-04: 'RAWDATA-V004' file, XML protocol up to '</UProtocol>', then records of 131776 bytes =
 704-byte line header + 32 channels x 512 samples x complex64. Only these five small index fields leave the server: no
 name, date, time stamp, UID or the exam directory name (it carries a date) is read out or printed."""
-import base64, glob, io, os, re
+import base64, glob, gzip, io, os, re
 import numpy as np
 
 ROOT = "/data1/data1_congcong/data/MC_Jia"
@@ -31,9 +32,7 @@ mm = np.memmap(RP, dtype=np.uint8, mode="r", offset=XE, shape=(n, STRIDE))
 h = np.array(mm[:, :80])
 assert np.all(h[:, 6:8].copy().view("<u2").ravel() == HDR), "line header size is not 704 bytes"
 u16 = h.view("<u2")
-out = dict(train=u16[:, 35].copy(), echo=u16[:, 36].copy(), ky=u16[:, 37].copy(), kz=u16[:, 38].copy(),
-           flag=u16[:, 2].copy())
-b = io.BytesIO()
-np.savez_compressed(b, **out)
+cols = (u16[:, 35], u16[:, 36], u16[:, 37], u16[:, 38], u16[:, 2])     # train, echo, ky, kz, flag
+text = "train,echo,ky,kz,flag\n" + "".join(f"{a},{b},{c},{d},{e}\n" for a, b, c, d, e in zip(*(x.tolist() for x in cols)))
 print("records", n, "xml_end", XE)
-print(base64.b64encode(b.getvalue()).decode())
+print(base64.b64encode(gzip.compress(text.encode(), mtime=0)).decode())

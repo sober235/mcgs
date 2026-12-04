@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""order_analysis.py -- the real echo-train order of the hyw T2W scan (t2_order_hyw.npz, from probe_t2_order.py)
+"""order_analysis.py -- the real echo-train order of the hyw T2W scan (t2_order_hyw.csv.gz, from probe_t2_order.py)
 compared with the two orders the motion simulations assumed (schedule.build of the first version: "linear" = kz outer,
 ky inner raster, consecutive points form a train; "interleaved" = raster point i goes to train i % n_trains).
 
@@ -19,8 +19,8 @@ KZ0 = 44
 
 
 def load():
-    d = np.load(HERE / "t2_order_hyw.npz")
-    tr, ec, ky, kz, fl = (d[k].astype(int) for k in ("train", "echo", "ky", "kz", "flag"))
+    import rorder
+    tr, ec, ky, kz, fl = rorder.load_table(HERE / "t2_order_hyw.csv.gz")
     noise = (ky == 0) & (kz == 0) & (tr == 0)
     prescan = (fl == 1) & (tr == 0)          # 945 lines at the k-space centre before the first imaging train
     img = ~noise & ~prescan                  # flag 1 inside trains 88-133 marks the central (calibration) region: kept
@@ -130,7 +130,7 @@ def figure(treal, sims, pts, out_png):
     ax.plot(88, 128, marker="+", color="k", ms=5, mew=0.8)
     ax.text(-0.25, 1.06, "d", transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
     fig.savefig(out_png, dpi=600, bbox_inches="tight")
-    fig.savefig(out_png.with_suffix(".pdf"), bbox_inches="tight")
+    fig.savefig(out_png.with_suffix(".pdf"), bbox_inches="tight", metadata={"CreationDate": None})
     plt.close(fig)
 
 
