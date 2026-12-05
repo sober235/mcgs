@@ -30,6 +30,14 @@ Reading rule, written before the first run (2026-12-04):
 Also reported, never judged: the share of every train's measured energy that the scout explains (1 - |y - yhat|^2 /
 |y|^2; held-out trains against fitted ones), and a one-step 6-parameter estimate per echo train.
 
+Follow-up table (--table near; added 2026-12-04 AFTER the first table's result was seen, so it is exploratory and
+changes no reading above): the first table showed that the scout explains an unseen echo train only when fitted
+trains are close (kz_Tc, unmoved data: 0.82, 0.64, 0.40, 0.27, 0.17 of the energy of the first five held-out trains,
+nothing beyond). Here the pose is estimated from the held-out trains within N trains of a fitted one only
+(N = 2, 3, 5 for kz_Tc; N = 1 for rl_DTa), with up to 12 iterations, and the whole-block estimate of kz_Tc is run to
+16 iterations (it was still moving after 4). Same limits: usable = error <= 0.3 mm and unmoved control <= 0.2 mm.
+Written to <root4>/eval/pose_probe_near.json.
+
 Written to <root4>/eval/pose_probe.json (and the artifact folder). No clock value is read, printed or written.
 """
 import argparse
@@ -57,6 +65,12 @@ RUNS = {  # name: (case, scout arm, data)
     "kz_Tc:B0:moved": ("kz_Tc", "B0", "moved"),
     "il_Tc:Ow:moved": ("il_Tc", "Ow", "moved"),
 }
+NEAR = {  # follow-up table: name -> (case, scout arm, data, trains from a fitted one or None = whole block, iterations)
+    **{f"kz_Tc:Ow:{d}:near{n}": ("kz_Tc", "Ow", d, n, 12) for d in ("moved", "unmoved") for n in (2, 3, 5)},
+    **{f"kz_Tc:Ow:{d}:all16": ("kz_Tc", "Ow", d, None, 16) for d in ("moved", "unmoved")},
+    **{f"rl_DTa:Ow:{d}:near1": ("rl_DTa", "Ow", d, 1, 12) for d in ("moved", "unmoved")},
+}
+TABLES = dict(first=RUNS, near=NEAR)
 STEP = np.array([0.1, 0.1, 0.1, 0.1, 0.1, 0.1])          # central-difference steps: degrees, mm
 LIMITS = dict(usable_mm=0.3, control_mm=0.2, not_usable_share=0.5)
 log = lambda *a: print(*a, flush=True)
@@ -162,12 +176,15 @@ def brain_err(xa, g_true, pts):
     return dict(mean_mm=float(d.mean()), max_mm=float(d.max()))
 
 
-def run_one(name, workers, out_path, max_it=4):
+def run_one(name, workers, out_path, max_it=4, near=None):
     import h5py
 
     import geom
     import simulate
-    case, arm, data = RUNS[name]
+    spec = RUNS[name] if name in RUNS else NEAR[name]
+    case, arm, data = spec[:3]
+    if len(spec) > 3:
+        near, max_it = spec[3], spec[4]
     order, cond = CASES[case]
     root = ROOTS[order]
     cdir, res = root / "data" / order / cond, root / "trainer" / "results_arc"
@@ -183,8 +200,11 @@ def run_one(name, workers, out_path, max_it=4):
     assert (mask3 == mask3[:1]).all(), "the mask changes along the readout"
     sel = (mask3[0] > 0) & (train_of >= 0)                      # sampled phase-encode points inside the support
     tr_cols = train_of[sel]                                     # echo train of every selected column
-    hcols = np.flatnonzero(np.isin(tr_cols, held))
     kcols = np.flatnonzero(~np.isin(tr_cols, held))
+    kept = np.setdiff1d(np.arange(n_trains), held)
+    dist = np.array([int(np.abs(kept - t).min()) for t in held])       # trains to the nearest fitted train
+    used = held if near is None else held[dist <= int(near)]            # the trains the pose is estimated from
+    hcols = np.flatnonzero(np.isin(tr_cols, used))
     cols_of_train = {int(t): np.flatnonzero(tr_cols == t) for t in range(n_trains)}
     src = cdir / "ksp_T2.h5" if data == "moved" else c1.HYW / "ksp_T2.h5"
     Y = simulate._read(src, ("kspace", "ksp"))[:, :, sel]       # (coils, readout, columns)
@@ -197,7 +217,9 @@ def run_one(name, workers, out_path, max_it=4):
     poses = [geom.Rigid.from_json(truth["train_poses"][int(t)]) for t in held]
     same = all(np.allclose(p.R, poses[0].R, atol=1e-9) and np.allclose(p.t, poses[0].t, atol=1e-9) for p in poses)
     g_true = poses[0] if data == "moved" else geom.Rigid.identity()
-    log(f"[{name}] scout {exp}; {len(held)} held-out trains {held[0]}..{held[-1]}, {len(hcols)} of {len(tr_cols)} "
+    log(f"[{name}] scout {exp}; {len(held)} held-out trains {held[0]}..{held[-1]}, pose from {[int(t) for t in used]}"
+        if near is not None else f"[{name}] scout {exp}; pose from all held-out trains")
+    log(f"[{name}] {len(held)} held-out trains {held[0]}..{held[-1]}, {len(hcols)} of {len(tr_cols)} "
         f"sampled lines; truth pose the same for all held-out trains: {same}")
 
     def lines(x):
@@ -232,6 +254,7 @@ def run_one(name, workers, out_path, max_it=4):
     rec = dict(name=name, case=case, order=order, cond=cond, scout_exp=exp, scout_arm=arm, data=data,
                alpha_abs=abs(alpha), alpha_phase_rad=float(np.angle(alpha)), n_trains=n_trains,
                heldout_trains=[int(t) for t in held], n_lines=int(len(tr_cols)), n_lines_heldout=int(len(hcols)),
+               near=near, max_it=int(max_it), pose_from_trains=[int(t) for t in used],
                truth_same_pose=bool(same), truth_x=pose_x(g_true).tolist(),
                truth_brain_disp_mm=[float(truth["train_brain_disp_mm"][int(t)]) for t in held] if data == "moved" else None,
                truth_soft_amp=[float(truth["soft_amp"][int(t)]) for t in held] if data == "moved" else None,
@@ -275,10 +298,10 @@ def run_one(name, workers, out_path, max_it=4):
     Path(out_path).write_text(json.dumps(rec))
 
 
-def verdicts(runs):
+def verdicts(runs, suffixes=("",)):
     out = {}
-    for case in CASES:
-        m, u = runs.get(f"{case}:Ow:moved"), runs.get(f"{case}:Ow:unmoved")
+    for case, suf in [(c, s) for c in CASES for s in suffixes]:
+        m, u = runs.get(f"{case}:Ow:moved{suf}"), runs.get(f"{case}:Ow:unmoved{suf}")
         if not m:
             continue
         e, e0 = m["err"]["mean_mm"], m["err_uncorrected"]["mean_mm"]
@@ -290,14 +313,17 @@ def verdicts(runs):
         else:
             reading = "partial" if ctrl is not None else "no unmoved control"
         b0 = runs.get(f"{case}:B0:moved")
-        out[case] = dict(err_mm=e, uncorrected_mm=e0, unmoved_control_mm=ctrl, reading=reading,
-                         absorbed_model_est_mm=None if b0 is None else b0["est_brain_disp_mm"])
+        out[case + suf] = dict(err_mm=e, uncorrected_mm=e0, unmoved_control_mm=ctrl, reading=reading,
+                               absorbed_model_est_mm=None if b0 is None else b0["est_brain_disp_mm"],
+                               x_est=m["x_est"], truth_x=m["truth_x"], pose_from_trains=m.get("pose_from_trains"),
+                               iterations=len(m["history"]))
     return out
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--runs", nargs="+", default=list(RUNS), choices=list(RUNS))
+    ap.add_argument("--table", default="first", choices=sorted(TABLES))
+    ap.add_argument("--runs", nargs="+", default=None)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--one", help="internal: one run in this process, result written to --out")
     ap.add_argument("--out")
@@ -305,16 +331,21 @@ def main():
     if args.one:
         run_one(args.one, args.workers, args.out)
         return
+    table = TABLES[args.table]
+    names = args.runs or list(table)
+    assert all(n in table for n in names), f"runs of table {args.table}: {list(table)}"
     log(f"self-test: rigid_fast against warp.rigid, max difference {self_test():.2e}")
     tmp = R4 / "eval" / "pose_probe_parts"
     tmp.mkdir(parents=True, exist_ok=True)
     procs = {n: subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--one", n, "--workers",
                                   str(args.workers), "--out", str(tmp / (n.replace(":", "_") + ".json"))])
-             for n in args.runs}
+             for n in names}
     failed = [n for n, p in procs.items() if p.wait() != 0]
-    runs = {n: json.loads((tmp / (n.replace(":", "_") + ".json")).read_text()) for n in args.runs if n not in failed}
-    out = dict(limits=LIMITS, step=STEP.tolist(), failed=failed, verdicts=verdicts(runs), runs=runs)
-    dst = R4 / "eval" / "pose_probe.json"
+    runs = {n: json.loads((tmp / (n.replace(":", "_") + ".json")).read_text()) for n in names if n not in failed}
+    sufs = ("",) if args.table == "first" else sorted({":" + n.split(":")[3] for n in names})
+    out = dict(table=args.table, limits=LIMITS, step=STEP.tolist(), failed=failed, verdicts=verdicts(runs, sufs),
+               runs=runs)
+    dst = R4 / "eval" / ("pose_probe.json" if args.table == "first" else f"pose_probe_{args.table}.json")
     dst.write_text(json.dumps(out, indent=1) + "\n")
     art = os.environ.get("MCGS_ARTIFACT_DIR")
     if art:
