@@ -83,6 +83,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cases", default=",".join(REAL_CASES))
     ap.add_argument("--arms", default=",".join(ORDER))
+    ap.add_argument("--tag", default="", help="suffix of the log, so a later round never overwrites an earlier one")
+    ap.add_argument("--ref_arm", default="gs_joint", help="the arm the per-case 'closer' counts are taken for")
     a = ap.parse_args()
     cases, arms = a.cases.split(","), a.arms.split(",")
 
@@ -160,25 +162,25 @@ def main():
                  nrmse_E_tc=float(np.mean(per(arm, "nrmse_E_tc"))))
         for k in ["enh_bias_et", "leak_pre_et", "vol_enh", "dice_enh"] + REL_KEYS:
             s[k] = float(np.mean(per(arm, k)))
-        if arm in arms and arm != "gs_joint" and per("gs_joint", "nrmse_E_tc"):
-            mc = {x["case"]: x["nrmse_E_tc"] for x in rows if x["arm"] == "gs_joint"}
+        if arm in arms and arm != a.ref_arm and per(a.ref_arm, "nrmse_E_tc"):
+            mc = {x["case"]: x["nrmse_E_tc"] for x in rows if x["arm"] == a.ref_arm}
             s["cases_mcgs_closer"] = sum(int(mc[x["case"]] < x["nrmse_E_tc"]) for x in rows
                                          if x["arm"] == arm and x["case"] in mc)
         summary.append(s)
     print("\nmean over cases (primary nrmse_E_tc, %; then mean signed relative errors, %)")
     print(f"{'arm':>12} {'nrmse_E_tc':>10} {'enh_bias':>9} {'leak_pre':>9} {'vol_enh':>8} {'dice_enh':>8} "
-          f"{'c_et_post':>9} {'c_ncr_post':>10}  MC-GS closer")
+          f"{'c_et_post':>9} {'c_ncr_post':>10}  {a.ref_arm} closer")
     for s in sorted(summary, key=lambda s: s["nrmse_E_tc"]):
         print(f"{s['label']:>12} {s['nrmse_E_tc']:10.2f} {s['enh_bias_et']:+9.2f} {s['leak_pre_et']:+9.2f} "
               f"{s['vol_enh']:+8.1f} {s['dice_enh']:8.3f} {s['c_et_post']:+9.2f} {s['c_ncr_post']:+10.2f}  "
               f"{s.get('cases_mcgs_closer', '')}")
 
-    out = dict(mode="lesion_quant", cases=cases, tau=tau, tau_grid=TAUS, tau_pooled_dice=pooled, dilate=DILATE,
+    out = dict(mode="lesion_quant", ref_arm=a.ref_arm, cases=cases, tau=tau, tau_grid=TAUS, tau_pooled_dice=pooled, dilate=DILATE,
                normalisation="each volume / its own median over the truth's tumour-free white matter",
                truth={c: dict(stats=refs[c]["stats"], regions=refs[c]["vox"],
                               enh_mask_vox=int(refs[c]["mask"].sum())) for c in cases},
                summary=summary, rows=rows)
-    p = T / "logs" / "lesion_quant_pdgm.json"
+    p = T / "logs" / f"lesion_quant_pdgm{'_' + a.tag if a.tag else ''}.json"
     json.dump(out, open(p, "w"), indent=1)
     art = os.environ.get("MCGS_ARTIFACT_DIR")
     if art:

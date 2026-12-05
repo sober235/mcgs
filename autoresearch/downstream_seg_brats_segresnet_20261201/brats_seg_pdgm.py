@@ -44,11 +44,15 @@ PDGM = Path("/data2/congcong/data/FM_data/UCSF-PDGM_lh/PKG - UCSF-PDGM Version 5
 W = Path(os.environ.get("BRATS_BUNDLE", "/home/congcongliu/models/monai-brats-segresnet"))
 CKPT = W / "models" / "model.pt"
 SEG_DIR = T / "seg_brats_segresnet"
+# round 2 (README): the two GS arms re-run with the paper's current method by pdgm_gs_rerun.py
+GS2 = Path(os.environ.get("PDGM_GS2", "/data0/congcong/code/GS/3DGS/outputs/codex_artifacts/"
+                                      "mcgs_downstream_pdgm_gsrerun_20261205"))
+ROUND2 = ["gs_single_v2", "gs_joint_v2"]
 
 ORDER = ["zf", "cgsense", "cssense", "jsense", "spirit", "zsssdu", "dip", "inr", "mcinr", "gs_single", "gs_joint"]
 LABEL = {"zf": "ZF", "cgsense": "CG-SENSE", "cssense": "CS-SENSE", "jsense": "Joint SENSE", "spirit": "L1-SPIRiT",
          "zsssdu": "ZS-SSDU", "dip": "3D-DIP", "inr": "3D-INR", "mcinr": "MC-INR", "gs_single": "GS-single",
-         "gs_joint": "MC-GS"}
+         "gs_joint": "MC-GS", "gs_single_v2": "GS-single v2", "gs_joint_v2": "MC-GS v2"}
 REAL_CASES = ["UCSF-PDGM-0004", "UCSF-PDGM-0023", "UCSF-PDGM-0031", "UCSF-PDGM-0053"]
 TARGETS = {"tc": (0, (1, 4)), "wt": (1, (1, 2, 4)), "et": (2, (4,))}     # output channel, expert labels
 PRIORITY = ["tc", "wt", "et"]
@@ -108,6 +112,8 @@ def paths(arm, case, scan):
         return R / "tv" / f"cssense_o200_lam{cs_lambda(case, scan):g}_full_{scan}_complex.npy", False
     if arm == "gs_single":
         return R / f"gs_single_{scan}" / f"gs_single_{scan}_raw_complex.npy", True
+    if arm in ROUND2:                               # hard-DC export, same (x, z, y) layout as the September GS arms
+        return GS2 / "recon" / case / f"{arm}_{scan}_complex.npy", True
     if arm == "gs_joint":
         return R / "gs_joint" / f"gs_joint_{scan}_raw_complex.npy", True
     return R / f"{arm}_{scan}_complex.npy", False
@@ -275,12 +281,13 @@ def run_score(a, net):
         print(f"DEVIATION from the pre-registered gate (gate chose {gate.get('chosen_target')!r}): {a.deviation}",
               flush=True)
     rows = []
+    seg_dir = SEG_DIR.with_name(f"{SEG_DIR.name}_{a.tag}") if a.tag else SEG_DIR
     for case in a.cases.split(","):
         g, t2, fl, support = case_data(case)
         mpre, mpost = np.abs(g["pre"]).astype(np.float32), np.abs(g["post"]).astype(np.float32)
         refs = {t: np.isin(g["tumor"], labs) for t, (_, labs) in TARGETS.items()}
         tpred = net.segment(mpost, mpre, t2, fl)
-        (SEG_DIR / case).mkdir(parents=True, exist_ok=True)
+        (seg_dir / case).mkdir(parents=True, exist_ok=True)
         for t, (ch, _) in TARGETS.items():
             rows.append(dict(case=case, arm="truth", label="truth", target=t, primary=t == a.target,
                              vox=int(tpred[ch].sum()), expert_vox=int(refs[t].sum()),
@@ -295,7 +302,7 @@ def run_score(a, net):
                 continue
             cp, cq = corr(vpre, mpre, support), corr(vpost, mpost, support)
             pred = net.segment(vpost * support, vpre * support, t2, fl)
-            np.savez_compressed(SEG_DIR / case / f"{arm}_pred.npz", tc=pred[0], wt=pred[1], et=pred[2])
+            np.savez_compressed(seg_dir / case / f"{arm}_pred.npz", tc=pred[0], wt=pred[1], et=pred[2])
             for t, (ch, _) in TARGETS.items():
                 tv = int(tpred[ch].sum())
                 rows.append(dict(case=case, arm=arm, label=LABEL.get(arm, arm), target=t, primary=t == a.target,
@@ -330,7 +337,7 @@ def run_score(a, net):
     print(f"\ncriterion 3 (truth > ZF in every case): {'PASS' if c3_ok else 'FAIL'}  {c3}", flush=True)
     write_json(dict(mode="score", target=a.target, deviation=a.deviation, gate_choice=gate.get("chosen_target"),
                     cases=a.cases.split(","), **provenance(net), criterion3=c3, criterion3_passed=c3_ok, summary=agg,
-                    rows=rows), f"brats_segresnet_score_{a.target}.json")
+                    rows=rows), f"brats_segresnet_score_{a.target}{'_' + a.tag if a.tag else ''}.json")
 
 
 def main():
@@ -342,6 +349,8 @@ def main():
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--deviation", default="",
                     help="score only: user-approved reason for scoring a target the gate did not choose (logged)")
+    ap.add_argument("--tag", default="", help="score only: suffix of the log and of the mask folder, so a later round "
+                                              "never overwrites an earlier one (round 2: --tag round2)")
     a = ap.parse_args()
     if a.mode == "score" and not a.target:
         ap.error("score needs --target (the one the gate chose)")
