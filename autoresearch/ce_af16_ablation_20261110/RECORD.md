@@ -87,3 +87,24 @@ cells and in all four whole-head metrics of both contrasts (+0.108 / +0.075 dB o
 Server: `mcgs_framework_ablation_record_20261203/supplement_2x2_t1flair_af24/` (figure, scores and volumes of all six
 runs; own SHA256SUMS, verified; the other checksum lists unchanged and still verified). PNG sha256
 473364baf1442611f664dceec02d9c71e056d296b3d689c596f87ad4310da651.
+
+## Supplement: T1+FLAIR 2x2 after coupling tuning, AF16 + AF24 (2026-12-04, user: "Start the autoresearch parameter adjustment, and the MCGS effect should be the best."; not the record)
+
+Stage four of `ablation_coupling_tune_20261111` (program.md section 12; RESULTS.md section 13). Only joint-only
+coupling settings were tuned, one setting for both acceleration factors; keeper = P3 + `loss.ptv_guide_alpha=0.5`
+(cross-contrast guide of the phase TV). Only the cell "MC-GS with regularization" is new (`tn_t1flair_fin_full_vol`,
+`tn_t1flair24_fin_full_vol`); the other three cells are the runs of the two supplements above.
+
+- PSNR margin of MC-GS over single GS, both with regularization (dB, T1 / FLAIR): AF16 +0.091 / +0.045 ->
+  +0.137 / +0.070; AF24 +0.108 / +0.075 -> +0.158 / +0.093. Seed-7 check at AF16: +0.135 / +0.069.
+- Whole head: MC-GS with regularization best in all four metrics of both contrasts at both acceleration factors.
+- Figures `ablation_t1flair_tuned_2x2_three_planes_180_124_76` and
+  `ablation_t1flair24_tuned_2x2_three_planes_180_124_76`: best in 17/18 panel cells at AF16 (lost: coronal 124
+  FLAIR SSIM, 0.91963 vs 0.91974 of single GS; the untuned AF16 figure above is 18/18) and 18/18 at AF24.
+- Limits: one subject; the setting was chosen on this subject's own reference score; seed 7 at AF16 only.
+
+Server: `mcgs_framework_ablation_record_20261203/supplement_2x2_t1flair_tuned/` (figure/, recon_data/ = the two new
+volumes, scores/, seed7_check/, experiments_ledger.jsonl with 72 rows; own SHA256SUMS, each copy compared byte for
+byte with its source; the other four checksum lists unchanged and still verified, 2026-12-04 PST). PNG sha256:
+AF16 5a250862fdd094c5bcbf56f1f5a886916e396f958a4252924a5496d87f2ff673, AF24
+f180e840bdd2180412eb0d0a7627c29e78cd2f89452c3bae3f2e12809f6e7dbb.
