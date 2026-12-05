@@ -1,0 +1,10 @@
+Downstream lesion analyses, UCSF-PDGM, 16-fold retrospective undersampling, four cases with expert labels.
+a, Automatic tumour-core segmentation (BraTS-trained SegResNet; plain and enhanced T1 = image under test, T2 and FLAIR = original): Dice against the expert label. Hollow markers, cases; thick tick, mean of the four cases. Dashed line, the fully sampled reference (0.917). Band, MC-GS mean +- 0.005, the tie band fixed before scoring. Rows sorted by mean.
+b, Error of the enhancement map (enhanced minus plain, white-matter units) inside the expert tumour core, relative to the fully sampled reference. Dashed lines, the reference blurred (Gaussian sigma 1 or 2 voxels) or with complex noise (sigma 0.1): 35.03, 54.90, 35.15 %. Rows sorted by mean.
+c, Change of the plain-scan signal in the expert enhancing region, as a percentage of the reference enhancement; three cases (in case 0031 the expert enhancing region does not enhance in the reference, so the ratio is undefined; found after the results were read). Dagger, methods that reconstruct both scans jointly.
+
+MC-GS: a 0.8989 (rank 3 of 11; inside the tie band: 3D-INR, ZS-SSDU, GS-single, L1-SPIRiT); b 33.25 % (rank 2 of 11); c +0.08 %.
+order a: 3D-DIP 0.909, 3D-INR 0.901, MC-GS 0.899, ZS-SSDU 0.897, GS-single 0.897, L1-SPIRiT 0.894, CS-SENSE 0.883, Joint SENSE 0.879, MC-INR 0.870, CG-SENSE 0.866, ZF 0.844
+order b: GS-single 29.96, MC-GS 33.25, 3D-DIP 34.58, 3D-INR 38.70, ZS-SSDU 39.50, CS-SENSE 39.74, L1-SPIRiT 41.07, Joint SENSE 41.08, MC-INR 45.79, CG-SENSE 49.00, ZF 57.27
+c: ZF +0.95, CG-SENSE +0.43, CS-SENSE +0.45, Joint SENSE +0.68, L1-SPIRiT +0.23, ZS-SSDU -0.05, 3D-DIP +0.11, 3D-INR -1.33, MC-INR +3.26, GS-single +0.34, MC-GS +0.08
+Note: the segmentation gate failed on the noise clause; a is scored under a user-approved, labelled deviation (README.md).
