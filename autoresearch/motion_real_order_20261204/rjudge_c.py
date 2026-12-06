@@ -36,6 +36,26 @@ def c1_reading(x):
     return "passed" if x >= LIM["c1_pass"] else ("failed" if x < LIM["c1_fail"] else "partial")
 
 
+def registration_block(reg):
+    """What the judge file carries of hold_reg.py's report (also used by the figure's dry run)."""
+    return dict(given_sha256=reg["given_sha256"], near=reg["near"], failed=reg["failed"],
+                states={k: {f: s[f] for f in ("trains", "truth_x", "uncorrected", "err_mm", "unmoved_control_mm",
+                                              "reading", "estimates")} for k, s in reg["states"].items()})
+
+
+def same_pose(run_poses, reg):
+    """Report only: did the refit run carry the pose that the registration report describes? Largest difference
+    between the run's given poses (states 1..) and the report's estimates from the N trains that were used."""
+    if not run_poses:
+        return None
+    d = 0.0
+    for k, s in reg["states"].items():
+        x = s["estimates"][f"N{reg['near']}:moved"]["x"]
+        g = run_poses[int(k)]
+        d = max(d, float(np.abs(np.asarray(g["theta_deg"] + g["t_mm"]) - np.asarray(x)).max()))
+    return d
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--order", default="rl")
@@ -87,11 +107,8 @@ def main():
         v["C2"] = dict(dT1=hr["dT1"], passed=bool(hr["dT1"] >= LIM["c2_dT1"]))
     rep = r2common.ROOT4 / "eval" / f"hold_reg_{ev.exp_name('af12', order, cond, 'Hr')}.json"
     if rep.exists():
-        reg = json.loads(rep.read_text())
-        out["registration"] = dict(given_sha256=reg["given_sha256"], near=reg["near"], failed=reg["failed"],
-                                   states={k: {f: s[f] for f in ("trains", "truth_x", "uncorrected", "err_mm",
-                                                                 "unmoved_control_mm", "reading", "estimates")}
-                                           for k, s in reg["states"].items()})
+        out["registration"] = registration_block(json.loads(rep.read_text()))
+        out["registration"]["run_pose_minus_estimate_max"] = same_pose((hr or {}).get("given_poses"), out["registration"])
     bad = ev.clock_keys(out)
     assert not bad, f"clock keys: {bad}"
     dst = r2common.ROOT4 / "eval" / ("rjudge_c.json" if (order, cond) == ("rl", "DTc") else f"rjudge_c_{order}_{cond}.json")
@@ -115,6 +132,8 @@ def main():
         for k, s in out["registration"]["states"].items():
             print(f"registration state {k}: error {s['err_mm']:.3f} mm (uncorrected {s['uncorrected']['mean_mm']:.3f}), "
                   f"unmoved control {s['unmoved_control_mm']}, reading {s['reading']}", flush=True)
+        print(f"refit's fixed pose minus the report's estimate (largest of the six numbers): "
+              f"{out['registration']['run_pose_minus_estimate_max']}", flush=True)
     print(f"missing: {out['missing']}; wrote {dst.name}", flush=True)
 
 
