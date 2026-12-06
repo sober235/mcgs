@@ -24,6 +24,11 @@ One call = one training:
                       registered independent command plus the no-prior overrides of abl_framework.py (NOPRIOR,
                       the same tokens as the no-prior row). 2x2 cell "single GS w/o regularisation" (user 2026-12-03)
   --smoke             30 iterations in the smoke tree
+  --trainer_dir       stage 5, part B (program.md 13): run in a patched trainer copy (trainer_s5rev, built by
+                      patch_trainer_s5.py; the knee study's verified patch on the same source commit). Its outputs go
+                      to <root>/<trainer_dir>/results_arc; comparators and the registered base are still read from
+                      <root>/trainer/results_arc. Of the keys the patch adds only the joint-only ones are admitted
+                      (PATCHED_DIRS below); the copy is checked against PATCHED.json and the pinned sha256.
 
 It reuses the verified trainer copy of the framework ablation (ROOT/trainer, source 54f8a2a) and checks every
 tracked file of it against the git tree of that commit; it copies nothing and edits nothing. Recipes and the
@@ -75,6 +80,11 @@ KEYS = ("head_psnr", "head_ssim", "head_hfen", "nmse")
 # stage 1: parameters of the joint model only (no counterpart in an independent single-contrast model)
 ALLOWED_FLAGS = ("--lambda_edge", "--lambda_dtv", "--dtv_eta_scale", "--edge_p", "--edge_kappa")
 ALLOWED_SETS = ("loss.edge_tv_guide_alpha", "loss.ptv_guide_alpha", "loss.dtv_w_floor")
+# stage 5, part B: joint-only keys that exist only in a patched trainer copy (the mirrored directional TV: the second
+# contrast guides a directional TV on the first). The per-contrast keys of the same patch are NOT admitted.
+PATCHED_DIRS = {"trainer_s5rev": ("loss.lambda_dtv_rev", "loss.dtv_rev_eta_scale", "loss.dtv_rev_w_floor")}
+PATCHED_SHA256 = {"trainer_s5rev": {"paired_gs/trainers/joint_trainer.py":
+                                    "89b602a52638ec3956609808fe7267638283a635731e7901f65428cfcb370832"}}
 # stage 2: within-contrast priors, changed symmetrically (full, iso and both independent models alike)
 SYM_FLAGS = ("--lambda_ptv",)
 SYM_TASKS = ("t1t2", "t1t2tb")
@@ -116,11 +126,16 @@ ap.add_argument("--ref_c", default=None)
 ap.add_argument("--volumes", action="store_true")
 ap.add_argument("--noprior", action="store_true", help="nojoint kinds only: within-contrast priors off (2x2 cell)")
 ap.add_argument("--smoke", action="store_true")
+ap.add_argument("--trainer_dir", default="trainer", choices=["trainer", *PATCHED_DIRS],
+                help="stage 5 part B: a patched trainer copy (default: the verified copy)")
 ap.add_argument("--dry", action="store_true", help="build and check the command only (CPU), train nothing")
 args = ap.parse_args()
 assert re.fullmatch(r"[a-z0-9_]+", args.name), "--name: lower-case letters, digits, underscore"
 root = OUT / "smoke" if args.smoke else OUT
 TR, RES, TUNE = root / "trainer", root / "trainer/results_arc", root / "tune"
+RUN_TR = root / args.trainer_dir                                  # where this run trains (TR unless --trainer_dir)
+RUN_RES = RUN_TR / "results_arc"                                  # its outputs; RES stays the registered results
+assert args.trainer_dir == "trainer" or args.kind in ("full", "noprior"), "a patched copy runs joint models only"
 
 
 def parse_overrides(text):
@@ -130,7 +145,8 @@ def parse_overrides(text):
     for flag, val in zip(tok[0::2], tok[1::2]):
         if flag == "--set":
             key = val.split("=", 1)[0]
-            assert "=" in val and key in ALLOWED_SETS, f"stage 1 does not tune {key}; allowed: {ALLOWED_SETS}"
+            allowed = ALLOWED_SETS + PATCHED_DIRS.get(args.trainer_dir, ())
+            assert "=" in val and key in allowed, f"stage 1 does not tune {key}; allowed: {allowed}"
         else:
             assert flag in ALLOWED_FLAGS, f"stage 1 does not tune {flag}; allowed: {ALLOWED_FLAGS}"
             float(val)
@@ -184,21 +200,34 @@ def last_value(argv, flag):
 
 
 def verify_trainer():
-    """Every blob of arc/, paired_gs/, diag_artefact/ in the tree of SRC_HEAD must be in the copy, byte for byte."""
-    assert TR.is_dir(), f"{TR} is missing: run the framework ablation's runner first"
+    """Every blob of arc/, paired_gs/, diag_artefact/ in the tree of SRC_HEAD must be in the copy, byte for byte.
+    A patched copy (--trainer_dir) differs in exactly the files of its PATCHED.json, which must be the pinned ones
+    (PATCHED_SHA256) and must have the recorded sha256."""
+    assert RUN_TR.is_dir(), f"{RUN_TR} is missing: run the framework ablation's runner (or patch_trainer_s5.py) first"
+    patched = {}
+    if args.trainer_dir != "trainer":
+        info = json.load(open(RUN_TR / "PATCHED.json"))
+        assert info["base_commit"] == C["SRC_HEAD"], f"{RUN_TR} was patched from {info['base_commit'][:7]}"
+        patched = info["files"]
+        assert patched == PATCHED_SHA256[args.trainer_dir], f"{RUN_TR}/PATCHED.json is not the pinned patch"
     tree = subprocess.run(["git", "-C", str(SRC), "ls-tree", "-r", C["SRC_HEAD"], "--", *C["CODE_DIRS"]],
                           check=True, capture_output=True, text=True).stdout
-    n, bad = 0, []
+    n, bad, seen = 0, [], set()
     for line in tree.splitlines():
         meta, path = line.split("\t", 1)
         if meta.split()[1] != "blob":
             continue
-        f = TR / path
+        f = RUN_TR / path
         data = f.read_bytes() if f.is_file() else None
-        if data is None or hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() != meta.split()[2]:
+        if path in patched:
+            seen.add(path)
+            good = data is not None and hashlib.sha256(data).hexdigest() == patched[path]
+        else:
+            good = data is not None and hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() == meta.split()[2]
+        if not good:
             bad.append(path)
         n += 1
-    assert n > 0 and not bad, f"trainer copy differs from {C['SRC_HEAD'][:7]}: {bad[:10]}"
+    assert n > 0 and not bad and seen == set(patched), f"trainer copy differs from {C['SRC_HEAD'][:7]}: {bad[:10]}"
     return n
 
 
@@ -298,29 +327,34 @@ if args.kind == "iso":
 else:
     cmd = [sys.executable, "-u", "arc/cycle.py", *head, *cyc]
 if args.dry:
-    assert not (TUNE / "claims" / exp).exists() and not (RES / f"{exp}.log").exists(), f"{exp} is taken"
-    log(f"DRY {exp}: registered base {registered(args.task, args.kind)} matches; symmetric {sym_applied or 'none'}; "
+    assert not (TUNE / "claims" / exp).exists() and not (RES / f"{exp}.log").exists() \
+        and not (RUN_RES / f"{exp}.log").exists(), f"{exp} is taken"
+    log(f"DRY {exp} [{args.trainer_dir}, {n} blobs verified]: registered base {registered(args.task, args.kind)} matches; symmetric {sym_applied or 'none'}; "
         f"overrides {ov or 'none'}; no-prior {C['NOPRIOR'] if args.noprior else 'no'}\n{' '.join(cmd)}")
     sys.exit(0)
 (TUNE / "claims").mkdir(parents=True, exist_ok=True)
 (TUNE / "claims" / exp).mkdir()                                   # an existing name stops here
-outs = [RES / f"{exp}.log", RES / f"{exp}_score.json", RES / exp, RES / f"{exp}_volumes.npz"]
-assert not any(p.exists() for p in outs), f"refusing to overwrite outputs of {exp}"
+RUN_RES.mkdir(exist_ok=True)
+outs = [RUN_RES / f"{exp}.log", RUN_RES / f"{exp}_score.json", RUN_RES / exp, RUN_RES / f"{exp}_volumes.npz"]
+assert not any(p.exists() for p in outs) and not (RES / f"{exp}.log").exists(), f"refusing to overwrite outputs of {exp}"
 art = Path(os.environ.get("MCGS_ARTIFACT_DIR", TUNE / "artifacts"))
 art.mkdir(parents=True, exist_ok=True)
-log(f"root {root}; trainer copy verified ({n} blobs of {C['SRC_HEAD'][:7]}); physical GPU {vis}; "
+log(f"root {root}; trainer copy {args.trainer_dir} verified ({n} blobs of {C['SRC_HEAD'][:7]}"
+    f"{'' if args.trainer_dir == 'trainer' else ', patched files as pinned'}); physical GPU {vis}; "
     f"registered base {registered(args.task, args.kind)}; symmetric {sym_applied or 'none'}; "
     f"overrides {ov or 'none'}; seed {args.seed}")
 log(f"===== {exp}\n{' '.join(cmd)}")
 env = dict(os.environ, PYTHONNOUSERSITE="1", PYTHONPATH="", CUDA_DEVICE_ORDER="PCI_BUS_ID")
 with open(outs[0], "w") as lf:
-    rc = subprocess.run(cmd, cwd=TR, env=env, stdout=lf, stderr=subprocess.STDOUT).returncode
+    rc = subprocess.run(cmd, cwd=RUN_TR, env=env, stdout=lf, stderr=subprocess.STDOUT).returncode
 text = open(outs[0]).read()
 entry = dict(task=args.task, name=args.name, exp=exp, kind=args.kind, noprior=args.noprior, seed=args.seed,
              smoke=args.smoke,
              stage=3 if args.task == "t1t2tb" else (2 if sym else 1), hypothesis=args.hyp, sym=sym_applied,
              sym_spec=sym, overrides=ov, gpu=vis, rc=rc,
              job=os.environ.get("MCGS_JOB_ID"), ok=False)
+if args.trainer_dir != "trainer":
+    entry["trainer"] = args.trainer_dir
 ok = rc == 0 and outs[1].exists() and (args.kind != "iso" or "[iso] verified" in text)
 if ok:
     s = json.load(open(outs[1]))
@@ -333,6 +367,8 @@ if ok:
         checks["edge_guide_on"] = "[edge_tv] cross-contrast guide alpha=" in text
     if any(a.startswith("loss.ptv_guide_alpha=") and float(a.split("=")[1]) > 0 for a in ov) and args.kind != "noprior":
         checks["ptv_guide_on"] = "[phase-tv] cross-contrast guide alpha=" in text
+    if any(a.startswith("loss.lambda_dtv_rev=") and float(a.split("=")[1]) > 0 for a in ov):
+        checks["dtv_rev_on"] = f"[k2t1] lambda_dtv_rev={float([a for a in ov if a.startswith('loss.lambda_dtv_rev=')][-1].split('=')[1])}" in text
     if last_value(sym_applied, "--lambda_ptv") > 0:
         checks["ptv_on"] = f"[phase-tv] lambda_ptv={last_value(sym_applied, '--lambda_ptv')}" in text
     entry.update(npts=s["npts"], vram_gb=s["vram_gb"], checks=checks)
