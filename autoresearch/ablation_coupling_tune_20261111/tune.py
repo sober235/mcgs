@@ -80,6 +80,8 @@ KEYS = ("head_psnr", "head_ssim", "head_hfen", "nmse")
 # stage 1: parameters of the joint model only (no counterpart in an independent single-contrast model)
 ALLOWED_FLAGS = ("--lambda_edge", "--lambda_dtv", "--dtv_eta_scale", "--edge_p", "--edge_kappa")
 ALLOWED_SETS = ("loss.edge_tv_guide_alpha", "loss.ptv_guide_alpha", "loss.dtv_w_floor")
+CONTROL_FLAGS = ("--lambda_geo",)             # stage 5 control: stronger within-contrast TV on a single-contrast GS
+CONTROL_TASKS = ("t1flair", "t1flair24")
 # stage 5, part B: joint-only keys that exist only in a patched trainer copy (the mirrored directional TV: the second
 # contrast guides a directional TV on the first). The per-contrast keys of the same patch are NOT admitted.
 PATCHED_DIRS = {"trainer_s5rev": ("loss.lambda_dtv_rev", "loss.dtv_rev_eta_scale", "loss.dtv_rev_w_floor")}
@@ -125,6 +127,9 @@ ap.add_argument("--ref_p", default=None)
 ap.add_argument("--ref_c", default=None)
 ap.add_argument("--volumes", action="store_true")
 ap.add_argument("--noprior", action="store_true", help="nojoint kinds only: within-contrast priors off (2x2 cell)")
+ap.add_argument("--control", default="", help='stage 5 control, nojoint kinds on T1+FLAIR only: ONE within-contrast '
+                'setting made stronger than registered, e.g. "--control=--lambda_geo 0.125". The run is a control, '
+                'never a comparator by default (program.md 13).')
 ap.add_argument("--smoke", action="store_true")
 ap.add_argument("--trainer_dir", default="trainer", choices=["trainer", *PATCHED_DIRS],
                 help="stage 5 part B: a patched trainer copy (default: the verified copy)")
@@ -308,6 +313,11 @@ else:
     sym_applied = [] if args.kind == "noprior" else sym           # the no-prior row has every such prior at zero
 if sym and args.kind == "full" and not args.smoke and args.task == "t1t2":
     assert args.ref_p and args.ref_c, "a full run with --sym needs --ref_p / --ref_c (independents with the same --sym)"
+ctrl = args.control.replace(",", " ").split()                  # "--lambda_geo,0.125" is accepted too (no blank)
+if ctrl:                                                          # stage 5: is the joint gain just "more smoothing"?
+    assert args.kind.startswith("nojoint") and args.task in CONTROL_TASKS and not sym and not args.noprior \
+        and args.trainer_dir == "trainer", "--control is for the registered single-contrast T1+FLAIR models only"
+    assert len(ctrl) == 2 and ctrl[0] in CONTROL_FLAGS, f"--control takes one of {CONTROL_FLAGS} and a value"
 vis = os.environ.get("CUDA_VISIBLE_DEVICES", "")
 assert args.dry or vis.isdigit(), f"needs exactly one GPU from gpu.py --gpu, got CUDA_VISIBLE_DEVICES={vis!r}"
 n = verify_trainer()
@@ -315,7 +325,9 @@ base = base_args(args.task, args.kind)
 reg = load(registered(args.task, args.kind))
 reg_argv = drop_sets(strip(reg["argv"]), TASKS[args.task].get("reg_drop", {}).get(args.kind, ()))
 assert reg_argv == base, f"not the registered command of {registered(args.task, args.kind)}:\n{reg_argv}\n{base}"
-cyc = [a for a in base if a != "--save_volumes" or args.volumes] + sym_applied + ov
+if ctrl:
+    assert float(ctrl[1]) > last_value(base, ctrl[0]) > 0, f"control must be stronger than registered: {ctrl}"
+cyc = [a for a in base if a != "--save_volumes" or args.volumes] + sym_applied + ov + ctrl   # a later flag wins
 if args.noprior:
     cyc += list(C["NOPRIOR"])                                     # after the base, so these zeros win
 if args.seed != 42:
@@ -330,7 +342,7 @@ if args.dry:
     assert not (TUNE / "claims" / exp).exists() and not (RES / f"{exp}.log").exists() \
         and not (RUN_RES / f"{exp}.log").exists(), f"{exp} is taken"
     log(f"DRY {exp} [{args.trainer_dir}, {n} blobs verified]: registered base {registered(args.task, args.kind)} matches; symmetric {sym_applied or 'none'}; "
-        f"overrides {ov or 'none'}; no-prior {C['NOPRIOR'] if args.noprior else 'no'}\n{' '.join(cmd)}")
+        f"overrides {ov or 'none'}; no-prior {C['NOPRIOR'] if args.noprior else 'no'}; control {ctrl or 'none'}\n{' '.join(cmd)}")
     sys.exit(0)
 (TUNE / "claims").mkdir(parents=True, exist_ok=True)
 (TUNE / "claims" / exp).mkdir()                                   # an existing name stops here
@@ -355,6 +367,8 @@ entry = dict(task=args.task, name=args.name, exp=exp, kind=args.kind, noprior=ar
              job=os.environ.get("MCGS_JOB_ID"), ok=False)
 if args.trainer_dir != "trainer":
     entry["trainer"] = args.trainer_dir
+if ctrl:
+    entry["control"] = ctrl
 ok = rc == 0 and outs[1].exists() and (args.kind != "iso" or "[iso] verified" in text)
 if ok:
     s = json.load(open(outs[1]))
