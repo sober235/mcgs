@@ -178,7 +178,7 @@ def mcgs_cards():
 
 
 CLAIM_WT = HERE.parent / "claim_wt.py"
-PAT_PICK = re.compile(r"(EMPTY card|SHARING mcgs card) (\d+) confirmed twice")
+PAT_PICK = re.compile(r"(EMPTY|HELD|SHARE|SHARING mcgs) card (\d+) confirmed twice")
 PAT_JOB = re.compile(r"LAUNCHED on card (\d+): job j-\S*-([0-9a-f]+)\s*$")
 
 
@@ -196,12 +196,26 @@ def claimer_launch(argv, label, mem_mib, share):
         print("  [claimer]", line, flush=True)
         m = PAT_PICK.search(line)
         if m:
-            card, shared, start = int(m.group(2)), m.group(1).startswith("SHARING"), now()
+            card, shared, start = int(m.group(2)), m.group(1).startswith("SHAR"), now()
         m = PAT_JOB.search(line)
         if m:
             card, suffix = int(m.group(1)), m.group(2)
     rc = p.wait()
     return (card, suffix, start, shared) if (rc == 0 and suffix is not None) else None
+
+
+def share_ok(c, need):
+    """One card of the shared claimer's probe: may a further mcgs job of `need` MiB (margin included) go on it by
+    sharing? Only when a real mcgs job is on it (the project's placeholder, tools/gpu_hold.py, alone is not a job: a
+    card that carries only the placeholder is a free card of the project and goes to whoever has waited longest),
+    every compute process on it is an mcgs process, and the free memory covers the need."""
+    return c["n"] > c.get("hold", 0) and c["mcgs"] == c["n"] and c["free"] >= need
+
+
+def share_blocked(claims, card):
+    """A fresh claim of a job on this card (any session, any kind) blocks sharing: that job's process is not on the
+    card yet, so the free memory does not show it. The hold loop's own claim (label "hold") is not a job."""
+    return any(c["card"] == card and c.get("label") != "hold" for c in claims)
 
 
 def share_launch(client, card, argv, label, mem_mib, poll=30):
@@ -212,14 +226,15 @@ def share_launch(client, card, argv, label, mem_mib, poll=30):
     import claim_wt
     gc = claim_wt.gc
     need = int(mem_mib) + gc.SHARE_MARGIN_MIB
-    ok = lambda x: x[card]["n"] > 0 and x[card]["mcgs"] == x[card]["n"] and x[card]["free"] >= need
+    ok = lambda x: share_ok(x[card], need)
     said = None
     while True:
         try:
             a = gc.probe()
             if not ok(a):
-                msg = (f"card {card}: processes {a[card]['n']} (mcgs {a[card]['mcgs']}), free {a[card]['free']} MiB; "
-                       f"sharing needs only mcgs processes and >= {need} MiB")
+                msg = (f"card {card}: processes {a[card]['n']} (mcgs {a[card]['mcgs']}, placeholder "
+                       f"{a[card].get('hold', 0)}), free {a[card]['free']} MiB; sharing needs an mcgs job on the "
+                       f"card, only mcgs processes and >= {need} MiB")
                 if msg != said:
                     say(msg)
                     said = msg
@@ -230,9 +245,9 @@ def share_launch(client, card, argv, label, mem_mib, poll=30):
 
             def claim():
                 claims = gc.read_claims()
-                if not ok(b) or any(c["card"] == card and c.get("shared") for c in claims):
+                if not ok(b) or share_blocked(claims, card):
                     return False
-                claims.append(dict(card=card, label=label, t=time.time(), shared=True))
+                claims.append(dict(card=card, label=label, t=time.time(), kind="share"))
                 gc.write_claims(claims)
                 return True
             if not gc.locked(claim):
@@ -244,8 +259,9 @@ def share_launch(client, card, argv, label, mem_mib, poll=30):
             time.sleep(poll)
             continue
         start = now()
-        say(f"card {card}: only mcgs processes and free {a[card]['free']} / {b[card]['free']} MiB at two checks "
-            f"{gc.CONFIRM_S} s apart (need {need}); launching")
+        say(f"card {card}: only mcgs processes (placeholder {a[card].get('hold', 0)} / {b[card].get('hold', 0)}) and "
+            f"free {a[card]['free']} / {b[card]['free']} MiB at two checks {gc.CONFIRM_S} s apart (need {need}); "
+            f"launching")
         job = client.run([x.replace("{gpu}", str(card)) for x in argv], cpu=False, gpu_ids=[card])
         return card, tag(job["id"]), start, True, job["id"], sorted(b[card]["dirs"])
 
