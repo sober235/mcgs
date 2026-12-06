@@ -265,5 +265,5 @@
   只记录：配准误差 0.281 mm、未移动对照 0.237 mm → 读法「不可用」；Hs 自己的收回 −0.135。
 - 05:01 取回结果文件（`eval/rjudge_c.json`、配准报告、两份 given 文件、图），本机与服务器 sha256 逐一相同；JSON 里没有时间字段。
   看图发现小图 a 里负值条的数字盖住了行名，改 `rfigure_c.py` 的标注位置，05:05 在 amax CPU 重画并重新取回（数字不变）。
-- 05:10 写 `RESULTS_C.md`。按用户 12-06 04:5x（重训结束前几分钟）的话（"push and commit"）提交并推送到 GitHub 分支 `motion`
+- 05:07 写 `RESULTS_C.md`；05:08 提交 6d45f55 并推送。按用户 12-06 04:5x（重训结束前几分钟）的话（"push and commit"）提交并推送到 GitHub 分支 `motion`
   （推送前核对：远端 `motion` 是本地 HEAD 的祖先，全部提交带 `[motion]` 标签，只含 motion 的两个文件夹）。
