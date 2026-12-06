@@ -32,6 +32,7 @@ Two workers (one per GPU) can share the row list: a row with a claim directory i
   gpu.py run --gpu N -- @python .../pdgm_gs_rerun.py --smoke --rows 0004:full 0004:single_post
   gpu.py run --gpu N -- @python .../pdgm_gs_rerun.py [--rows ...]
   gpu.py run --cpu   -- @python .../pdgm_gs_rerun.py --table
+  gpu.py run --cpu   -- @python .../pdgm_gs_rerun.py --check [--smoke]      orientation / validity of the exports
 
 No clock value and no measured duration is written to the record or the log (times are taken on the launching machine).
 """
@@ -68,6 +69,7 @@ ap.add_argument("--prep", action="store_true", help="CPU: write and verify the k
 ap.add_argument("--dry", action="store_true", help="CPU: print the commands of --rows, run nothing")
 ap.add_argument("--smoke", action="store_true", help="30 iterations into OUT/smoke")
 ap.add_argument("--table", action="store_true", help="CPU: the trainer's own scores of the finished rows")
+ap.add_argument("--check", action="store_true", help="CPU: orientation and validity check of the exported volumes")
 args = ap.parse_args()
 root = OUT / "smoke" if args.smoke else OUT
 TR, RES, CFG, DATA = root / "trainer", root / "trainer/results_arc", OUT / "configs", OUT / "data"
@@ -259,6 +261,38 @@ def table():
     return "\n".join(lines)
 
 
+def check(rows):
+    """validity of the exported volumes (README round 2, rule 6), no reconstruction score: magnitude correlation
+    with the truth in the layout the scorers use (transpose (0, 2, 1)), and the same after a flip along each axis.
+    The unflipped volume must correlate best, and (full runs only) at >= 0.9."""
+    import numpy as np
+    res, bad = [], []
+    for row in rows:
+        c4, kind = row.split(":")
+        case = f"UCSF-PDGM-{c4}"
+        g = np.load(T / "sim" / case / "gt.npz")
+        items = [("gs_joint_v2", s) for s in ("pre", "post")] if kind == "full" else [("gs_single_v2", kind.split("_")[1])]
+        for arm, scan in items:
+            p = root / "recon" / case / f"{arm}_{scan}_complex.npy"
+            if not p.exists():
+                log(f"  {c4} {arm} {scan}: (not finished)")
+                continue
+            v = np.load(p)
+            t = np.abs(g[scan])
+            a = np.abs(v).transpose(0, 2, 1)
+            assert a.shape == t.shape, (a.shape, t.shape)
+            s = t > 0
+            c = lambda x: float(np.corrcoef(x[s], t[s])[0, 1])
+            c0, fl = c(a), [c(np.flip(a, ax)) for ax in range(3)]
+            ok = bool(np.isfinite(v).all()) and c0 > max(fl) and (args.smoke or c0 >= 0.9)
+            res.append(dict(case=c4, arm=arm, scan=scan, corr=c0, corr_flip=fl, ok=ok, sha256=sha(p)))
+            if not ok:
+                bad.append(f"{c4} {arm} {scan}")
+            log(f"  {c4} {arm} {scan}: corr {c0:.4f}; flipped along axis 0/1/2: {fl[0]:.4f} / {fl[1]:.4f} / {fl[2]:.4f}"
+                f"  {'ok' if ok else 'NOT OK'}")
+    return res, bad
+
+
 art = Path(os.environ.get("MCGS_ARTIFACT_DIR", root / "artifacts"))
 art.mkdir(parents=True, exist_ok=True)
 
@@ -272,6 +306,12 @@ if args.prep:
             shutil.copy2(p, art / p.name)
     log("PREP OK")
     sys.exit(0)
+
+if args.check:
+    res, bad = check(args.rows)
+    (art / f"check{'_smoke' if args.smoke else ''}.json").write_text(json.dumps(res, indent=2))
+    log(f"CHECK {'OK' if res and not bad else 'FAILED'}: {len(res)} volumes, not ok: {bad or 'none'}")
+    sys.exit(1 if bad or not res else 0)
 
 if args.table:
     (art / "table.md").write_text(table() + "\n")
