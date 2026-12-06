@@ -542,3 +542,4 @@ CPU 干跑 `dry_r4.py` 4 条全部通过（任务 j-20261114T075206-50dab288）�
   - 图：`abl_fig.py --tasks t1flair_tuned_2x2`、`--tasks t1flair24_tuned_2x2`（CPU 任务 j-20261205T061154-c8f1c0a5、j-20261205T061443-9c6a3ad9）。全头四项指标 MC-GS 带正则在两个加速倍数上都是 8 / 8。面板格：AF24 18 / 18；**AF16 17 / 18**，丢的是冠状 124 FLAIR 的 SSIM（0.91963 对单 GS 0.91974；调参前 0.9201，18 / 18）。相位 TV 引导提高了 PSNR，但 FLAIR 的 SSIM 略降（全头 AF16 0.9261 → 0.9259，AF24 0.8966 → 0.8959，仍高于单 GS）。保留规则只看全头的 SSIM、NMSE（后加 HFEN），没有看面板格，所以这一格是画图后才发现的，没有据此回头改保留配置。
   - 记录：`../ce_af16_ablation_20261110/RESULTS.md` 第 13 节；服务器 `mcgs_framework_ablation_record_20261203/supplement_2x2_t1flair_tuned/`（图、两个体数据、评分、种子 7 评分、72 行台账，自带 SHA256SUMS）。服务器台账 72 行，sha256 `7b77874fd27501e2f65708227b37c488b479d04a519ec58c95319ea5ee90138d`；本地副本去掉了时间字段并加了判定和备注。
 - **第四阶段结束。** 没有占用 GPU。
+- 用户决定（本机 2026-12-05 20:33 PST，「Use the larger one.」）：T1+FLAIR 2×2 用调参后的图（余量大的那张；AF16 17 / 18，AF24 18 / 18）。调参前的图保留作历史。详见 `../ce_af16_ablation_20261110/RESULTS.md` 第 13 节末。

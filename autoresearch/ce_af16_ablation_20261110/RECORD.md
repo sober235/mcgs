@@ -102,6 +102,13 @@ coupling settings were tuned, one setting for both acceleration factors; keeper 
   `ablation_t1flair24_tuned_2x2_three_planes_180_124_76`: best in 17/18 panel cells at AF16 (lost: coronal 124
   FLAIR SSIM, 0.91963 vs 0.91974 of single GS; the untuned AF16 figure above is 18/18) and 18/18 at AF24.
 - Limits: one subject; the setting was chosen on this subject's own reference score; seed 7 at AF16 only.
+- **Figure in use (user decision, 2026-12-05 20:33 PST):** asked which AF16 figure to use — the tuned one (larger
+  margin over single GS, 17/18 panel cells) or the untuned one of the supplement above (smaller margin, 18/18) —
+  the user answered "Use the larger one." The T1+FLAIR 2x2 figure to use at AF16 is therefore the tuned
+  `ablation_t1flair_tuned_2x2_three_planes_180_124_76`. The question named AF16 only; AF24 is taken the same way
+  (`ablation_t1flair24_tuned_2x2_three_planes_180_124_76`: same setting, also the larger margin, 18/18) — this
+  extension is the session's reading, not the user's words. The untuned figures of the two supplements above are
+  kept unchanged as history. The designated record of the framework ablation stays the CE figure at the top.
 
 Server: `mcgs_framework_ablation_record_20261203/supplement_2x2_t1flair_tuned/` (figure/, recon_data/ = the two new
 volumes, scores/, seed7_check/, experiments_ledger.jsonl with 72 rows; own SHA256SUMS, each copy compared byte for
