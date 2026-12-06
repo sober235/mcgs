@@ -10,7 +10,13 @@ whose trainer child runs through rpatch_c.py. The file is <root>/given/<experime
 these arms carries its path and an EMPTY truth_path. Every other arm runs exactly as with r2b.py. Usage as mrun.py:
 
     r2c.py --af af12 --order rl --cond DTc --arm Hs --gpu N --settings ../motion_real_order_20261204/settings_r2b.json
+
+--with-smokes TAG (one more option, taken out before mrun parses the rest): before the run that was asked for, the
+30-iteration smoke runs of Hs and of Hr (Hr on the made-up pose file of TAG, hold_prep.py --dummy-refit TAG) and the
+check of what they saved (hold_prep.check_smoke) run in the same job, on the same card. One claim of a card then
+covers the rehearsal and the training; a failed rehearsal ends the job before the training starts.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -60,5 +66,30 @@ def run_one(af, order, cond, arm, gpu, seed, smoke, settings, tag="", plain=Fals
 
 mrun.command, mrun.motion_config, mrun.run_one = command, motion_config, run_one
 
-if __name__ == "__main__":
+
+def main():
+    tag = None
+    if "--with-smokes" in sys.argv:
+        i = sys.argv.index("--with-smokes")
+        tag = sys.argv[i + 1]
+        del sys.argv[i:i + 2]
+    if tag is not None:
+        import argparse
+
+        import hold_prep
+        ap = argparse.ArgumentParser()
+        for name in ("--af", "--order", "--cond", "--arm", "--gpu", "--settings"):
+            ap.add_argument(name, required=True)
+        ap.add_argument("--seed", type=int, default=42)
+        a = ap.parse_args()
+        n = mrun.run1.ensure_trainer(tr=mrun.TR2, root=mrun.ROOT2, res=mrun.RES2)
+        mrun.log(f"trainer copy verified against {c2.c1.SRC_HEAD[:10]}: {n} files; smoke runs first (tag {tag})")
+        settings = json.loads((mrun.HERE / a.settings).read_text())
+        mrun.run_one(a.af, a.order, a.cond, "Hs", a.gpu, a.seed, True, settings)
+        mrun.run_one(a.af, a.order, a.cond, "Hr", a.gpu, a.seed, True, settings, tag)
+        hold_prep.check_smoke(c2, sys.modules[__name__], a.af, a.order, a.cond, tag)
     mrun.main()
+
+
+if __name__ == "__main__":
+    main()

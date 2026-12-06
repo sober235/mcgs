@@ -11,6 +11,14 @@ Rules it implements (project CLAUDE.md, GPU use):
   - all times are this Mac's clock: start = when the launch was issued, end = when a poll here saw the job finished.
     Nothing about time is read from the server; a finished job contributes its ledger row (no clock fields) only.
 
+--claimer (since 2026-12-05, workspace CLAUDE.md "GPU claimer"): the card is picked, claimed and the job started by
+the workspace's shared claimer (gpu-tools/gpu_claim.py through tools/claim_wt.py: its lock and claims file are shared
+by all mcgs sessions on this Mac, its rules are the workspace's); this queue then only waits for the job and records
+the row. Without --claimer the queue's own checks below are used (they do not see other sessions' claims).
+--share-card N: the job goes on ONE named card that carries only mcgs jobs (sharing agreed with its session), and on
+no other card, empty or not. The tests are the shared claimer's (its probe, its margin, two checks 75 s apart) and
+the claim is written into its claims file under its lock; the shared claimer itself cannot be limited to one card.
+
 State: .claude/gpu/queue_state_<name>.json per queue (running jobs, so a restarted queue re-attaches instead of
 launching twice) and .claude/gpu/claims.json shared by all queues (card -> experiment, under a file lock), because a
 card still looks empty for a minute after a launch.
@@ -24,6 +32,8 @@ import hashlib
 import importlib.util
 import json
 import pathlib
+import re
+import shlex
 import subprocess
 import sys
 import time
@@ -167,6 +177,88 @@ def mcgs_cards():
         return None
 
 
+CLAIM_WT = HERE.parent / "claim_wt.py"
+PAT_PICK = re.compile(r"(EMPTY card|SHARING mcgs card) (\d+) confirmed twice")
+PAT_JOB = re.compile(r"LAUNCHED on card (\d+): job j-\S*-([0-9a-f]+)\s*$")
+
+
+def claimer_launch(argv, label, mem_mib, share):
+    """One job through the workspace's shared claimer (see the module text). Blocks until a card may be used under
+    the workspace rules and the job has been started. argv carries "{gpu}" where the physical card number goes.
+    Returns (card, job suffix, local time of the launch, shared) or None when the claimer could not start the job."""
+    cmd = ["/usr/bin/python3", "-u", str(CLAIM_WT), "run", "--mem-mib", str(int(mem_mib)), "--label", label,
+           *(["--allow-share"] if share else []), "--", *argv]
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    card = suffix = start = None
+    shared = False
+    for line in p.stdout:
+        line = line.rstrip()
+        print("  [claimer]", line, flush=True)
+        m = PAT_PICK.search(line)
+        if m:
+            card, shared, start = int(m.group(2)), m.group(1).startswith("SHARING"), now()
+        m = PAT_JOB.search(line)
+        if m:
+            card, suffix = int(m.group(1)), m.group(2)
+    rc = p.wait()
+    return (card, suffix, start, shared) if (rc == 0 and suffix is not None) else None
+
+
+def share_launch(client, card, argv, label, mem_mib, poll=30):
+    """One job on ONE named card that carries only mcgs jobs (see the module text). Blocks until the card passes:
+    every compute process on it is an mcgs process and its free memory is at least mem_mib + the shared claimer's
+    margin, at two checks 75 s apart, and nobody else has a fresh sharing claim on it. Returns (card, job suffix,
+    local time of the launch, True, full job id, job folders already on the card)."""
+    import claim_wt
+    gc = claim_wt.gc
+    need = int(mem_mib) + gc.SHARE_MARGIN_MIB
+    ok = lambda x: x[card]["n"] > 0 and x[card]["mcgs"] == x[card]["n"] and x[card]["free"] >= need
+    said = None
+    while True:
+        try:
+            a = gc.probe()
+            if not ok(a):
+                msg = (f"card {card}: processes {a[card]['n']} (mcgs {a[card]['mcgs']}), free {a[card]['free']} MiB; "
+                       f"sharing needs only mcgs processes and >= {need} MiB")
+                if msg != said:
+                    say(msg)
+                    said = msg
+                time.sleep(poll)
+                continue
+            time.sleep(gc.CONFIRM_S)
+            b = gc.probe()
+
+            def claim():
+                claims = gc.read_claims()
+                if not ok(b) or any(c["card"] == card and c.get("shared") for c in claims):
+                    return False
+                claims.append(dict(card=card, label=label, t=time.time(), shared=True))
+                gc.write_claims(claims)
+                return True
+            if not gc.locked(claim):
+                say(f"card {card}: not shareable at the second check; waiting again")
+                time.sleep(poll)
+                continue
+        except (RuntimeError, subprocess.TimeoutExpired, ValueError, KeyError) as e:
+            say(f"share check failed ({type(e).__name__}); retrying")
+            time.sleep(poll)
+            continue
+        start = now()
+        say(f"card {card}: only mcgs processes and free {a[card]['free']} / {b[card]['free']} MiB at two checks "
+            f"{gc.CONFIRM_S} s apart (need {need}); launching")
+        job = client.run([x.replace("{gpu}", str(card)) for x in argv], cpu=False, gpu_ids=[card])
+        return card, tag(job["id"]), start, True, job["id"], sorted(b[card]["dirs"])
+
+
+def find_job(client, suffix):
+    """Full id of the job with this random suffix (only the id field of the job records is read)."""
+    d = client.rpc("jobs")
+    d = d if isinstance(d, list) else d.get("jobs", [])
+    ids = [j["id"] for j in d if str(j.get("id", "")).endswith("-" + suffix)]
+    assert len(ids) == 1, f"job with suffix {suffix}: {len(ids)} matches"
+    return ids[0]
+
+
 def job_state(client, job_id):
     """(state, exit_code) of a job; only these two fields of the job record are read."""
     j = client.rpc("job", job_id=job_id)
@@ -201,6 +293,16 @@ def main():
     ap.add_argument("--project-cap", type=int, default=0,
                     help="if > 0: launch only while the mcgs project (all sessions) holds fewer cards than this")
     ap.add_argument("--name", help="queue name (state file); default: tag, part or 'main'")
+    ap.add_argument("--claimer", action="store_true",
+                    help="pick, claim and start through the workspace's shared claimer (gpu-tools/gpu_claim.py)")
+    ap.add_argument("--claimer-share", action="store_true",
+                    help="with --claimer: also let it share an mcgs-only card (its --allow-share); off by default, "
+                         "because the shared claimer cannot be told to keep off one session's card")
+    ap.add_argument("--mem-mib", type=int, default=50000, help="with --claimer: peak memory of one job (sharing only)")
+    ap.add_argument("--share-card", type=int, default=None,
+                    help="with --claimer: start on this one mcgs-only card (sharing agreed with its session) and on "
+                         "no other card")
+    ap.add_argument("--launch-extra", default="", help="further launcher arguments (one string, split like a shell)")
     ap.add_argument("--smoke", action="store_true",
                     help="30-iteration smoke runs (the launcher's --smoke) under the same card rules: a row is finished "
                          "when its job completed with exit code 0; nothing is written to experiments.jsonl")
@@ -263,7 +365,33 @@ def main():
             claim(j["gpu"], None)
             del state[exp]
             STATE.write_text(json.dumps(state, indent=1))
-        if pending and len(state) < args.max_cards:
+        if args.claimer and pending and len(state) < args.max_cards:
+            assert code_sha(args.settings) == sha0, "training code changed while the queue runs"
+            row = pending[0]
+            exp = name_of(row)
+            argv = queue_study.launch_argv(args.study, row, "{gpu}", args.seed, args.settings, args.tag) \
+                + shlex.split(args.launch_extra) + (["--smoke"] if args.smoke else [])
+            if args.share_card is not None:
+                say(f"{exp}: waiting to share card {args.share_card} (mcgs jobs only)")
+                card, suffix, start, shared, job_id, dirs = share_launch(client, args.share_card, argv,
+                                                                         f"motion:{exp}", args.mem_mib)
+                got = (card, suffix, start, shared)
+                say(f"card {card} is shared with mcgs jobs in: {dirs} -> tell the owning session (notice)")
+            else:
+                say(f"claimer for {exp}: waiting for a card")
+                got = claimer_launch(argv, f"motion:{exp}", args.mem_mib, args.claimer_share)
+                job_id = None
+            pending.pop(0)
+            if got is None:
+                failed.append(exp)
+                say(f"FAILED {exp}: the claimer did not start the job")
+            else:
+                card, suffix, start, shared = got
+                state[exp] = dict(job_id=job_id or find_job(client, suffix), gpu=card, local_start=start,
+                                  code_sha256=sha0)
+                STATE.write_text(json.dumps(state, indent=1))
+                say(f"LAUNCH {exp} gpu {card} job {suffix}" + (" SHARED with an mcgs job" if shared else ""))
+        elif pending and len(state) < args.max_cards:
             mine = {j["gpu"] for j in state.values()}
             avoid = set(json.loads(AVOID.read_text())) if AVOID.exists() else set()
             free = free_cards() - mine - avoid
@@ -284,7 +412,7 @@ def main():
                     continue
                 pending.pop(0)
                 argv = queue_study.launch_argv(args.study, row, card, args.seed, args.settings, args.tag) \
-                    + (["--smoke"] if args.smoke else [])
+                    + shlex.split(args.launch_extra) + (["--smoke"] if args.smoke else [])
                 start = now()
                 try:
                     job = client.run(argv, cpu=False, gpu_ids=[card])

@@ -202,6 +202,9 @@ def main():
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--selfcheck", action="store_true")
     ap.add_argument("--max-it", type=int, default=MAX_IT)
+    ap.add_argument("--primary-only", action="store_true",
+                    help="only the estimate the refit needs: write the refit's file and stop (the report parts and "
+                         "the truth are left to a second call, which keeps the finished part)")
     ap.add_argument("--rehearse", action="store_true",
                     help="code rehearsal on the SMOKE scout; written under the tag 'rehearsal', enters no result")
     ap.add_argument("--one", help="internal: state:near:data, one estimate in this process, written to --out")
@@ -249,8 +252,9 @@ def main():
                                            str(part(key)), "--max-it", str(args.max_it),
                                            *(["--rehearse"] if args.rehearse else [])])
     primary = [f"{k}:{args.near}:moved" for k in states]
-    others = [f"{k}:{n}:moved" for k in states for n in args.also if n != args.near] + \
-             [f"{k}:{args.near}:unmoved" for k in states]
+    others = [] if args.primary_only else \
+        [f"{k}:{n}:moved" for k in states for n in args.also if n != args.near] + \
+        [f"{k}:{args.near}:unmoved" for k in states]
     # a part that was finished for this very scout image is kept (a rerun after a failure repeats nothing)
     have = lambda key: part(key).exists() and json.loads(part(key).read_text()).get("scout_canon_sha256") == canon_sha
     kept = [key for key in primary + others if have(key)]
@@ -272,6 +276,9 @@ def main():
     dst = r2c.given_path(af, order, cond, "Hr", tag=tag)
     new = write_once(dst, refit_file(scout, poses, kind, src))
     log(f"{'wrote' if new else 'kept'} {dst.name}: poses {json.dumps(poses[1:])}")
+    if args.primary_only:
+        log("PRIMARY ok (the report is left to a second call)")
+        return
     # ---- from here on: the report (truth and the original scan); nothing below changes the file above
     import geom
     failed = [key for key in others if wait(key) != 0]
