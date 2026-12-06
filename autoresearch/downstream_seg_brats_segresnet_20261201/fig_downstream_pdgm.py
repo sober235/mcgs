@@ -84,13 +84,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", default="", help="read logs/*_<tag>.json (round 2: --tag round2)")
     ap.add_argument("--logs", default=str(HERE / "logs"))
+    ap.add_argument("--layout_test", action="store_true",
+                    help="layout check only: the two round-2 rows are COPIES of the early GS rows (placeholders, "
+                         "watermarked, own file name); never a result")
     a = ap.parse_args()
     sfx = f"_{a.tag}" if a.tag else ""
-    STEM = globals()["STEM"] + sfx
+    STEM = globals()["STEM"] + sfx + ("_LAYOUTTEST_placeholder" if a.layout_test else "")
     art = Path(os.environ.get("MCGS_ARTIFACT_DIR", HERE / "figures"))
     art.mkdir(parents=True, exist_ok=True)
     seg = json.load(open(Path(a.logs) / f"brats_segresnet_score_tc{sfx}.json"))
     quant = json.load(open(Path(a.logs) / f"lesion_quant_pdgm{sfx}.json"))
+    if a.layout_test:
+        assert not a.tag, "--layout_test reads the first-round logs only"
+        for d in (seg, quant):
+            d["rows"] += [dict(r, arm=r["arm"] + "_v2") for r in d["rows"] if r["arm"] in ("gs_single", "gs_joint")]
     cases = seg["cases"]
     assert cases == quant["cases"] and len(cases) == len(MARK)
     ci = {c: i for i, c in enumerate(cases)}
@@ -165,6 +172,12 @@ def main():
               handlelength=1.6)
     fig.legend(handles=hs, bbox_to_anchor=(0.5, 4.6 / Hmm), ncol=len(hs), **kw)
     fig.legend(handles=h2, bbox_to_anchor=(0.5, 1.0 / Hmm), ncol=len(h2), **kw)
+    if a.layout_test:
+        fig.text(0.5, 0.55, "LAYOUT TEST: MC-GS / GS-single rows are placeholders, not results", ha="center",
+                 va="center", fontsize=11, color="#CC0000", alpha=0.45, rotation=12, zorder=20)
+        fig.savefig(art / f"{STEM}.png", dpi=300)
+        print(f"layout test written: {STEM}.png")
+        return
     fig.savefig(art / f"{STEM}.png", dpi=600)
     fig.savefig(art / f"{STEM}.pdf", dpi=600)
 
