@@ -3,6 +3,7 @@
 
     @python autoresearch/motion_real_order_20261204/hold_reg.py --cond DTc [--near 3] [--also 2 5] [--workers 6]
     @python autoresearch/motion_real_order_20261204/hold_reg.py --selfcheck
+    @python autoresearch/motion_real_order_20261204/hold_reg.py --cond DTc --rehearse --max-it 2
 
 For every state other than the reference state, one rigid pose g (6 numbers: axis-angle in degrees, translation in
 mm, FOV-centre origin) from
@@ -22,6 +23,10 @@ boundaries, the registered poses). Only then the truth is opened for the report:
 displacement inside the brain between the estimated and the true pose), the estimates with the other --also N (not
 used for training) and the same registration on the ORIGINAL (unmoved) scan's lines, which should give zero.
 Report: <root>/eval/hold_reg_<exp of arm Hr>.json (and the artifact folder). No clock value is read or written.
+
+--rehearse runs the same code on the 30-iteration SMOKE scout (smoke_<exp of arm Hs>) and writes everything under
+the tag "rehearsal" (given file kind "rehearsal"): it only shows that every step runs before the real scout
+exists. Its pose means nothing and enters no result or training.
 """
 import argparse
 import json
@@ -147,7 +152,8 @@ def load_case(c1, root, af, order, cond, scout_exp, data):
                 cols_of_train={int(t): np.flatnonzero(tr_cols == t) for t in range(n_trains)})
 
 
-def run_part(c1, root, af, order, cond, scout_exp, w, state_of_train, state, near, data, workers, label):
+def run_part(c1, root, af, order, cond, scout_exp, w, state_of_train, state, near, data, workers, label,
+             max_it=MAX_IT):
     case = load_case(c1, root, af, order, cond, scout_exp, data)
     used = near_trains(w, state_of_train, state, near)
     assert len(used), f"state {state}: no held-out echo train within {near} trains of a fitted one"
@@ -157,7 +163,7 @@ def run_part(c1, root, af, order, cond, scout_exp, w, state_of_train, state, nea
     log(f"[{label}] scout {scout_exp}; state {state}, pose from trains {[int(t) for t in used]}: {len(hcols)} of "
         f"{len(case['tr_cols'])} sampled lines; data {data}")
     rec = estimate(case["scout"], case["Y"], case["csm"], case["sel"], hcols, kcols, workers, label,
-                   cols_of_train=case["cols_of_train"])
+                   cols_of_train=case["cols_of_train"], max_it=max_it)
     rec.update(label=label, scout_exp=scout_exp, state=int(state), near=int(near), data=data,
                pose_from_trains=[int(t) for t in used], n_lines_used=int(len(hcols)),
                n_lines_fitted=int(len(kcols)), n_lines=int(len(case["tr_cols"])))
@@ -195,6 +201,9 @@ def main():
     ap.add_argument("--also", type=int, nargs="*", default=[2, 5], help="other N, estimates reported only")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--selfcheck", action="store_true")
+    ap.add_argument("--max-it", type=int, default=MAX_IT)
+    ap.add_argument("--rehearse", action="store_true",
+                    help="code rehearsal on the SMOKE scout; written under the tag 'rehearsal', enters no result")
     ap.add_argument("--one", help="internal: state:near:data, one estimate in this process, written to --out")
     ap.add_argument("--out")
     args = ap.parse_args()
@@ -209,6 +218,11 @@ def main():
     assert args.cond, "--cond is required"
     af, order, cond = args.af, args.order, args.cond
     scout_exp, refit_exp = c2.exp_name(af, order, cond, "Hs"), c2.exp_name(af, order, cond, "Hr")
+    tag, kind = ("rehearsal", "rehearsal") if args.rehearse else ("", "refit")
+    if args.rehearse:
+        scout_exp, refit_exp = "smoke_" + scout_exp, c2.exp_name(af, order, cond, "Hr", tag=tag)
+    else:
+        assert args.max_it == MAX_IT, "the registration of a result uses the plan's iteration limit"
     gfile = r2c.given_path(af, order, cond, "Hs")
     scout = json.loads(gfile.read_text())
     mm = json.loads((c2.RES2 / f"{scout_exp}_mm.json").read_text())
@@ -217,10 +231,12 @@ def main():
         "the scout run did not train on its given weights"
     state_of_train = mpatch.relabel_states(int(scout["n_trains"]), scout["boundaries"], int(scout["ref_train"]))
     states = [int(k) for k in sorted(set(state_of_train.tolist())) if k != 0]
+    canon_sha = sha256(c2.RES2 / f"{scout_exp}_canon.npz")
     if args.one:
         k, near, data = args.one.split(":")
         rec = run_part(c2.c1, r2common_root(), af, order, cond, scout_exp, w, state_of_train, int(k), int(near), data,
-                       args.workers, f"{cond} state {k} N={near} {data}")
+                       args.workers, f"{cond} state {k} N={near} {data}", max_it=args.max_it)
+        rec["scout_canon_sha256"] = canon_sha
         Path(args.out).write_text(json.dumps(rec))
         return
     import pose_probe as pp
@@ -230,28 +246,35 @@ def main():
     part = lambda key: tmp / f"{refit_exp}_{key.replace(':', '_')}.json"
     launch = lambda key: subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--af", af, "--order", order,
                                            "--cond", cond, "--one", key, "--workers", str(args.workers), "--out",
-                                           str(part(key))])
+                                           str(part(key)), "--max-it", str(args.max_it),
+                                           *(["--rehearse"] if args.rehearse else [])])
     primary = [f"{k}:{args.near}:moved" for k in states]
     others = [f"{k}:{n}:moved" for k in states for n in args.also if n != args.near] + \
              [f"{k}:{args.near}:unmoved" for k in states]
-    procs = {key: launch(key) for key in primary + others}
-    failed = [key for key in primary if procs[key].wait() != 0]
+    # a part that was finished for this very scout image is kept (a rerun after a failure repeats nothing)
+    have = lambda key: part(key).exists() and json.loads(part(key).read_text()).get("scout_canon_sha256") == canon_sha
+    kept = [key for key in primary + others if have(key)]
+    if kept:
+        log(f"kept finished parts: {kept}")
+    procs = {key: launch(key) for key in primary + others if key not in kept}
+    wait = lambda key: procs[key].wait() if key in procs else 0
+    failed = [key for key in primary if wait(key) != 0]
     assert not failed, f"the registration failed: {failed}"
     est = {key: json.loads(part(key).read_text()) for key in primary}
     poses = [None] + [dict(theta_deg=est[f"{k}:{args.near}:moved"]["x"][:3], t_mm=est[f"{k}:{args.near}:moved"]["x"][3:])
                       for k in states]
-    src = dict(scout_exp=scout_exp, scout_canon_sha256=sha256(c2.RES2 / f"{scout_exp}_canon.npz"),
-               scout_given_sha256=sha256(gfile), near=int(args.near), max_it=MAX_IT,
+    src = dict(scout_exp=scout_exp, scout_canon_sha256=canon_sha,
+               scout_given_sha256=sha256(gfile), near=int(args.near), max_it=int(args.max_it),
                estimator="hold_reg.py: Levenberg-Marquardt from zero on the held-out trains next to fitted ones",
                states={str(k): {f: est[f"{k}:{args.near}:moved"][f] for f in
                                 ("pose_from_trains", "n_lines_used", "iterations", "converged", "explained_used_x0",
                                  "explained_used_est")} for k in states})
-    dst = r2c.given_path(af, order, cond, "Hr")
-    new = write_once(dst, refit_file(scout, poses, "refit", src))
+    dst = r2c.given_path(af, order, cond, "Hr", tag=tag)
+    new = write_once(dst, refit_file(scout, poses, kind, src))
     log(f"{'wrote' if new else 'kept'} {dst.name}: poses {json.dumps(poses[1:])}")
     # ---- from here on: the report (truth and the original scan); nothing below changes the file above
     import geom
-    failed = [key for key in others if procs[key].wait() != 0]
+    failed = [key for key in others if wait(key) != 0]
     allp = {**est, **{key: json.loads(part(key).read_text()) for key in others if key not in failed}}
     cdir = c2.DATA2 / order / cond
     truth = json.loads((cdir / "motion_truth.json").read_text())
