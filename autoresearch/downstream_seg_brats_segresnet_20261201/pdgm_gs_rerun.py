@@ -15,12 +15,17 @@ The command of a row is the recorded run's own argv (read from its *_score.json)
 the six data paths replaced. Nothing is tuned on these cases; one run per case and row, seed 42; an existing output
 is never overwritten and never rerun.
 
-Data = the same simulated acquisition every other arm of this line read: the full noisy k-space of
+Data = the same simulated acquisition every other arm of this line read: the noisy k-space of
 T/sim/<case>/work_<scan>/ksp_full.npy in the trainer's layout (coil, x, z, y), the coil maps and the mask of
 T/sim/<case>/gs_<scan>/. --prep checks that the new file, masked, equals gs_<scan>/ksp.h5 on every sampled point.
-The trainer takes the retrospective path of every retrospective experiment of the paper (presampled: false): it
-applies the mask itself and uses the fully sampled image for the intensity scale (99.9th percentile) and for the
-scores it prints, nothing else. Output = the hard-data-consistency image (the paper's output), exported to
+CORRECTION (2026-12-05 23:51 PST, found after the first row, before any downstream score): ksp_full.npy is ALREADY
+undersampled (zero energy on every unsampled point; "full" is only its array size). The trainer still takes the
+path of the paper's retrospective experiments (presampled: false) and applies the mask itself (a no-op here), so
+its "fully sampled image" is the zero-filled image. Consequences: (1) no fully sampled data and no truth reaches
+the training in any form; (2) the intensity scale is the 99.9th percentile of the zero-filled image (case 0004:
+1.148 / 1.898, i.e. 0.87 / 0.75 of the same percentile of the truth image), not of a fully sampled image as in the
+paper's retrospective runs; (3) every score the trainer prints (PSNR, SSIM, ...) is against the zero-filled image
+and is NOT a reconstruction score. Output = the hard-data-consistency image (the paper's output), exported to
 OUT/recon/<case>/gs_{joint,single}_v2_{pre,post}_complex.npy in the trainer's layout (transpose (0, 2, 1) to truth).
 
 Trainer = a copy of arc/, paired_gs/, diag_artefact/ of the source worktree at 54f8a2a, checked file by file against
@@ -164,7 +169,7 @@ def case_cfgs(case):
 
 
 def prep(case):
-    """full noisy k-space in the trainer's layout; proof that it is the acquisition the other arms read"""
+    """noisy (already undersampled) k-space in the trainer's layout; proof that it is the acquisition the other arms read"""
     import h5py
     import numpy as np
     for scan in ("pre", "post"):
@@ -255,8 +260,8 @@ def table():
         a = f"{s['plain']['head_psnr']:.3f}"
         pre, post = (a, f"{s['contrast']['head_psnr']:.3f}") if kind == "full" else ((a, "") if kind == "single_pre" else ("", a))
         lines.append(f"| {c4} | {kind} | {pre} | {post} | {s['npts'] / 1e6:.1f}M | {s['vram_gb']:.1f} |")
-    lines.append("\n(head PSNR as printed by the trainer: hard-DC image against the SENSE image of the full NOISY k-space; "
-                 "not the truth of gt.npz and not comparable with retro_scores.json)")
+    lines.append("\n(head PSNR as printed by the trainer: hard-DC image against the ZERO-FILLED image, because the k-space file "
+                 "is already undersampled; it is not a reconstruction score, only a record that the run finished)")
     log("\n".join(lines))
     return "\n".join(lines)
 
