@@ -201,6 +201,9 @@ def main():
     ap.add_argument("--project-cap", type=int, default=0,
                     help="if > 0: launch only while the mcgs project (all sessions) holds fewer cards than this")
     ap.add_argument("--name", help="queue name (state file); default: tag, part or 'main'")
+    ap.add_argument("--smoke", action="store_true",
+                    help="30-iteration smoke runs (the launcher's --smoke) under the same card rules: a row is finished "
+                         "when its job completed with exit code 0; nothing is written to experiments.jsonl")
     args = ap.parse_args()
     use_study(args.study)
     rows = [queue_study.parse_row(args.study, r) for r in args.rows]
@@ -223,8 +226,9 @@ def main():
     if RESULTS.exists():
         done = {json.loads(l)["exp"] for l in RESULTS.read_text().splitlines() if l.strip()}
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
-    todo = [r for r in rows if exp_name(*r, args.seed, args.tag) not in done]
-    pending = [r for r in todo if exp_name(*r, args.seed, args.tag) not in state]
+    name_of = lambda r: ("smoke_" if args.smoke else "") + exp_name(*r, args.seed, args.tag)
+    todo = [r for r in rows if name_of(r) not in done]
+    pending = [r for r in todo if name_of(r) not in state]
     say(f"queue: {len(rows)} rows, {len(rows) - len(todo)} already finished, {len(todo) - len(pending)} running, "
         f"{len(pending)} to launch; code {sha0[:12]}")
     seen, failed = {}, []                                    # card -> local time of the last check that found it free
@@ -237,7 +241,8 @@ def main():
                 continue
             if st in ("queued", "running"):
                 continue
-            row = ledger_row(exp) if (st == "completed" and rc == 0) else None
+            ok = st == "completed" and rc == 0
+            row = ({} if args.smoke else ledger_row(exp)) if ok else None
             if row is None:
                 failed.append(exp)
                 say(f"FAILED {exp} job {tag(j['job_id'])} state={st} exit={rc}")
@@ -245,6 +250,8 @@ def main():
                     (WORKTREE / ".claude/gpu" / f"failed_{exp}.log").write_text(log_tail(client, j["job_id"]))
                 except Exception:
                     pass
+            elif args.smoke:
+                say(f"SMOKE ok {exp} gpu {j['gpu']} job {tag(j['job_id'])}")
             else:
                 row.update(local_start_pst=j["local_start"], local_end_pst=now(), job=tag(j["job_id"]), gpu=j["gpu"],
                            code_sha256=j["code_sha256"])
@@ -272,11 +279,12 @@ def main():
                     break
                 assert code_sha(args.settings) == sha0, "training code changed while the queue runs"
                 row = pending[0]
-                exp = exp_name(*row, args.seed, args.tag)
+                exp = name_of(row)
                 if not claim(card, exp, cap=args.project_cap):
                     continue
                 pending.pop(0)
-                argv = queue_study.launch_argv(args.study, row, card, args.seed, args.settings, args.tag)
+                argv = queue_study.launch_argv(args.study, row, card, args.seed, args.settings, args.tag) \
+                    + (["--smoke"] if args.smoke else [])
                 start = now()
                 try:
                     job = client.run(argv, cpu=False, gpu_ids=[card])

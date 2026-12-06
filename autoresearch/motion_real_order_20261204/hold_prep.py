@@ -3,6 +3,7 @@
 
     @python autoresearch/motion_real_order_20261204/hold_prep.py --cond DTc [--from-arm Bj]
     @python autoresearch/motion_real_order_20261204/hold_prep.py --cond DTc --dummy-refit smk
+    @python autoresearch/motion_real_order_20261204/hold_prep.py --cond DTc --check-smoke smk
 
 Reads only the detection record of the junction run (<results>/<exp>_mm.json: boundaries, excursion trains) and the
 condition's schedule (reference echo train). The motion truth is never opened. Written: <root>/given/<exp of arm
@@ -11,6 +12,9 @@ the rest. A run without a junction has nothing to hold out: the method leaves MC
 
 --dummy-refit TAG writes a refit file with a MADE-UP pose under that tag (kind "dummy"); it only lets the 30-iteration
 smoke run of arm Hr exercise the code before the real registration exists, and enters no result.
+--check-smoke TAG reads what the two smoke runs saved (smoke_<exp of Hs>, smoke_<exp of Hr>_TAG) and fails unless
+the scout trained on the file's weights, the refit carried the file's states with the dummy pose on the adapter,
+both saved the kept-lines image, and neither motion config names the motion truth.
 No clock value is read, printed or written.
 """
 import argparse
@@ -78,6 +82,41 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def check_smoke(c2, r2c, af, order, cond, tag):
+    """What the two smoke runs saved (see the module text). Raises on any mismatch."""
+    def load(exp):
+        mm = json.loads((c2.RES2 / f"{exp}_mm.json").read_text())
+        cfg = json.loads((c2.CFG2 / "motion" / f"{exp}.json").read_text())
+        with np.load(c2.RES2 / f"{exp}_canon.npz") as z:
+            keys = sorted(z.files)
+            finite = bool(np.isfinite(z["rec_raw"]).all() and np.abs(z["rec_raw"]).max() > 0)
+        w = [1.0 if v is None else float(v) for v in mm["m2"]["w"]]
+        return mm, cfg, keys, finite, w
+
+    hs = "smoke_" + c2.exp_name(af, order, cond, "Hs")
+    mm, cfg, keys, finite, w = load(hs)
+    g = json.loads(r2c.given_path(af, order, cond, "Hs").read_text())
+    assert cfg["truth_path"] == "" and cfg["given_path"].endswith(f"{c2.exp_name(af, order, cond, 'Hs')}.json"), cfg
+    assert mm["m2"]["mode"] == "hold" and w == g["w"] and mm["m2"]["given"]["kind"] == "scout", "Hs: weights"
+    assert mm["m3"] is None, "Hs opens no state"
+    assert finite and {"rec_raw", "rec_w_dc", "canon_complex"} <= set(keys), keys
+    log(f"{hs}: weights of the file ({int(sum(x == 0 for x in w))} trains at 0), no states, arrays {keys}: ok")
+    hr = "smoke_" + c2.exp_name(af, order, cond, "Hr", tag=tag)
+    mm, cfg, keys, finite, w = load(hr)
+    g = json.loads(r2c.given_path(af, order, cond, "Hr", tag=tag).read_text())
+    m3 = mm["m3"]
+    assert cfg["truth_path"] == "" and g["kind"] == "dummy", "Hr smoke: config"
+    assert mm["m2"]["mode"] == "hold" and w == g["w"] and all(x == 1.0 for x in w), "Hr: weights"
+    assert m3["mode"] == "given" and m3["n"] == len(g["poses"]) and m3["boundaries"] == g["boundaries"], "Hr: states"
+    assert m3["given_poses"] == g["poses"] and m3["truth_poses"] is None and m3["detected_at"] is None
+    for k, (got, want) in enumerate(zip(m3["final_poses"], g["poses"])):
+        d = np.abs(np.asarray(got["theta_deg"] + got["t_mm"]) - np.asarray(want["theta_deg"] + want["t_mm"])).max()
+        assert d < 1e-4, f"Hr: state {k} left its given pose by {d}"
+    assert finite and {"rec_raw", "rec_w_dc", "canon_complex"} <= set(keys), keys
+    log(f"{hr}: {m3['n']} states at {m3['boundaries']}, final poses equal the file's (dummy) poses, arrays {keys}: ok")
+    log("SMOKE CHECK ok")
+
+
 def main():
     import r2c  # noqa: F401  (r2common first: this study's root; the arms Hs and Hr)
     import mcommon as c2
@@ -89,7 +128,11 @@ def main():
     ap.add_argument("--cond", required=True)
     ap.add_argument("--from-arm", default="Bj")
     ap.add_argument("--dummy-refit", metavar="TAG", help="write a refit file with a made-up pose under this tag")
+    ap.add_argument("--check-smoke", metavar="TAG", help="check what the two smoke runs saved (Hr under this tag)")
     args = ap.parse_args()
+    if args.check_smoke:
+        check_smoke(c2, r2c, args.af, args.order, args.cond, args.check_smoke)
+        return
     cdir = c2.DATA2 / args.order / args.cond
     with np.load(cdir / "schedule.npz") as s:
         n_trains, ref_train = int(s["n_trains"]), int(s["ref_train"])
