@@ -89,8 +89,9 @@ def panel_rec(ax, rows, lim):
             ax.text(0.015 * span, i, "not run", ha="left", va="center", fontsize=5, color="0.5")
             continue
         ax.barh(i, v, 0.62, color=COL[a], lw=0)
-        ax.text(v + (0.015 if v >= 0 else -0.015) * span, i, f"{round(v, 3) + 0.0:.3f}",
-                ha="left" if v >= 0 else "right", va="center", fontsize=5.5, bbox=BOX, zorder=5)
+        # a negative bar's number goes right of the zero line (left of the bar it would cover the row's name)
+        ax.text(max(v, 0.0) + 0.015 * span, i, f"{round(v, 3) + 0.0:.3f}",
+                ha="left", va="center", fontsize=5.5, bbox=BOX, zorder=5)
     for x, t in ((lim["c1_pass"], f"passed\n≥ {lim['c1_pass']:g}"), (lim["c1_fail"], f"failed\n< {lim['c1_fail']:g}")):
         ax.axvline(x, ymax=0.84, ls=DASH, lw=0.6, color="0.3", zorder=1)
         ax.text(x, -0.52, t, ha="center", va="bottom", fontsize=5, color="0.3", linespacing=1.0)

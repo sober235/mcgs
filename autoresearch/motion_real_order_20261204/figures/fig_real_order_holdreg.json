@@ -1,0 +1,100 @@
+{
+ "source": "rjudge_c.json",
+ "test_report": null,
+ "size_mm": [
+  183.0,
+  130.2
+ ],
+ "rows": {
+  "B0": {
+   "exp": "mm_af12_rl_DTc_B0",
+   "T2_eval": 29.479480802880772,
+   "recovered": 0.0
+  },
+  "Bj": {
+   "exp": "mm_af12_rl_DTc_Bj",
+   "T2_eval": 29.710423351648377,
+   "recovered": 0.03383240633231714
+  },
+  "Op": {
+   "exp": "mm_af12_rl_DTc_Op",
+   "T2_eval": 33.91058840300488,
+   "recovered": 0.6491442725890919
+  },
+  "Hs": {
+   "exp": "mm_af12_rl_DTc_Hs",
+   "T2_eval": 28.5565853103105,
+   "recovered": -0.13520148397739248
+  },
+  "Hr": {
+   "exp": "mm_af12_rl_DTc_Hr",
+   "T2_eval": 33.588197837325495,
+   "recovered": 0.6019149998804652
+  }
+ },
+ "missing": [],
+ "verdicts": {
+  "C1": {
+   "recovered": 0.6019149998804652,
+   "reading": "passed",
+   "upper_Op": 0.6491442725890919,
+   "share_of_upper": 0.9272437966366794,
+   "minus_B0_dB": 4.108717034444723
+  },
+  "C2": {
+   "dT1": -0.03145092795492843,
+   "passed": true
+  }
+ },
+ "images": {
+  "slice": 194,
+  "view": [
+   54,
+   220,
+   15,
+   164
+  ],
+  "window": "slice P99.9 / 1.25",
+  "panel_mm": [
+   27.333333333333332,
+   30.451901565995524
+  ],
+  "error": {
+   "cmap": "inferno",
+   "vmax": 0.1,
+   "unit": "|recon - GT| / max GT, inside the head"
+  },
+  "columns": {
+   "B0": {
+    "exp": "mm_af12_rl_DTc_B0",
+    "T2_eval": 29.479480802880772,
+    "slice_err_mean": 0.0354985741511579,
+    "slice_err_max": 0.4283849870336879
+   },
+   "Bj": {
+    "exp": "mm_af12_rl_DTc_Bj",
+    "T2_eval": 29.710423351648377,
+    "slice_err_mean": 0.034509161306928784,
+    "slice_err_max": 0.3735910209698313
+   },
+   "Hs": {
+    "exp": "mm_af12_rl_DTc_Hs",
+    "T2_eval": 28.5565853103105,
+    "slice_err_mean": 0.038238362313950135,
+    "slice_err_max": 0.3025922344333223
+   },
+   "Hr": {
+    "exp": "mm_af12_rl_DTc_Hr",
+    "T2_eval": 33.588197837325495,
+    "slice_err_mean": 0.019865414941889516,
+    "slice_err_max": 0.2040378036924756
+   },
+   "Op": {
+    "exp": "mm_af12_rl_DTc_Op",
+    "T2_eval": 33.91058840300488,
+    "slice_err_mean": 0.018960051663915952,
+    "slice_err_max": 0.18471249810284784
+   }
+  }
+ }
+}
