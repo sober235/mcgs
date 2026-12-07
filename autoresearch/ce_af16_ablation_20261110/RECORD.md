@@ -115,3 +115,33 @@ volumes, scores/, seed7_check/, experiments_ledger.jsonl with 72 rows; own SHA25
 byte with its source; the other four checksum lists unchanged and still verified, 2026-12-04 PST). PNG sha256:
 AF16 5a250862fdd094c5bcbf56f1f5a886916e396f958a4252924a5496d87f2ff673, AF24
 f180e840bdd2180412eb0d0a7627c29e78cd2f89452c3bae3f2e12809f6e7dbb.
+
+## Supplement: T1+FLAIR 2x2, coupling tuning stage five, AF16 + AF24 (2026-12-06, user: "Start the "autoresearch" function, which will widen the gap between the "mcgs" and "gs-single" values."; not the record)
+
+Stage five of `ablation_coupling_tune_20261111` (program.md section 13; RESULTS.md section 14). Again only joint-only
+settings were tuned, one setting for both acceleration factors. Final keeper K7 = the stage-four keeper +
+`--edge_kappa 100` + `--lambda_dtv 0.01` + `loss.lambda_dtv_rev=0.01` (mirrored directional TV, FLAIR guides T1; this
+last term is not in source commit 54f8a2a and runs from the patched trainer copy `trainer_s5rev`). New cells:
+"MC-GS with regularization" (`tn_t1flair_s5fin_full_vol`, `tn_t1flair24_s5fin_full_vol`) and "MC-GS w/o
+regularization" rerun with the K7 joint-only terms (`tn_t1flair_s5fin_noprior`, `tn_t1flair24_s5fin_noprior`); the
+two single-GS cells are the runs of the supplements above.
+
+- PSNR margin of MC-GS over single GS, both with regularization (dB, T1 / FLAIR): AF16 +0.137 / +0.070 ->
+  +0.230 / +0.141; AF24 +0.158 / +0.093 -> +0.281 / +0.201. Seed-7 check at AF16: +0.227 / +0.140.
+- Whole head: MC-GS with regularization best in all four metrics of both contrasts at both acceleration factors.
+- Figures `ablation_t1flair_s5_2x2_three_planes_180_124_76` and `ablation_t1flair24_s5_2x2_three_planes_180_124_76`:
+  best in 18/18 panel cells at both acceleration factors (stage four: 17/18 at AF16).
+- Control (AF16, seed 42 only): single GS with `--lambda_geo` 0.125 instead of the registered 0.10 gains +0.019 /
+  +0.023 dB (HFEN worse). Against that control the AF16 margins of K7 are +0.210 / +0.118 dB. The figures and tables
+  keep the registered single GS as the comparator.
+- The cell "MC-GS w/o regularization" changed meaning: with the cross-contrast directional TVs on it is 3.4-4.8 dB
+  above the registered run without regularization (the cross-contrast terms act as a regularizer by themselves).
+- Limits: one subject; the setting was chosen on this subject's own reference score; seed 7 and the control at AF16
+  only; margins of 0.1-0.3 dB; the last term of K7 needs the patched trainer copy.
+- Figure in use: unchanged (the stage-four figures, user decision of 2026-12-05). The user has not yet said whether
+  the stage-five figures replace them.
+
+Server: `mcgs_framework_ablation_record_20261203/supplement_2x2_t1flair_stage5/` (figure/, recon_data/ = the four new
+volumes, scores/, seed7_check/, control/, experiments_ledger.jsonl with 97 rows, trainer_s5rev_PATCHED.json; own
+SHA256SUMS, each copy compared byte for byte with its source; the other checksum lists unchanged and still verified,
+2026-12-06 PST). PNG sha256: AF16 f4d5185d27c26c841ade2c4c4d823fb0be5b1d8c256427c33bfad9e76ad2896f, AF24 34f22f41ea450b6ee77cd20174fad31b55c2e2a9098f56846892042d2c9cb3fd.

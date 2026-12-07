@@ -33,7 +33,7 @@ import shutil
 from pathlib import Path
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--tasks", nargs="+", default=["ce", "t1flair", "t1t2"], choices=["ce", "t1flair", "t1t2", "t1t2tb", "cetuned", "ce2x2", "t1flair2x2", "t1flair24_2x2", "t1flair_tuned_2x2", "t1flair24_tuned_2x2"])
+ap.add_argument("--tasks", nargs="+", default=["ce", "t1flair", "t1t2"], choices=["ce", "t1flair", "t1t2", "t1t2tb", "cetuned", "ce2x2", "t1flair2x2", "t1flair24_2x2", "t1flair_s5_2x2", "t1flair24_s5_2x2", "t1flair_tuned_2x2", "t1flair24_tuned_2x2"])
 ap.add_argument("--planes", type=int, nargs=3, default=None, metavar=("TRA", "COR", "SAG"),
                 help="planes of a single task (default: the task's own)")
 ap.add_argument("--inset", type=int, default=48)
@@ -134,6 +134,26 @@ TASKS = {
                                        "nojoint_T1": "fw_t1flair24_nojoint_T1", "nojoint_FLAIR": "fw_t1flair24_nojoint_FLAIR",
                                        "noreg_T1": "tn_t1flair24_x2_nojoint_t1_noprior",
                                        "noreg_FLAIR": "tn_t1flair24_x2_nojoint_flair_noprior"}),
+    # stage-5 keeper K7 of ablation_coupling_tune_20261111 (program section 13: stage-4 keeper + edge_kappa 100 +
+    # lambda_dtv 0.01 + mirrored directional TV 0.01, all joint-only; the last term lives in the patched trainer copy
+    # trainer_s5rev, hence "trainer_s5rev:<exp>"). The common-edge gate and the directional TVs stay active without
+    # the within-contrast priors, so MC-GS w/o reg is rerun with the same joint-only terms. Single-GS cells unchanged.
+    "t1flair_s5_2x2": dict(names=("T1", "FLAIR"), show=("T1", "FLAIR"), short="T1+FLAIR, AF16 (stage 5)",
+                           title="joint / single x with / without regularization, T1+FLAIR AF16 (tuned coupling, stage 5)",
+                           planes=(180, 124, 76), box="meet", mask=R0 / "T1FLAIR_AF16_v3_jiangyizhou/data/mask_af16_3d.h5",
+                           files={"full": "trainer_s5rev:tn_t1flair_s5fin_full_vol",
+                                  "noprior": "trainer_s5rev:tn_t1flair_s5fin_noprior",
+                                  "nojoint_T1": "fw_t1flair_nojoint_T1", "nojoint_FLAIR": "fw_t1flair_nojoint_FLAIR",
+                                  "noreg_T1": "tn_t1flair_x2_nojoint_t1_noprior",
+                                  "noreg_FLAIR": "tn_t1flair_x2_nojoint_flair_noprior"}),
+    "t1flair24_s5_2x2": dict(names=("T1", "FLAIR"), show=("T1", "FLAIR"), short="T1+FLAIR, AF24 (stage 5)",
+                             title="joint / single x with / without regularization, T1+FLAIR AF24 (tuned coupling, stage 5)",
+                             planes=(180, 124, 76), box="meet", mask=R0 / "T1FLAIR_AF24_v3_jiangyizhou/data/mask_af24_3d.h5",
+                             files={"full": "trainer_s5rev:tn_t1flair24_s5fin_full_vol",
+                                    "noprior": "trainer_s5rev:tn_t1flair24_s5fin_noprior",
+                                    "nojoint_T1": "fw_t1flair24_nojoint_T1", "nojoint_FLAIR": "fw_t1flair24_nojoint_FLAIR",
+                                    "noreg_T1": "tn_t1flair24_x2_nojoint_t1_noprior",
+                                    "noreg_FLAIR": "tn_t1flair24_x2_nojoint_flair_noprior"}),
 }
 X2 = any(t.endswith("2x2") for t in args.tasks)
 assert not X2 or len(args.tasks) == 1, "a 2x2 task must run alone (its columns differ)"
@@ -197,7 +217,9 @@ def task_rows(task):
         files.update({f"noreg_{n}": None for n in (pn, cn)})
     if "files" in T:
         assert set(T["files"]) == set(files), f"{task}: files must name {sorted(files)}"
-        files = {k: RES / f"{e}_volumes.npz" for k, e in T["files"].items()}
+        # "<copy>:<exp>" = a run of a patched trainer copy (its own results_arc); plain "<exp>" = the verified copy
+        files = {k: (A / e.split(":")[0] / "results_arc" if ":" in e else RES) / f"{e.split(':')[-1]}_volumes.npz"
+                 for k, e in T["files"].items()}
     score = {k: json.load(open(str(p).replace("_volumes.npz", "_score.json"))) for k, p in files.items()}
     z = {k: np.load(p) for k, p in files.items()}
     with h5py.File(T["mask"], "r") as f:
