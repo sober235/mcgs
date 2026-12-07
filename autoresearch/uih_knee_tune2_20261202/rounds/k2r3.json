@@ -1,0 +1,10 @@
+{
+ "keeper": ["--lambda_geo", "0", "--lambda_edge", "0.0005", "--lambda_dtv", "0.01"],
+ "candidates": {
+  "dtv005": ["--lambda_dtv", "0.005"],
+  "dtvfl003": ["--set", "loss.dtv_w_floor=0.03"],
+  "edgep10": ["--set", "loss.edge_p=1.0"],
+  "privmob": ["--set", "gaussian.initial_num_points=2280000", "--set", "gaussian.num_private_points=120000",
+              "--set", "gaussian.private_position_lr=0.0075", "--set", "gaussian.private_density_init_factor=0.5"]
+ }
+}

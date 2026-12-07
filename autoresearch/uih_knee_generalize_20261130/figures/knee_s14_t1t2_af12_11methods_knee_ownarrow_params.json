@@ -1,0 +1,231 @@
+{
+ "subject": "S14",
+ "edition": "knee",
+ "error_max": 0.1,
+ "box": 56,
+ "scores": {
+  "T1": {
+   "Zero-filled": {
+    "psnr": 26.337251650132902,
+    "ssim": 0.7348769903182983
+   },
+   "CG-SENSE": {
+    "psnr": 29.43268722267865,
+    "ssim": 0.8201749920845032
+   },
+   "CS-SENSE": {
+    "psnr": 31.135303659395184,
+    "ssim": 0.863277792930603
+   },
+   "Joint CS-SENSE": {
+    "psnr": 31.08077672435728,
+    "ssim": 0.8621646165847778
+   },
+   "SPIRiT": {
+    "psnr": 30.430924571402727,
+    "ssim": 0.8511239290237427
+   },
+   "ZS-SSDU": {
+    "psnr": 29.21076629883024,
+    "ssim": 0.8276649117469788
+   },
+   "3D-DIP": {
+    "psnr": 29.021033460464764,
+    "ssim": 0.8055062890052795
+   },
+   "3D-INR": {
+    "psnr": 27.76551503117286,
+    "ssim": 0.7347491979598999
+   },
+   "MC-INR": {
+    "psnr": 29.829922026667887,
+    "ssim": 0.8189365863800049
+   },
+   "GS-single": {
+    "psnr": 32.6102675411213,
+    "ssim": 0.8964642882347107
+   },
+   "MC-GS": {
+    "psnr": 32.58068914842594,
+    "ssim": 0.8960115909576416
+   }
+  },
+  "T2": {
+   "Zero-filled": {
+    "psnr": 25.7748694910237,
+    "ssim": 0.6738320589065552
+   },
+   "CG-SENSE": {
+    "psnr": 28.863894602941933,
+    "ssim": 0.7990215420722961
+   },
+   "CS-SENSE": {
+    "psnr": 30.075527555425065,
+    "ssim": 0.8274495601654053
+   },
+   "Joint CS-SENSE": {
+    "psnr": 30.07671917609308,
+    "ssim": 0.8261257410049438
+   },
+   "SPIRiT": {
+    "psnr": 30.406383318386734,
+    "ssim": 0.8400962352752686
+   },
+   "ZS-SSDU": {
+    "psnr": 28.071962833650066,
+    "ssim": 0.7998584508895874
+   },
+   "3D-DIP": {
+    "psnr": 27.951061994987363,
+    "ssim": 0.7413862347602844
+   },
+   "3D-INR": {
+    "psnr": 27.04551835501892,
+    "ssim": 0.7045744061470032
+   },
+   "MC-INR": {
+    "psnr": 29.029899803949068,
+    "ssim": 0.8065450191497803
+   },
+   "GS-single": {
+    "psnr": 31.370491647198524,
+    "ssim": 0.8674474358558655
+   },
+   "MC-GS": {
+    "psnr": 31.32870290505128,
+    "ssim": 0.8648591041564941
+   }
+  }
+ },
+ "arrows": {
+  "T1": {
+   "Reference": {
+    "box_row": 29,
+    "box_col": 47,
+    "local_mean_error": 0.07743009997172202
+   },
+   "Zero-filled": {
+    "box_row": 46,
+    "box_col": 47,
+    "local_mean_error": 0.141016328448172
+   },
+   "CG-SENSE": {
+    "box_row": 45,
+    "box_col": 47,
+    "local_mean_error": 0.09826948305201712
+   },
+   "CS-SENSE": {
+    "box_row": 46,
+    "box_col": 47,
+    "local_mean_error": 0.08336921370930152
+   },
+   "Joint CS-SENSE": {
+    "box_row": 46,
+    "box_col": 47,
+    "local_mean_error": 0.08454306131651844
+   },
+   "SPIRiT": {
+    "box_row": 46,
+    "box_col": 47,
+    "local_mean_error": 0.09006234611083196
+   },
+   "ZS-SSDU": {
+    "box_row": 31,
+    "box_col": 47,
+    "local_mean_error": 0.08322857863838633
+   },
+   "3D-DIP": {
+    "box_row": 29,
+    "box_col": 47,
+    "local_mean_error": 0.10072309099161825
+   },
+   "3D-INR": {
+    "box_row": 43,
+    "box_col": 47,
+    "local_mean_error": 0.11440958050276036
+   },
+   "MC-INR": {
+    "box_row": 41,
+    "box_col": 45,
+    "local_mean_error": 0.06893764050370778
+   },
+   "GS-single": {
+    "box_row": 32,
+    "box_col": 47,
+    "local_mean_error": 0.06370540732661469
+   },
+   "MC-GS": {
+    "box_row": 9,
+    "box_col": 32,
+    "local_mean_error": 0.06364003202190467
+   }
+  },
+  "T2": {
+   "Reference": {
+    "box_row": 11,
+    "box_col": 40,
+    "local_mean_error": 0.07829951803714345
+   },
+   "Zero-filled": {
+    "box_row": 44,
+    "box_col": 47,
+    "local_mean_error": 0.11101806322089448
+   },
+   "CG-SENSE": {
+    "box_row": 11,
+    "box_col": 40,
+    "local_mean_error": 0.08832010451749575
+   },
+   "CS-SENSE": {
+    "box_row": 11,
+    "box_col": 40,
+    "local_mean_error": 0.0823026163371211
+   },
+   "Joint CS-SENSE": {
+    "box_row": 11,
+    "box_col": 40,
+    "local_mean_error": 0.081948208335708
+   },
+   "SPIRiT": {
+    "box_row": 43,
+    "box_col": 47,
+    "local_mean_error": 0.08760553392328255
+   },
+   "ZS-SSDU": {
+    "box_row": 15,
+    "box_col": 44,
+    "local_mean_error": 0.07957294824888142
+   },
+   "3D-DIP": {
+    "box_row": 11,
+    "box_col": 40,
+    "local_mean_error": 0.11321546815897084
+   },
+   "3D-INR": {
+    "box_row": 43,
+    "box_col": 47,
+    "local_mean_error": 0.10059375699193188
+   },
+   "MC-INR": {
+    "box_row": 11,
+    "box_col": 40,
+    "local_mean_error": 0.06649629156565291
+   },
+   "GS-single": {
+    "box_row": 12,
+    "box_col": 40,
+    "local_mean_error": 0.06509527687709189
+   },
+   "MC-GS": {
+    "box_row": 11,
+    "box_col": 40,
+    "local_mean_error": 0.06645724477737938
+   }
+  }
+ },
+ "layer": {
+  "sagittal_x": 89,
+  "box_y0": 78,
+  "box_z0": 65
+ }
+}

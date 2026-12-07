@@ -1,0 +1,10 @@
+Generalization test, knee: T1 + T2, acceleration factor 12, vd-Poisson mask   --   Transverse 104 / Coronal 92 / Sagittal 90
+
+UIH 3D knee, subject S15 (a held-out subject); 36960 plane points / 3080 sampled points, one mask for both contrasts
+slice PSNR / SSIM (7x7 window) / NMSE inside the tissue mask in each panel, the best of each row in bold
+error |recon - reference| / max(reference), inferno [0, 0.13], inside the tissue only
+row under each image row: left = the magnified box of the image, right = the same box of the error map; reference column: reference box | sampling mask in that plane (k-space)
+one 48-voxel box per plane (the same for T1 and T2), placed where the error is largest: the mean over the box of the median absolute error of the ten reconstructions other than ZF, T1 and T2 summed, with the whole box at least 8 voxels inside the tissue outline (chosen against the reference, for display only); grey bar: fraction of each row's own window (slice P99.9)
+the T2 reference is the partial-Fourier zero-filled image; both scans leave the corners of k-space unacquired
+MC-GS uses the knee recipe tuned further on subject S06 and then frozen (total-variation weight 0, edge-coupling weight 0.0005, directional total variation in both directions with weight 0.01 each: T2-guided on T1 with weight floor 0, T1-guided on T2 with weight floor -0.8); GS-single uses its best settings on S06. The held-out subjects were scored once for each of three successive frozen recipes of this tuning loop; every setting was chosen on S06; the nine other methods use the settings frozen on the brain T1 + FLAIR tuning subject (T2 takes the FLAIR values)
+red arrow in the magnified image box: the largest error of that panel's own error box (7x7 local mean); reference panel: the largest median error of the ten reconstructions other than ZF; at least 28 voxels inside the tissue outline and 8 pixels inside the box

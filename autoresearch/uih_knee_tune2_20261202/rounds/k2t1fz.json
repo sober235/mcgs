@@ -1,0 +1,8 @@
+{
+ "trainer_dir": "trainer_k2t1",
+ "keeper": ["--lambda_geo", "0", "--lambda_edge", "0.0005", "--lambda_dtv", "0.01", "--set", "loss.dtv_w_floor=0.0",
+            "--set", "loss.lambda_dtv_rev=0.01", "--set", "loss.dtv_rev_w_floor=0.0"],
+ "candidates": {
+  "frozen": []
+ }
+}

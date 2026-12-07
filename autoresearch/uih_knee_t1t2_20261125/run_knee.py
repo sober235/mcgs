@@ -55,13 +55,17 @@ ap.add_argument("--smoke", action="store_true", help="30 iterations, no volumes,
 ap.add_argument("--table", action="store_true")
 ap.add_argument("--tag", default="", help="tuning candidate name, becomes part of the experiment name")
 ap.add_argument("--no_volumes", action="store_true")
+ap.add_argument("--trainer_dir", default="trainer",
+                help="trainer copy under the output root; anything but 'trainer' must be a patched copy made by "
+                     "uih_knee_tune2_20261202/patch_trainer.py: its PATCHED.json names the changed files and their "
+                     "sha256, every other file must equal the source worktree; results go to <copy>/results_arc")
 ap.add_argument("--extra", nargs=argparse.REMAINDER, default=[], help="trainer arguments appended after the recipe (must be last)")
 args = ap.parse_args()
 SID = "s%02d" % args.subject
 TOPIC = RESD / f"KNEE_UIH_T1T2_AF{AF}_S{args.subject:02d}"
 CFG0 = TOPIC / f"configs/knee_uih_t1t2_af{AF}.yaml"
 root = OUT / "smoke" if args.smoke else OUT
-TR, RES, CFG = root / "trainer", root / "trainer/results_arc", root / "configs"
+TR, RES, CFG = root / args.trainer_dir, root / args.trainer_dir / "results_arc", root / "configs"
 TAG = f"knee_{SID}" + ("" if args.seed == 42 else f"_seed{args.seed}") + (f"_{args.tag}" if args.tag else "")
 assert not args.extra or args.tag, "--extra needs --tag (the untagged names are the unchanged recipe)"
 
@@ -81,7 +85,14 @@ def git(*a):
 def ensure_trainer():
     assert git("rev-parse", "HEAD").strip() == SRC_HEAD, "source worktree moved"
     assert git("status", "--porcelain", "--", *CODE_DIRS).strip() == "", "source worktree has local changes"
-    if not TR.exists():
+    patched = {}
+    if args.trainer_dir != "trainer":                       # a patched copy: never made here
+        pj = TR / "PATCHED.json"
+        assert pj.is_file(), f"{TR} is not a patched trainer copy (no PATCHED.json); make it with patch_trainer.py"
+        info = json.load(open(pj))
+        assert info["base_commit"] == SRC_HEAD, "patched copy was made from another commit"
+        patched = info["files"]
+    elif not TR.exists():
         root.mkdir(parents=True, exist_ok=True)
         tmp = root / f"trainer.tmp{os.getpid()}"
         for d in CODE_DIRS:
@@ -91,8 +102,9 @@ def ensure_trainer():
         except OSError:
             shutil.rmtree(tmp)
     tracked = [f for f in git("ls-files", "--", *CODE_DIRS).splitlines() if f]
-    bad = [f for f in tracked if not (TR / f).is_file() or sha(TR / f) != sha(SRC / f)]
-    assert not bad, f"trainer copy differs from the source worktree: {bad[:10]}"
+    bad = [f for f in tracked if not (TR / f).is_file() or sha(TR / f) != (patched[f] if f in patched else sha(SRC / f))]
+    assert not bad, f"trainer copy differs from the source worktree (or from PATCHED.json): {bad[:10]}"
+    assert all(f in tracked for f in patched), "PATCHED.json names a file the source does not track"
     RES.mkdir(exist_ok=True)
     return len(tracked)
 
@@ -170,7 +182,8 @@ assert vis.isdigit(), f"needs exactly one GPU from gpu.py --gpu, got CUDA_VISIBL
 assert CFG0.is_file(), f"{CFG0} missing: run prep_knee.py first"
 n = ensure_trainer()
 (root / "claims").mkdir(exist_ok=True)
-log(f"root {root}; trainer copy verified ({n} tracked files, source {SRC_HEAD[:7]}); physical GPU {vis}; rows {args.rows}")
+log(f"root {root}; trainer copy {TR.name} verified ({n} tracked files, source {SRC_HEAD[:7]}"
+    + (f", patched per PATCHED.json" if args.trainer_dir != "trainer" else "") + f"); physical GPU {vis}; rows {args.rows}")
 failed = []
 for row in args.rows:
     exp, cmd = row_cmd(row, vis)

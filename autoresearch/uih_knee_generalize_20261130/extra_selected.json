@@ -1,0 +1,32 @@
+{
+ "L1-wavelet SENSE": {
+  "method": "l1wav",
+  "T1": "_lam0.002",
+  "T2": "_lam0.001",
+  "chosen_on": "S06",
+  "lam": {
+   "T1": 0.002,
+   "T2": 0.001
+  }
+ },
+ "Multi-contrast LLR": {
+  "method": "llr",
+  "T1": "_lam0.03",
+  "T2": "_lam0.03",
+  "chosen_on": "S06",
+  "lam": {
+   "T1": 0.03,
+   "T2": 0.03
+  }
+ },
+ "PnP-BM4D": {
+  "method": "pnpbm4d",
+  "T1": "_sig0.01",
+  "T2": "_sig0.01",
+  "chosen_on": "S06",
+  "sigma": {
+   "T1": 0.01,
+   "T2": 0.01
+  }
+ }
+}

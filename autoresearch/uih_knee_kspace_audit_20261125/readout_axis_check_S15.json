@@ -1,0 +1,59 @@
+{
+ "subject": "S15",
+ "file_axes": "kspace stored as (n0, coils, n2, n3)",
+ "contrasts": {
+  "t1": {
+   "grid_n0_n2_n3": [
+    210,
+    190,
+    176
+   ],
+   "kspace_centre": [
+    105,
+    95,
+    88
+   ],
+   "empty_share_of_plane_perpendicular_to": {
+    "n0": 0.0,
+    "n2": 0.18495670995670996,
+    "n3": 0.004761904761904762
+   }
+  },
+  "t2": {
+   "grid_n0_n2_n3": [
+    210,
+    190,
+    176
+   ],
+   "kspace_centre": [
+    105,
+    95,
+    88
+   ],
+   "empty_share_of_plane_perpendicular_to": {
+    "n0": 0.11788277511961723,
+    "n2": 0.22372835497835497,
+    "n3": 0.004761904761904762
+   }
+  }
+ },
+ "readout_axis_by_empty_corners": "n2",
+ "mask": {
+  "grid_n0_n2_n3": [
+   210,
+   190,
+   176
+  ],
+  "constant_along": {
+   "n0": false,
+   "n2": true,
+   "n3": false
+  },
+  "points_on_the_plane_perpendicular_to_n2": 3080
+ },
+ "image_layers": {
+  "n0": 106,
+  "n2": 90,
+  "n3": 93
+ }
+}

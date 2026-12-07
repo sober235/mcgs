@@ -1,0 +1,285 @@
+{
+ "subject": "S07",
+ "edition": "knee",
+ "error_max": 0.1,
+ "box": 56,
+ "scores": {
+  "T1": {
+   "Zero-filled": {
+    "psnr": 27.020290300959815,
+    "ssim": 0.7326962947845459
+   },
+   "CG-SENSE": {
+    "psnr": 31.278193846251582,
+    "ssim": 0.8471657037734985
+   },
+   "CS-SENSE": {
+    "psnr": 32.96326633698462,
+    "ssim": 0.8793254494667053
+   },
+   "L1-wavelet SENSE": {
+    "psnr": 32.69035301853035,
+    "ssim": 0.8709994554519653
+   },
+   "Joint CS-SENSE": {
+    "psnr": 32.86618519229172,
+    "ssim": 0.8782469630241394
+   },
+   "Multi-contrast LLR": {
+    "psnr": 32.916347019499355,
+    "ssim": 0.8728137016296387
+   },
+   "SPIRiT": {
+    "psnr": 32.74066725757458,
+    "ssim": 0.87626713514328
+   },
+   "PnP-BM4D": {
+    "psnr": 31.95818101046016,
+    "ssim": 0.8560271263122559
+   },
+   "ZS-SSDU": {
+    "psnr": 32.497538822434,
+    "ssim": 0.8952872157096863
+   },
+   "3D-DIP": {
+    "psnr": 30.768492773570447,
+    "ssim": 0.8259111642837524
+   },
+   "3D-INR": {
+    "psnr": 29.846696720587264,
+    "ssim": 0.7711167335510254
+   },
+   "MC-INR": {
+    "psnr": 31.967366103908933,
+    "ssim": 0.8486443161964417
+   },
+   "GS-single": {
+    "psnr": 34.74204874472262,
+    "ssim": 0.9111626148223877
+   },
+   "MC-GS": {
+    "psnr": 34.73313938877037,
+    "ssim": 0.9106926321983337
+   }
+  },
+  "T2": {
+   "Zero-filled": {
+    "psnr": 26.988732778950723,
+    "ssim": 0.678800642490387
+   },
+   "CG-SENSE": {
+    "psnr": 30.867366119341618,
+    "ssim": 0.8249542117118835
+   },
+   "CS-SENSE": {
+    "psnr": 31.771840109504232,
+    "ssim": 0.8479171991348267
+   },
+   "L1-wavelet SENSE": {
+    "psnr": 31.79489440161715,
+    "ssim": 0.8438404202461243
+   },
+   "Joint CS-SENSE": {
+    "psnr": 31.829056252606943,
+    "ssim": 0.8483220338821411
+   },
+   "Multi-contrast LLR": {
+    "psnr": 32.32127185558131,
+    "ssim": 0.8655470609664917
+   },
+   "SPIRiT": {
+    "psnr": 32.15094549097014,
+    "ssim": 0.8558865189552307
+   },
+   "PnP-BM4D": {
+    "psnr": 31.436275313096235,
+    "ssim": 0.8410438299179077
+   },
+   "ZS-SSDU": {
+    "psnr": 31.70836232378978,
+    "ssim": 0.869731068611145
+   },
+   "3D-DIP": {
+    "psnr": 29.5211867846021,
+    "ssim": 0.7622590065002441
+   },
+   "3D-INR": {
+    "psnr": 28.375695557638927,
+    "ssim": 0.7137924432754517
+   },
+   "MC-INR": {
+    "psnr": 31.004811993806427,
+    "ssim": 0.829662561416626
+   },
+   "GS-single": {
+    "psnr": 32.82906029748308,
+    "ssim": 0.8734518885612488
+   },
+   "MC-GS": {
+    "psnr": 32.94702139215504,
+    "ssim": 0.8750478625297546
+   }
+  }
+ },
+ "arrows": {
+  "T1": {
+   "Reference": {
+    "box_row": 21,
+    "box_col": 47,
+    "local_mean_error": 0.06384527887825665
+   },
+   "Zero-filled": {
+    "box_row": 8,
+    "box_col": 39,
+    "local_mean_error": 0.1149411370477534
+   },
+   "CG-SENSE": {
+    "box_row": 21,
+    "box_col": 47,
+    "local_mean_error": 0.0737766922683525
+   },
+   "CS-SENSE": {
+    "box_row": 13,
+    "box_col": 43,
+    "local_mean_error": 0.07065939799475703
+   },
+   "L1-wavelet SENSE": {
+    "box_row": 24,
+    "box_col": 42,
+    "local_mean_error": 0.060587597606835054
+   },
+   "Joint CS-SENSE": {
+    "box_row": 8,
+    "box_col": 39,
+    "local_mean_error": 0.07127344230395467
+   },
+   "Multi-contrast LLR": {
+    "box_row": 21,
+    "box_col": 47,
+    "local_mean_error": 0.06063695622118499
+   },
+   "SPIRiT": {
+    "box_row": 21,
+    "box_col": 47,
+    "local_mean_error": 0.07379081592538429
+   },
+   "PnP-BM4D": {
+    "box_row": 19,
+    "box_col": 47,
+    "local_mean_error": 0.07206696269838499
+   },
+   "ZS-SSDU": {
+    "box_row": 19,
+    "box_col": 47,
+    "local_mean_error": 0.04976170308962928
+   },
+   "3D-DIP": {
+    "box_row": 21,
+    "box_col": 44,
+    "local_mean_error": 0.0843875694212096
+   },
+   "3D-INR": {
+    "box_row": 24,
+    "box_col": 46,
+    "local_mean_error": 0.0843425891480823
+   },
+   "MC-INR": {
+    "box_row": 19,
+    "box_col": 47,
+    "local_mean_error": 0.062253666788382116
+   },
+   "GS-single": {
+    "box_row": 21,
+    "box_col": 47,
+    "local_mean_error": 0.05391619097726989
+   },
+   "MC-GS": {
+    "box_row": 21,
+    "box_col": 46,
+    "local_mean_error": 0.05599096118222382
+   }
+  },
+  "T2": {
+   "Reference": {
+    "box_row": 20,
+    "box_col": 47,
+    "local_mean_error": 0.07530398618929668
+   },
+   "Zero-filled": {
+    "box_row": 15,
+    "box_col": 43,
+    "local_mean_error": 0.11983218472915458
+   },
+   "CG-SENSE": {
+    "box_row": 20,
+    "box_col": 47,
+    "local_mean_error": 0.08786389280677447
+   },
+   "CS-SENSE": {
+    "box_row": 22,
+    "box_col": 47,
+    "local_mean_error": 0.08444103405559153
+   },
+   "L1-wavelet SENSE": {
+    "box_row": 16,
+    "box_col": 41,
+    "local_mean_error": 0.07212585372280564
+   },
+   "Joint CS-SENSE": {
+    "box_row": 22,
+    "box_col": 47,
+    "local_mean_error": 0.08319132762573898
+   },
+   "Multi-contrast LLR": {
+    "box_row": 23,
+    "box_col": 47,
+    "local_mean_error": 0.07446407436938939
+   },
+   "SPIRiT": {
+    "box_row": 18,
+    "box_col": 47,
+    "local_mean_error": 0.07205724064572905
+   },
+   "PnP-BM4D": {
+    "box_row": 21,
+    "box_col": 47,
+    "local_mean_error": 0.08582948601477391
+   },
+   "ZS-SSDU": {
+    "box_row": 16,
+    "box_col": 37,
+    "local_mean_error": 0.06165935786168951
+   },
+   "3D-DIP": {
+    "box_row": 18,
+    "box_col": 43,
+    "local_mean_error": 0.10112590722911748
+   },
+   "3D-INR": {
+    "box_row": 18,
+    "box_col": 47,
+    "local_mean_error": 0.10153391936290077
+   },
+   "MC-INR": {
+    "box_row": 17,
+    "box_col": 46,
+    "local_mean_error": 0.07089581635407965
+   },
+   "GS-single": {
+    "box_row": 20,
+    "box_col": 47,
+    "local_mean_error": 0.06787976693471251
+   },
+   "MC-GS": {
+    "box_row": 20,
+    "box_col": 47,
+    "local_mean_error": 0.06796255450662807
+   }
+  }
+ },
+ "layer": {
+  "sagittal_x": 106,
+  "box_y0": 77,
+  "box_z0": 79
+ }
+}

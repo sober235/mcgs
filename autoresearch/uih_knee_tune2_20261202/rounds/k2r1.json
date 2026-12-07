@@ -1,0 +1,9 @@
+{
+ "keeper": ["--lambda_geo", "0", "--lambda_edge", "0.0005"],
+ "candidates": {
+  "priv120k": ["--set", "gaussian.initial_num_points=2280000", "--set", "gaussian.num_private_points=120000"],
+  "priv240k": ["--set", "gaussian.initial_num_points=2160000", "--set", "gaussian.num_private_points=240000"],
+  "gtv05": ["--lambda_geo", "0.00875", "--set", "loss.edge_tv_guide_alpha=0.5"],
+  "dtv01": ["--lambda_dtv", "0.01"]
+ }
+}

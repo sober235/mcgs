@@ -1,0 +1,9 @@
+{
+ "keeper": ["--lambda_geo", "0", "--lambda_edge", "0.0005", "--lambda_dtv", "0.01"],
+ "candidates": {
+  "dtvfl0": ["--set", "loss.dtv_w_floor=0.0"],
+  "dtvfl001": ["--set", "loss.dtv_w_floor=0.01"],
+  "dtv005": ["--lambda_dtv", "0.005"],
+  "eta05": ["--set", "loss.dtv_eta_scale=0.5"]
+ }
+}

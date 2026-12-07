@@ -1,0 +1,700 @@
+{
+ "scores": {
+  "S06": {
+   "T1": {
+    "Zero-filled": {
+     "head_psnr": 27.323327240230302,
+     "head_ssim": 0.750469446182251,
+     "head_hfen": 0.6305087078216777,
+     "head_nmse": 0.04111065482022423
+    },
+    "CG-SENSE": {
+     "head_psnr": 30.41892088864575,
+     "head_ssim": 0.8302878737449646,
+     "head_hfen": 0.3938119611431467,
+     "head_nmse": 0.0201555674482897
+    },
+    "CS-SENSE": {
+     "head_psnr": 32.10577622996806,
+     "head_ssim": 0.8677277565002441,
+     "head_hfen": 0.3052780667833072,
+     "head_nmse": 0.013668142419148389
+    },
+    "Joint CS-SENSE": {
+     "head_psnr": 32.09532770080125,
+     "head_ssim": 0.8679628372192383,
+     "head_hfen": 0.3088215336815361,
+     "head_nmse": 0.013701065682406558
+    },
+    "SPIRiT": {
+     "head_psnr": 31.547984269777327,
+     "head_ssim": 0.8587611317634583,
+     "head_hfen": 0.29686542363487645,
+     "head_nmse": 0.015541348221992268
+    },
+    "ZS-SSDU": {
+     "head_psnr": 29.246145737626552,
+     "head_ssim": 0.8469991683959961,
+     "head_hfen": 0.3905295877551595,
+     "head_nmse": 0.026404171483516682
+    },
+    "3D-DIP": {
+     "head_psnr": 29.958956372802476,
+     "head_ssim": 0.8187360167503357,
+     "head_hfen": 0.3054087613269893,
+     "head_nmse": 0.02240740073256159
+    },
+    "3D-INR": {
+     "head_psnr": 29.161680846850814,
+     "head_ssim": 0.7614578008651733,
+     "head_hfen": 0.4164308888664969,
+     "head_nmse": 0.02692272615066101
+    },
+    "MC-INR": {
+     "head_psnr": 31.022832028553328,
+     "head_ssim": 0.8347339034080505,
+     "head_hfen": 0.30945177875635116,
+     "head_nmse": 0.01753896314694578
+    },
+    "GS-single (knee)": {
+     "head_psnr": 33.70241568445429,
+     "head_ssim": 0.9003744125366211,
+     "head_hfen": 0.22543152497011062,
+     "head_nmse": 0.009463364293723159
+    },
+    "MC-GS (knee)": {
+     "head_psnr": 33.7432993965202,
+     "head_ssim": 0.9013678431510925,
+     "head_hfen": 0.2223902646952697,
+     "head_nmse": 0.00937469586952285
+    },
+    "GS-single (brain)": {
+     "head_psnr": 33.21717601546193,
+     "head_ssim": 0.8878196477890015,
+     "head_hfen": 0.23720839232108687,
+     "head_nmse": 0.010582043073274606
+    },
+    "MC-GS (brain)": {
+     "head_psnr": 33.21323606598111,
+     "head_ssim": 0.8885530233383179,
+     "head_hfen": 0.23608240637426475,
+     "head_nmse": 0.010591647534753584
+    }
+   },
+   "T2": {
+    "Zero-filled": {
+     "head_psnr": 25.977365091289517,
+     "head_ssim": 0.6761329770088196,
+     "head_hfen": 0.6646193717220547,
+     "head_nmse": 0.05815203529275454
+    },
+    "CG-SENSE": {
+     "head_psnr": 29.053160108729827,
+     "head_ssim": 0.7943787574768066,
+     "head_hfen": 0.4018449890463052,
+     "head_nmse": 0.02864081800927901
+    },
+    "CS-SENSE": {
+     "head_psnr": 30.155401034214012,
+     "head_ssim": 0.8177289366722107,
+     "head_hfen": 0.325179165311238,
+     "head_nmse": 0.022220883637172104
+    },
+    "Joint CS-SENSE": {
+     "head_psnr": 30.184079683672326,
+     "head_ssim": 0.8173121809959412,
+     "head_hfen": 0.32105461637735133,
+     "head_nmse": 0.022074631383850588
+    },
+    "SPIRiT": {
+     "head_psnr": 30.65273284807723,
+     "head_ssim": 0.8331085443496704,
+     "head_hfen": 0.24117251981281151,
+     "head_nmse": 0.01981655439594283
+    },
+    "ZS-SSDU": {
+     "head_psnr": 30.49444975805324,
+     "head_ssim": 0.8569018840789795,
+     "head_hfen": 0.2658795366235048,
+     "head_nmse": 0.02055211175245354
+    },
+    "3D-DIP": {
+     "head_psnr": 28.088660393818923,
+     "head_ssim": 0.7357637286186218,
+     "head_hfen": 0.33642465248085224,
+     "head_nmse": 0.03576311911359694
+    },
+    "3D-INR": {
+     "head_psnr": 27.75624390905083,
+     "head_ssim": 0.7322006821632385,
+     "head_hfen": 0.3735734442361286,
+     "head_nmse": 0.0386079762716357
+    },
+    "MC-INR": {
+     "head_psnr": 29.532169799595327,
+     "head_ssim": 0.8125597834587097,
+     "head_hfen": 0.29849311370337794,
+     "head_nmse": 0.025649827491136507
+    },
+    "GS-single (knee)": {
+     "head_psnr": 31.561647172140223,
+     "head_ssim": 0.8602709174156189,
+     "head_hfen": 0.22811441614992192,
+     "head_nmse": 0.016074471786753496
+    },
+    "MC-GS (knee)": {
+     "head_psnr": 31.57841254977445,
+     "head_ssim": 0.859404444694519,
+     "head_hfen": 0.22990734765289098,
+     "head_nmse": 0.016012537977329173
+    },
+    "GS-single (brain)": {
+     "head_psnr": 31.214128244556886,
+     "head_ssim": 0.8392840623855591,
+     "head_hfen": 0.24462867206503255,
+     "head_nmse": 0.017413601566517292
+    },
+    "MC-GS (brain)": {
+     "head_psnr": 31.101659655495805,
+     "head_ssim": 0.8351068496704102,
+     "head_hfen": 0.24972021904436412,
+     "head_nmse": 0.017870448917241023
+    }
+   }
+  },
+  "S07": {
+   "T1": {
+    "Zero-filled": {
+     "head_psnr": 27.020290300959815,
+     "head_ssim": 0.7326962947845459,
+     "head_hfen": 0.6942972391781782,
+     "head_nmse": 0.0489344811461938
+    },
+    "CG-SENSE": {
+     "head_psnr": 31.278193846251582,
+     "head_ssim": 0.8471657037734985,
+     "head_hfen": 0.36031904139111937,
+     "head_nmse": 0.01835796904893113
+    },
+    "CS-SENSE": {
+     "head_psnr": 32.96326633698462,
+     "head_ssim": 0.8793254494667053,
+     "head_hfen": 0.2685108684556994,
+     "head_nmse": 0.012454244407115183
+    },
+    "Joint CS-SENSE": {
+     "head_psnr": 32.86618519229172,
+     "head_ssim": 0.8782469630241394,
+     "head_hfen": 0.27886275066050137,
+     "head_nmse": 0.012735778543290674
+    },
+    "SPIRiT": {
+     "head_psnr": 32.74066725757458,
+     "head_ssim": 0.87626713514328,
+     "head_hfen": 0.24032598293505786,
+     "head_nmse": 0.013109233290191601
+    },
+    "ZS-SSDU": {
+     "head_psnr": 32.497538822434,
+     "head_ssim": 0.8952872157096863,
+     "head_hfen": 0.2689638948779231,
+     "head_nmse": 0.0138640506296593
+    },
+    "3D-DIP": {
+     "head_psnr": 30.768492773570447,
+     "head_ssim": 0.8259111642837524,
+     "head_hfen": 0.26902262528626864,
+     "head_nmse": 0.020644042314486594
+    },
+    "3D-INR": {
+     "head_psnr": 29.846696720587264,
+     "head_ssim": 0.7711167335510254,
+     "head_hfen": 0.3442821014994669,
+     "head_nmse": 0.025525505170143077
+    },
+    "MC-INR": {
+     "head_psnr": 31.967366103908933,
+     "head_ssim": 0.8486443161964417,
+     "head_hfen": 0.25963084924357077,
+     "head_nmse": 0.01566417071247967
+    },
+    "GS-single (knee)": {
+     "head_psnr": 34.74204874472262,
+     "head_ssim": 0.9111626148223877,
+     "head_hfen": 0.18543845807335546,
+     "head_nmse": 0.00826873632812942
+    },
+    "MC-GS (knee)": {
+     "head_psnr": 34.73313938877037,
+     "head_ssim": 0.9106926321983337,
+     "head_hfen": 0.1804624299347626,
+     "head_nmse": 0.008285716673342203
+    },
+    "GS-single (brain)": {
+     "head_psnr": 34.24569333550402,
+     "head_ssim": 0.8983336091041565,
+     "head_hfen": 0.2022822195096568,
+     "head_nmse": 0.009269892213293185
+    },
+    "MC-GS (brain)": {
+     "head_psnr": 34.199866557741686,
+     "head_ssim": 0.8977158665657043,
+     "head_hfen": 0.20017589324165372,
+     "head_nmse": 0.009368226061851568
+    }
+   },
+   "T2": {
+    "Zero-filled": {
+     "head_psnr": 26.988732778950723,
+     "head_ssim": 0.678800642490387,
+     "head_hfen": 0.7099275388506343,
+     "head_nmse": 0.066523305639721
+    },
+    "CG-SENSE": {
+     "head_psnr": 30.867366119341618,
+     "head_ssim": 0.8249542117118835,
+     "head_hfen": 0.3575132247208307,
+     "head_nmse": 0.027233940717984077
+    },
+    "CS-SENSE": {
+     "head_psnr": 31.771840109504232,
+     "head_ssim": 0.8479171991348267,
+     "head_hfen": 0.2994405305903485,
+     "head_nmse": 0.022113785299311167
+    },
+    "Joint CS-SENSE": {
+     "head_psnr": 31.829056252606943,
+     "head_ssim": 0.8483220338821411,
+     "head_hfen": 0.2917176117681305,
+     "head_nmse": 0.02182435786809401
+    },
+    "SPIRiT": {
+     "head_psnr": 32.15094549097014,
+     "head_ssim": 0.8558865189552307,
+     "head_hfen": 0.2187991377220215,
+     "head_nmse": 0.020265277291462186
+    },
+    "ZS-SSDU": {
+     "head_psnr": 31.70836232378978,
+     "head_ssim": 0.869731068611145,
+     "head_hfen": 0.28262083047185677,
+     "head_nmse": 0.022439380730022843
+    },
+    "3D-DIP": {
+     "head_psnr": 29.5211867846021,
+     "head_ssim": 0.7622590065002441,
+     "head_hfen": 0.3220138369236901,
+     "head_nmse": 0.037130296841163105
+    },
+    "3D-INR": {
+     "head_psnr": 28.375695557638927,
+     "head_ssim": 0.7137924432754517,
+     "head_hfen": 0.42590197854596307,
+     "head_nmse": 0.048336760838488896
+    },
+    "MC-INR": {
+     "head_psnr": 31.004811993806427,
+     "head_ssim": 0.829662561416626,
+     "head_hfen": 0.2675532540084669,
+     "head_nmse": 0.026385534747940514
+    },
+    "GS-single (knee)": {
+     "head_psnr": 32.82906029748308,
+     "head_ssim": 0.8734518885612488,
+     "head_hfen": 0.20918403969107438,
+     "head_nmse": 0.017335687527421432
+    },
+    "MC-GS (knee)": {
+     "head_psnr": 32.94702139215504,
+     "head_ssim": 0.8750478625297546,
+     "head_hfen": 0.20732388346529865,
+     "head_nmse": 0.01687116064355101
+    },
+    "GS-single (brain)": {
+     "head_psnr": 32.679921568436214,
+     "head_ssim": 0.8619801998138428,
+     "head_hfen": 0.22710734828883747,
+     "head_nmse": 0.01794134275766811
+    },
+    "MC-GS (brain)": {
+     "head_psnr": 32.70587689170948,
+     "head_ssim": 0.8617134690284729,
+     "head_hfen": 0.22722454215353513,
+     "head_nmse": 0.017834437277884516
+    }
+   }
+  },
+  "S14": {
+   "T1": {
+    "Zero-filled": {
+     "head_psnr": 26.337251650132902,
+     "head_ssim": 0.7348769903182983,
+     "head_hfen": 0.6352934256363381,
+     "head_nmse": 0.028110677451703796
+    },
+    "CG-SENSE": {
+     "head_psnr": 29.43268722267865,
+     "head_ssim": 0.8201749920845032,
+     "head_hfen": 0.3992324489837751,
+     "head_nmse": 0.01378249217987572
+    },
+    "CS-SENSE": {
+     "head_psnr": 31.135303659395184,
+     "head_ssim": 0.863277792930603,
+     "head_hfen": 0.3114089135127583,
+     "head_nmse": 0.009312496254081645
+    },
+    "Joint CS-SENSE": {
+     "head_psnr": 31.08077672435728,
+     "head_ssim": 0.8621646165847778,
+     "head_hfen": 0.31591051369002227,
+     "head_nmse": 0.00943015442310127
+    },
+    "SPIRiT": {
+     "head_psnr": 30.430924571402727,
+     "head_ssim": 0.8511239290237427,
+     "head_hfen": 0.3138891460631228,
+     "head_nmse": 0.010952266928200522
+    },
+    "ZS-SSDU": {
+     "head_psnr": 29.21076629883024,
+     "head_ssim": 0.8276649117469788,
+     "head_hfen": 0.40402608482684294,
+     "head_nmse": 0.014505070605009494
+    },
+    "3D-DIP": {
+     "head_psnr": 29.021033460464764,
+     "head_ssim": 0.8055062890052795,
+     "head_hfen": 0.3260480369863265,
+     "head_nmse": 0.015152808369815191
+    },
+    "3D-INR": {
+     "head_psnr": 27.76551503117286,
+     "head_ssim": 0.7347491979598999,
+     "head_hfen": 0.42990371814680123,
+     "head_nmse": 0.020232286856999068
+    },
+    "MC-INR": {
+     "head_psnr": 29.829922026667887,
+     "head_ssim": 0.8189365863800049,
+     "head_hfen": 0.32082697142604416,
+     "head_nmse": 0.01257778811476679
+    },
+    "GS-single (knee)": {
+     "head_psnr": 32.6102675411213,
+     "head_ssim": 0.8964642882347107,
+     "head_hfen": 0.23980154095198633,
+     "head_nmse": 0.006630857917726556
+    },
+    "MC-GS (knee)": {
+     "head_psnr": 32.58068914842594,
+     "head_ssim": 0.8960115909576416,
+     "head_hfen": 0.23778724620006306,
+     "head_nmse": 0.006676172683021766
+    },
+    "GS-single (brain)": {
+     "head_psnr": 32.23803509961295,
+     "head_ssim": 0.885758101940155,
+     "head_hfen": 0.24699079530053866,
+     "head_nmse": 0.007224253316304238
+    },
+    "MC-GS (brain)": {
+     "head_psnr": 32.17740467535377,
+     "head_ssim": 0.8851349353790283,
+     "head_hfen": 0.24622628455559545,
+     "head_nmse": 0.007325816026978508
+    }
+   },
+   "T2": {
+    "Zero-filled": {
+     "head_psnr": 25.7748694910237,
+     "head_ssim": 0.6738320589065552,
+     "head_hfen": 0.6723585927708425,
+     "head_nmse": 0.03859770716299526
+    },
+    "CG-SENSE": {
+     "head_psnr": 28.863894602941933,
+     "head_ssim": 0.7990215420722961,
+     "head_hfen": 0.4055936986135785,
+     "head_nmse": 0.01895217228335031
+    },
+    "CS-SENSE": {
+     "head_psnr": 30.075527555425065,
+     "head_ssim": 0.8274495601654053,
+     "head_hfen": 0.32574547058319653,
+     "head_nmse": 0.014338235208760363
+    },
+    "Joint CS-SENSE": {
+     "head_psnr": 30.07671917609308,
+     "head_ssim": 0.8261257410049438,
+     "head_hfen": 0.32346872575375557,
+     "head_nmse": 0.01433430161200869
+    },
+    "SPIRiT": {
+     "head_psnr": 30.406383318386734,
+     "head_ssim": 0.8400962352752686,
+     "head_hfen": 0.2519984282884456,
+     "head_nmse": 0.013286485689938933
+    },
+    "ZS-SSDU": {
+     "head_psnr": 28.071962833650066,
+     "head_ssim": 0.7998584508895874,
+     "head_hfen": 0.42490855562458024,
+     "head_nmse": 0.02274323153053895
+    },
+    "3D-DIP": {
+     "head_psnr": 27.951061994987363,
+     "head_ssim": 0.7413862347602844,
+     "head_hfen": 0.34465165616429194,
+     "head_nmse": 0.023385262888517007
+    },
+    "3D-INR": {
+     "head_psnr": 27.04551835501892,
+     "head_ssim": 0.7045744061470032,
+     "head_hfen": 0.4410485585241332,
+     "head_nmse": 0.028806906329968004
+    },
+    "MC-INR": {
+     "head_psnr": 29.029899803949068,
+     "head_ssim": 0.8065450191497803,
+     "head_hfen": 0.3202659248298161,
+     "head_nmse": 0.018241412971808632
+    },
+    "GS-single (knee)": {
+     "head_psnr": 31.370491647198524,
+     "head_ssim": 0.8674474358558655,
+     "head_hfen": 0.23608371300393752,
+     "head_nmse": 0.010641412835770338
+    },
+    "MC-GS (knee)": {
+     "head_psnr": 31.32870290505128,
+     "head_ssim": 0.8648591041564941,
+     "head_hfen": 0.23935887853128457,
+     "head_nmse": 0.010744300997223824
+    },
+    "GS-single (brain)": {
+     "head_psnr": 31.0780818368927,
+     "head_ssim": 0.8485771417617798,
+     "head_hfen": 0.25048063679823585,
+     "head_nmse": 0.01138256851142094
+    },
+    "MC-GS (brain)": {
+     "head_psnr": 30.8894122061868,
+     "head_ssim": 0.8415560126304626,
+     "head_hfen": 0.25759140428710897,
+     "head_nmse": 0.01188795728533648
+    }
+   }
+  },
+  "S15": {
+   "T1": {
+    "Zero-filled": {
+     "head_psnr": 26.530570225336255,
+     "head_ssim": 0.7390722632408142,
+     "head_hfen": 0.6290604097272081,
+     "head_nmse": 0.029295598337479984
+    },
+    "CG-SENSE": {
+     "head_psnr": 29.438838277267763,
+     "head_ssim": 0.8193214535713196,
+     "head_hfen": 0.4057595104625648,
+     "head_nmse": 0.01499600468165441
+    },
+    "CS-SENSE": {
+     "head_psnr": 31.104494289728116,
+     "head_ssim": 0.859948992729187,
+     "head_hfen": 0.3167135827290909,
+     "head_nmse": 0.010219036870242833
+    },
+    "Joint CS-SENSE": {
+     "head_psnr": 31.12894387681062,
+     "head_ssim": 0.8611465692520142,
+     "head_hfen": 0.31839719137635286,
+     "head_nmse": 0.010161668134683915
+    },
+    "SPIRiT": {
+     "head_psnr": 30.39073736630274,
+     "head_ssim": 0.8471741080284119,
+     "head_hfen": 0.3191655795037763,
+     "head_nmse": 0.012044413540284625
+    },
+    "ZS-SSDU": {
+     "head_psnr": 29.679694099973105,
+     "head_ssim": 0.8576759696006775,
+     "head_hfen": 0.3299835516283175,
+     "head_nmse": 0.014186980933324654
+    },
+    "3D-DIP": {
+     "head_psnr": 29.164259735997884,
+     "head_ssim": 0.8082711696624756,
+     "head_hfen": 0.3161816556963171,
+     "head_nmse": 0.01597472613336903
+    },
+    "3D-INR": {
+     "head_psnr": 28.026115699148093,
+     "head_ssim": 0.7474946975708008,
+     "head_hfen": 0.43759297855297785,
+     "head_nmse": 0.020760978808514824
+    },
+    "MC-INR": {
+     "head_psnr": 30.62237226945648,
+     "head_ssim": 0.8428933024406433,
+     "head_hfen": 0.2968985988589426,
+     "head_nmse": 0.011418844743776472
+    },
+    "GS-single (knee)": {
+     "head_psnr": 32.608789337792416,
+     "head_ssim": 0.8954693675041199,
+     "head_hfen": 0.2393867517089846,
+     "head_nmse": 0.007227372832835995
+    },
+    "MC-GS (knee)": {
+     "head_psnr": 32.67896115196163,
+     "head_ssim": 0.8970470428466797,
+     "head_hfen": 0.2384281294936011,
+     "head_nmse": 0.007111533784802251
+    },
+    "GS-single (brain)": {
+     "head_psnr": 32.184944857101044,
+     "head_ssim": 0.8829545378684998,
+     "head_hfen": 0.24688683363670993,
+     "head_nmse": 0.007968285900292894
+    },
+    "MC-GS (brain)": {
+     "head_psnr": 32.227036751104755,
+     "head_ssim": 0.8844407200813293,
+     "head_hfen": 0.24750045880371394,
+     "head_nmse": 0.007891430187732546
+    }
+   },
+   "T2": {
+    "Zero-filled": {
+     "head_psnr": 25.998842103396793,
+     "head_ssim": 0.6844221949577332,
+     "head_hfen": 0.6655381372971455,
+     "head_nmse": 0.038946380855950674
+    },
+    "CG-SENSE": {
+     "head_psnr": 28.916985650634103,
+     "head_ssim": 0.800225019454956,
+     "head_hfen": 0.41751834718549424,
+     "head_nmse": 0.019890822952539838
+    },
+    "CS-SENSE": {
+     "head_psnr": 30.16777465542793,
+     "head_ssim": 0.826909601688385,
+     "head_hfen": 0.3299499571316151,
+     "head_nmse": 0.014913303329447474
+    },
+    "Joint CS-SENSE": {
+     "head_psnr": 30.214788435843953,
+     "head_ssim": 0.8271338939666748,
+     "head_hfen": 0.32582838069217385,
+     "head_nmse": 0.014752732686589392
+    },
+    "SPIRiT": {
+     "head_psnr": 30.5562760411774,
+     "head_ssim": 0.8417092561721802,
+     "head_hfen": 0.2526927681079258,
+     "head_nmse": 0.013637152990126272
+    },
+    "ZS-SSDU": {
+     "head_psnr": 30.648275703263725,
+     "head_ssim": 0.8675270080566406,
+     "head_hfen": 0.2548169281845771,
+     "head_nmse": 0.01335130590307366
+    },
+    "3D-DIP": {
+     "head_psnr": 28.210658795305296,
+     "head_ssim": 0.7482224702835083,
+     "head_hfen": 0.3327771464921889,
+     "head_nmse": 0.023403749299114145
+    },
+    "3D-INR": {
+     "head_psnr": 27.265232618969733,
+     "head_ssim": 0.7193886637687683,
+     "head_hfen": 0.3911164468572904,
+     "head_nmse": 0.02909564940455353
+    },
+    "MC-INR": {
+     "head_psnr": 29.598641420943483,
+     "head_ssim": 0.8254849910736084,
+     "head_hfen": 0.30139800527025606,
+     "head_nmse": 0.017001497453445577
+    },
+    "GS-single (knee)": {
+     "head_psnr": 31.540946947154588,
+     "head_ssim": 0.8697659969329834,
+     "head_hfen": 0.23704715720361969,
+     "head_nmse": 0.010870677371735889
+    },
+    "MC-GS (knee)": {
+     "head_psnr": 31.566779236844376,
+     "head_ssim": 0.8696122169494629,
+     "head_hfen": 0.2422449708575018,
+     "head_nmse": 0.010806209299811857
+    },
+    "GS-single (brain)": {
+     "head_psnr": 31.177221265599083,
+     "head_ssim": 0.8487961292266846,
+     "head_hfen": 0.25185235646708043,
+     "head_nmse": 0.011820318396069035
+    },
+    "MC-GS (brain)": {
+     "head_psnr": 31.057367189349456,
+     "head_ssim": 0.8446574211120605,
+     "head_hfen": 0.26009282805408124,
+     "head_nmse": 0.012151071622119891
+    }
+   }
+  }
+ },
+ "notes": [
+  "S06 T1: comparator reference agrees with the trainer reference, max abs difference 5.96e-07",
+  "S06 T1 GS-single (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S06 T1 MC-GS (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S06 T1 GS-single (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S06 T1 MC-GS (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S06 T2: comparator reference agrees with the trainer reference, max abs difference 7.15e-07",
+  "S06 T2 GS-single (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S06 T2 MC-GS (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S06 T2 GS-single (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S06 T2 MC-GS (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S07 T1: comparator reference agrees with the trainer reference, max abs difference 7.15e-07",
+  "S07 T1 GS-single (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S07 T1 MC-GS (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S07 T1 GS-single (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S07 T1 MC-GS (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S07 T2: comparator reference agrees with the trainer reference, max abs difference 7.15e-07",
+  "S07 T2 GS-single (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S07 T2 MC-GS (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S07 T2 GS-single (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S07 T2 MC-GS (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S14 T1: comparator reference agrees with the trainer reference, max abs difference 5.96e-07",
+  "S14 T1 GS-single (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S14 T1 MC-GS (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S14 T1 GS-single (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S14 T1 MC-GS (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S14 T2: comparator reference agrees with the trainer reference, max abs difference 7.15e-07",
+  "S14 T2 GS-single (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S14 T2 MC-GS (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S14 T2 GS-single (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S14 T2 MC-GS (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S15 T1: comparator reference agrees with the trainer reference, max abs difference 7.15e-07",
+  "S15 T1 GS-single (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S15 T1 MC-GS (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S15 T1 GS-single (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S15 T1 MC-GS (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S15 T2: comparator reference agrees with the trainer reference, max abs difference 7.15e-07",
+  "S15 T2 GS-single (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S15 T2 MC-GS (knee): trainer score minus this score, head PSNR 0.0000 dB",
+  "S15 T2 GS-single (brain): trainer score minus this score, head PSNR 0.0000 dB",
+  "S15 T2 MC-GS (brain): trainer score minus this score, head PSNR 0.0000 dB"
+ ],
+ "development_subject": "S06",
+ "held_out": [
+  "S07",
+  "S14",
+  "S15"
+ ]
+}

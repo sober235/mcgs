@@ -1,10 +1,17 @@
-# 多部位实验（multi-part）阶段进展：UIH 3D 膝关节（2026-11-25 至 2026-11-26）
+# 多部位实验（multi-part）阶段进展：UIH 3D 膝关节（2026-11-25 至 2026-12-02）
 
 来自会话 "multi-part"（原名 "Experiments on different body parts"）。时间均为本机时间（PST）。
 
-这条线的目标是把 MC-GS 用到脑以外的部位。到目前为止完成了五个阶段：数据采样检查、对比度查看、信噪比评估、
-公开数据检索、第一次 MC-GS 训练。**当前结论：UIH 膝关节数据可用、信噪比不低；第一次训练（一个受试者、
-脑部配方原样搬用）里，联合模型没有优于单独训练。**
+这条线的目标是把 MC-GS 用到脑以外的部位；用户 2026-11-29 说明：选膝关节是为了验证所提方法的泛化性。
+到目前为止完成了十个阶段：数据采样检查、对比度查看、信噪比评估、公开数据检索、第一次 MC-GS 训练、
+S06 上 11 种方法比较、S06 上调参、其他受试者上的验证、泛化性验证（四名受试者 × 11 种方法）、
+按用户要求把对比方法补足到 12 种（ZF 不计，GS-single 计入）。
+
+**当前结论（第十阶段）：** 三名没有参与调参的受试者上，MC-GS（膝关节配方）在 T1、T2 的 PSNR、SSIM、NMSE
+共 18 格中全部高于 11 种非高斯对比方法（PSNR 比每人最好的一种平均高 1.59 / 0.82 dB）；与同样调过参的
+GS-single 基本持平（平均 +0.011 / +0.034 dB，18 格中领先 8 格）。脑部配方原样搬用时，PSNR 和 NMSE 仍全部
+高于 11 种非高斯方法，T2 的 SSIM 在三名留出受试者中的两名上低于 ZS-SSDU 和 Multi-contrast LLR。
+本文档开头到第五阶段的"当前结论"是当时的阶段结论，以此处为准。
 
 相关目录：
 
@@ -341,3 +348,513 @@ GS-single，种子 42：`lambda_geo` 0 → T1 33.687 / T2 31.562；0.00875 → 3
 /usr/bin/python3 ../gpu-tools/gpu.py run --gpu N -- @python autoresearch/uih_knee_tune_20261126/chain.py 14,15,7 x1
 /usr/bin/python3 ../gpu-tools/gpu.py run --cpu   -- @python autoresearch/uih_knee_tune_20261126/fig_verify.py
 ```
+
+## 第九阶段：泛化性验证，四名受试者 × 11 种方法（2026-11-30，已完成）
+
+用户 2026-11-29："The knee joint was selected for the study aimed at verifying the generalizability of the proposed method."
+据此补齐了泛化性研究需要的内容。目录 `autoresearch/uih_knee_generalize_20261130/`。
+
+### 9.1 设计
+
+- **受试者：** S06 是调参对象，单列；S07、S14、S15 没有参与调参，统计只算这三人（n = 3）。
+- **方法：** 11 种。九种对比方法沿用脑部 T1+FLAIR 调参受试者上冻结的参数（T2 用 FLAIR 的参数），没有在膝关节上调过，
+  也没有被告知未采集的支撑区。MC-GS 和 GS-single 各跑两版：
+  - 膝关节配方：第七阶段在 S06 上定下后不再改动（MC-GS：`lambda_geo 0` + `lambda_edge 0.0005`；
+    GS-single：T1 `lambda_geo 0.00875`，T2 `lambda_geo 0`）；
+  - 脑部配方：原样搬用，膝关节上没有调过任何参数。
+- **评分：** 全部方法由同一个函数、对同一幅参考图评分（`collect_gen.py`：PSNR、SSIM、HFEN 用 `score_headonly`，
+  NMSE 用 T1+FLAIR 测试集研究的定义，均在组织掩膜内、整个体积）。对比方法的参考图与训练器的参考图最大相差 7e-7；
+  重算的 PSNR 与训练器记录的相差 0.0000 dB。一个种子（42）。
+
+### 9.2 执行
+
+`run_gen.py`：每名受试者一张卡，依次为对比方法克隆 → 冒烟测试 → 膝关节配方三次训练（存体数据）→ 八组对比方法
+（九种方法）→ 脑部配方三次训练。4 号卡 S07（之后补 S06 的膝关节配方三次训练），6 号卡 S14，7 号卡 S15。
+上卡前两次空卡检查（05:59、06:11 PST），06:11–06:14 PST 启动；本机 18:08 PST 轮询时三条链均已结束
+（中间一段没有轮询，实际结束更早），全部步骤 rc = 0，之后不占卡。
+带体数据的膝关节配方重跑与第八阶段不存体数据的分数一致（差值不超过 0.001 dB）。
+
+### 9.3 结果
+
+三名留出受试者的均值 ± 标准差（样本标准差，n − 1）。逐人的表在 `uih_knee_generalize_20261130/tables/gen_table.md`。
+
+| 方法 | T1 PSNR (dB) | T1 SSIM | T1 NMSE | T2 PSNR (dB) | T2 SSIM | T2 NMSE |
+|---|---|---|---|---|---|---|
+| Zero-filled | 26.63 ± 0.35 | 0.7355 ± 0.0032 | 0.03545 ± 0.01170 | 26.25 ± 0.65 | 0.6790 ± 0.0053 | 0.04802 ± 0.01602 |
+| CG-SENSE | 30.05 ± 1.06 | 0.8289 ± 0.0158 | 0.01571 ± 0.00237 | 29.55 ± 1.14 | 0.8081 ± 0.0146 | 0.02203 ± 0.00453 |
+| CS-SENSE | 31.73 ± 1.06 | 0.8675 ± 0.0104 | 0.01066 ± 0.00162 | 30.67 ± 0.95 | 0.8341 ± 0.0120 | 0.01712 ± 0.00433 |
+| Joint CS-SENSE | 31.69 ± 1.02 | 0.8672 ± 0.0096 | 0.01078 ± 0.00174 | 30.71 ± 0.97 | 0.8339 ± 0.0125 | 0.01697 ± 0.00421 |
+| SPIRiT | 31.19 ± 1.35 | 0.8582 ± 0.0158 | 0.01204 ± 0.00108 | 31.04 ± 0.97 | 0.8459 ± 0.0087 | 0.01573 ± 0.00393 |
+| ZS-SSDU | 30.46 ± 1.78 | 0.8602 ± 0.0339 | 0.01419 ± 0.00032 | 30.14 ± 1.87 | 0.8457 ± 0.0397 | 0.01951 ± 0.00534 |
+| 3D-DIP | 29.65 ± 0.97 | 0.8132 ± 0.0111 | 0.01726 ± 0.00296 | 28.56 ± 0.84 | 0.7506 ± 0.0106 | 0.02797 ± 0.00793 |
+| 3D-INR | 28.55 ± 1.13 | 0.7511 ± 0.0185 | 0.02217 ± 0.00292 | 27.56 ± 0.71 | 0.7126 ± 0.0075 | 0.03541 ± 0.01119 |
+| MC-INR | 30.81 ± 1.08 | 0.8368 ± 0.0158 | 0.01322 ± 0.00219 | 29.88 ± 1.02 | 0.8206 ± 0.0123 | 0.02054 ± 0.00510 |
+| GS-single（膝关节配方） | 33.32 ± 1.23 | 0.9010 ± 0.0088 | 0.00738 ± 0.00083 | 31.91 ± 0.80 | **0.8702 ± 0.0030** | 0.01295 ± 0.00380 |
+| MC-GS（膝关节配方） | **33.33 ± 1.22** | **0.9013 ± 0.0082** | **0.00736 ± 0.00083** | **31.95 ± 0.87** | 0.8698 ± 0.0051 | **0.01281 ± 0.00352** |
+| GS-single（脑部配方） | 32.89 ± 1.17 | 0.8890 ± 0.0082 | 0.00815 ± 0.00104 | 31.65 ± 0.90 | 0.8531 ± 0.0077 | 0.01371 ± 0.00367 |
+| MC-GS（脑部配方） | 32.87 ± 1.15 | 0.8891 ± 0.0075 | 0.00820 ± 0.00105 | 31.55 ± 1.00 | 0.8493 ± 0.0109 | 0.01396 ± 0.00336 |
+
+MC-GS 的逐格比较（每格 = 一名受试者 × 一个对比度 × PSNR / SSIM / NMSE 之一）：
+
+| 配方 | 范围 | 高于全部九种非高斯方法 | 高于 GS-single |
+|---|---|---|---|
+| 膝关节配方 | 三名留出受试者 | 18 / 18 | 8 / 18 |
+| 膝关节配方 | 四人（含 S06） | 24 / 24 | 13 / 24 |
+| 脑部配方 | 三名留出受试者 | 16 / 18 | 5 / 18 |
+| 脑部配方 | 四人（含 S06） | 21 / 24 | 6 / 24 |
+
+- 膝关节配方下，MC-GS 相对九种方法中最好的一种（逐人取最好）的 PSNR 差：T1 +1.77 / +1.45 / +1.55 dB（平均 +1.59），
+  T2 +0.80 / +0.92 / +0.92 dB（平均 +0.88）；SSIM 差：T1 +0.015 / +0.033 / +0.036，T2 +0.005 / +0.025 / +0.002。
+- 脑部配方下：T1 +1.24 / +1.04 / +1.10 dB，T2 +0.55 / +0.48 / +0.41 dB；没有赢的 3 格都是 T2 的 SSIM 低于 ZS-SSDU
+  （S06、S07、S15；S15 差 0.023）。
+- MC-GS 减 GS-single 的 PSNR（S07 / S14 / S15）：膝关节配方 T1 −0.009 / −0.030 / +0.070，T2 +0.118 / −0.042 / +0.026 dB；
+  脑部配方 T1 −0.046 / −0.061 / +0.042，T2 +0.026 / −0.189 / −0.120 dB。
+- 膝关节配方相对脑部配方（MC-GS，PSNR）：S06 +0.530 / +0.477，S07 +0.533 / +0.241，S14 +0.403 / +0.439，
+  S15 +0.452 / +0.509 dB。第七阶段只在 S06 上测过的这项提升，在三名留出受试者上同样出现（平均 +0.46 / +0.40 dB）。
+
+### 9.4 图
+
+均在 `uih_knee_generalize_20261130/figures/`（PNG 不入库；服务器副本 `<输出根>/gen/figures/`，校验和一致）：
+
+- `knee_gen_stats_knee.png`：统计图，膝关节配方。样式同平扫 / 增强测试集的统计图（柱 = 三名留出受试者的均值，
+  黑线 = 标准差，白点 = 每名受试者，灰色菱形 = S06，不计入均值）。
+- `knee_gen_stats_brain.png`：同上，脑部配方。
+- `knee_s{06,07,14,15}_t1t2_af12_11methods_knee_ownarrow.png`：每名受试者的 11 种方法对比图（膝关节配方），
+  箭头只在放大框内，每格指向该格自己的最大误差（7 × 7 局部均值）。
+
+### 9.5 读法和限定
+
+1. 泛化性：方法从脑部换到膝关节（另一厂商、另一组线圈、T2 为部分傅里叶采集）后仍然成立，
+   高斯表示明显优于九种对比方法；这一点在两版配方下都成立（PSNR、NMSE 全部领先）。
+2. 联合建模相对单独训练的增益在膝关节 T1 + T2 上没有显示出来：两者持平，符号不一，差值在 0.2 dB 以内。
+3. 不对等之处要写明：膝关节配方的 MC-GS 和 GS-single 在 S06 上调过，九种对比方法没有在膝关节上调过；
+   "脑部配方原样"一版是对等的比较，该版本下 T2 的 SSIM 在四人中的三人（S06、S07、S15）上低于 ZS-SSDU。
+4. 限定：n = 3（另加 S06），一个种子；T2 参考图是部分傅里叶补零图像；S07、S14、S15 的 T2 在准备数据时
+   做过亚体素平移；对比图只画了质心处的一个矢状层。
+
+### 9.6 复现
+
+```sh
+/usr/bin/python3 ../gpu-tools/gpu.py run --gpu N -- @python autoresearch/uih_knee_generalize_20261130/run_gen.py 7:all 6:gs
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu   -- @python autoresearch/uih_knee_generalize_20261130/run_gen.py --status 6 7 14 15
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu   -- @python autoresearch/uih_knee_generalize_20261130/collect_gen.py 6 7 14 15
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu   -- @python autoresearch/uih_knee_generalize_20261130/fig_gen_stats.py --edition knee
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu   -- @python autoresearch/uih_knee_generalize_20261130/fig_gen_11methods.py 7 --edition knee
+```
+
+## 第十阶段：补足对比方法到 12 种（2026-12-02，已完成）
+
+用户 2026-12-02："For different parts of the body, at least 11 different comparison methods are required."
+计数口径（用户答复）："ZF is not included. GS-Single is included as the comparison method."
+第九阶段只有 9 种对比方法（CG-SENSE、CS-SENSE、Joint CS-SENSE、L1-SPIRiT、ZS-SSDU、3D-DIP、3D-INR、MC-INR、
+GS-single），因此补 3 种，选的是现有集合里还没有的方法族（这是我的选择，不是用户指定的）：
+
+| 方法 | 族 | 实现（`uih_knee_generalize_20261130/recon_extra.py`） |
+|---|---|---|
+| L1-wavelet SENSE | 稀疏变换（小波） | FISTA 100 次；db4、4 层、零延拓（与 SigPy L1WaveletRecon 相同的复数软阈值，近似系数不收缩）；每个对比度单独 |
+| Multi-contrast LLR | 低秩（跨对比度） | FISTA 100 次；8³ 块，每块把 T1、T2 两列做奇异值软阈值（2 × 2 Gram 特征分解），每次迭代随机循环平移块网格；两个对比度联合 |
+| PnP-BM4D | 即插即用去噪先验 | ADMM 12 次，rho 1.0；数据步共轭梯度 8 次（热启动）；先验步 BM4D 分别作用于实部和虚部；初值为 CG-SENSE（Tikhonov 0.01，60 次） |
+
+- 前向算子、线圈灵敏度、掩膜、参考图和评分函数都与第九阶段相同（`t1t2_common.Pair`，`collect_gen.py`）。
+  这三种方法同样不知道哪些 k 空间位置未采集（不给支撑区）。
+- **参数选择：** 只在 S06 上扫，按头部 PSNR 选（与九种方法和膝关节配方调参时用的指标相同）：L1-小波和 BM4D
+  每个对比度单独选；LLR 的正则化两个对比度共用，按两者头部 PSNR 之和选。选定值落在扫描范围的边上时先扩大范围，
+  选定值两侧都扫到之后才冻结，冻结后用于 S07、S14、S15。这比原来九种方法的待遇好（那九种没有在膝关节上调过），
+  偏向对比方法一侧，不偏向 MC-GS。
+
+### 10.1 执行（本机时间，PST）
+
+- **冒烟测试：** 3 号卡（两次空卡检查 01:47、01:48，01:53 启动）。LLR 的零阈值恒等误差 1.2e-6；BM4D 正常运行。
+  L1-小波的小波往返自检失败（相对误差 7e-4，CPU 上为 4e-6）：GPU 上 cuDNN 卷积默认用 TF32。在 `recon_extra.py`
+  里关闭 TF32 后，往返误差为 6e-7。
+- **S06 扫参：** 2 号卡。第一批 02:28 启动，与 Ablation 会话的一个 mcgs 训练共卡（两次检查 02:26、02:28 都只有该
+  进程，占 30.7 GB；本任务 4 个进程实测共约 18 GB），已通知 Ablation。之后按结果分三批补扫（02:37、02:51、03:31，
+  每批之前都有间隔约 75 s 的两次检查）：LLR 最初的最优值 0.03 在下边，补 0.01 / 0.003 / 0.001，再补 0.02 / 0.05；
+  BM4D 最初的最优值 0.01 在下边，补 0.005 / 0.0025；L1-小波在最优值两侧加密。
+- **冻结运行：** L1-小波 02:51、LLR 03:02、BM4D 04:44 在 2 号卡上启动（BM4D 前两次检查时该卡完全空闲）；本机 06:08
+  轮询时全部结束，所有行 rc = 0，之后不占卡。BM4D 每次 ADMM 迭代约 5–6 分钟（CPU 去噪），其余两种几分钟一组。
+- **评分和图：** `collect_gen.py` 读取 `extra_selected.json`（三种方法冻结的参数，与 `select_extra.py` 的选择逐字节
+  相同），仍用同一个函数、同一幅参考图。原有方法的重算分数与第九阶段完全一致；GS 两种方法与训练器记录的分数
+  相差 0.0000 dB；参考图之间最大相差 7e-7。服务器上第九阶段的汇总留在 `<输出根>/gen/collect/stage9_11methods/`，
+  本地留在 `tables/stage9_11methods/`。
+
+### 10.2 S06 扫参（头部 PSNR，dB；完整表 `uih_knee_generalize_20261130/tables/extra_sweep_s06.md`）
+
+| 方法 | 对比度 | 扫过的值 → 头部 PSNR | 冻结 |
+|---|---|---|---|
+| L1-wavelet SENSE | T1 | 3e-4 29.38，1e-3 31.10，**2e-3 31.47**，3e-3 31.35，5e-3 30.94，1e-2 30.11 | lambda 0.002 |
+| L1-wavelet SENSE | T2 | 3e-4 29.59，5e-4 29.98，**1e-3 30.13**，2e-3 29.91，3e-3 29.65，1e-2 28.49 | lambda 0.001 |
+| Multi-contrast LLR | T1 / T2 | 0.01 31.18 / 30.68，0.02 32.14 / 31.01，**0.03 32.35 / 30.96**，0.05 32.28 / 30.70，0.1 31.73 / 30.05（另扫 0.001、0.003、0.3、1，均更低） | lambda 0.03 |
+| PnP-BM4D | T1 | 0.0025 30.64，0.005 30.81，**0.01 31.00**，0.02 30.48，0.04 29.85 | sigma 0.01 |
+| PnP-BM4D | T2 | 0.0025 29.30，0.005 29.36，**0.01 29.38**，0.02 28.77，0.04 28.09 | sigma 0.01 |
+
+### 10.3 结果（三名留出受试者，均值 ± 标准差，n = 3；逐人的表 `uih_knee_generalize_20261130/tables/gen_table.md`）
+
+新增三种方法（原有方法和 GS 两种方法的数字与 9.3 相同，不重复）：
+
+| 方法 | T1 PSNR (dB) | T1 SSIM | T1 NMSE | T2 PSNR (dB) | T2 SSIM | T2 NMSE |
+|---|---|---|---|---|---|---|
+| L1-wavelet SENSE | 31.04 ± 1.43 | 0.8458 ± 0.0219 | 0.01242 ± 0.00076 | 30.51 ± 1.12 | 0.8258 ± 0.0160 | 0.01768 ± 0.00374 |
+| Multi-contrast LLR | 31.51 ± 1.26 | 0.8601 ± 0.0152 | 0.01119 ± 0.00126 | 31.05 ± 1.13 | 0.8506 ± 0.0158 | 0.01562 ± 0.00337 |
+| PnP-BM4D | 30.63 ± 1.15 | 0.8377 ± 0.0160 | 0.01371 ± 0.00183 | 30.01 ± 1.23 | 0.8130 ± 0.0243 | 0.01974 ± 0.00362 |
+| （对照）MC-GS，膝关节配方 | 33.33 ± 1.22 | 0.9013 ± 0.0082 | 0.00736 ± 0.00083 | 31.95 ± 0.87 | 0.8698 ± 0.0051 | 0.01281 ± 0.00352 |
+
+逐格比较（`cells_gen.py`；每格 = 一名受试者 × 一个对比度 × PSNR / SSIM / NMSE 之一）：
+
+| 配方 | 范围 | 高于全部 11 种非高斯对比方法 | 高于 GS-single |
+|---|---|---|---|
+| 膝关节配方 | 三名留出受试者 | 18 / 18 | 8 / 18 |
+| 膝关节配方 | 四人（含 S06） | 24 / 24 | 13 / 24 |
+| 脑部配方 | 三名留出受试者 | 16 / 18 | 5 / 18 |
+| 脑部配方 | 四人（含 S06） | 21 / 24 | 6 / 24 |
+
+- 计数与第九阶段完全相同。膝关节配方下，新增的三种方法没有在任何一格超过 MC-GS。脑部配方下，
+  Multi-contrast LLR 在 T2 SSIM 的 3 格（S06、S07、S15）超过 MC-GS；这 3 格原本就输给 ZS-SSDU，所以计数不变。
+- Multi-contrast LLR 是新增方法里最强的，在 S15 的 T1 和 S07、S15 的 T2 上成为最好的非高斯方法。膝关节配方下
+  MC-GS 相对最好的非高斯方法的 PSNR 差：T1 +1.77 / +1.45 / +1.55 dB（不变，平均 +1.59），T2 +0.63 / +0.92 /
+  +0.90 dB（原为 +0.80 / +0.92 / +0.92，平均从 +0.88 降到 +0.82）。脑部配方 T2：+0.38 / +0.48 / +0.39 dB。
+- PnP-BM4D 在新增方法里最弱（T2 比 CG-SENSE 高约 0.5 dB）。可能的原因是只做了 12 次 ADMM 迭代、rho 没有扫；
+  没有进一步调，写作时要说明。
+
+### 10.4 读法和限定
+
+1. 按用户的口径（ZF 不计、GS-single 计入），对比方法现在是 12 种，满足"至少 11 种"。
+2. 结论不变：MC-GS 在两版配方下都明显优于全部非高斯方法，与 GS-single 持平。
+3. 新增三种方法在 S06 上调过参数，原有八种非高斯方法没有在膝关节上调过；两组待遇不同，写作时要说明。
+4. 第九阶段的限定（n = 3，一个种子，T2 参考图为部分傅里叶补零图像，S07 / S14 / S15 的 T2 做过亚体素平移）照旧。
+
+### 10.5 图
+
+均在 `uih_knee_generalize_20261130/figures/`（PNG 不入库；服务器副本 `<输出根>/gen/figures/`，校验和一致）。
+第九阶段的 11 种方法版本保留不动。
+
+- `knee_gen_stats_knee_14methods.png` / `knee_gen_stats_brain_14methods.png`：统计图，14 列（ZF + 12 种对比方法
+  + MC-GS），按方法族排列，样式同 9.4。
+- `knee_s{06,07,14,15}_t1t2_af12_14methods_knee_ownarrow.png`：每名受试者参考图 + 14 种方法（膝关节配方），
+  用统计图里的短名，字号略小，其余同 9.4。
+
+### 10.6 复现
+
+```sh
+/usr/bin/python3 ../gpu-tools/gpu.py run --gpu N -- @python autoresearch/uih_knee_generalize_20261130/run_extra.py --parallel 4 --threads 8 6:llr:0.03 6:l1wav:0.002:T1 6:pnpbm4d:0.01:T2
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu   -- @python autoresearch/uih_knee_generalize_20261130/select_extra.py
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu   -- @python autoresearch/uih_knee_generalize_20261130/collect_gen.py
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu   -- @python autoresearch/uih_knee_generalize_20261130/fig_gen_stats.py --edition knee
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu   -- @python autoresearch/uih_knee_generalize_20261130/fig_gen_11methods.py 7 --edition knee
+python3 autoresearch/uih_knee_generalize_20261130/cells_gen.py autoresearch/uih_knee_generalize_20261130/tables/gen_source.csv
+```
+
+行的格式是 `受试者:方法:值[:T1|T2]`，不写对比度时两个对比度一起跑（LLR 必须一起）。重建在
+`<输出根>/arms_extra/knee_sNN_af12/recon/`，日志在 `.../logs/` 和 `<输出根>/arms_extra/run_logs/`。
+
+### 10.7 与不同加速倍数研究对齐方法表（2026-12-02 晚，本机时间 PST）
+
+用户："You need to first identify the corresponding comparison methods, such as those used for different acceleration
+ratios. Then, here as well, alignment and comparison methods related to different acceleration factors need to be
+addressed." 问对齐方式时，用户答："Then, the above-mentioned 9 comparison result figures will be drawn first."
+
+- **核对结果：** 不同加速倍数研究（`t1flair_af_testset_20261121`，`collect_stats.py` 的 `LABELS`，以及 jiangyizhou
+  记录图）的方法表是 ZF、CG-SENSE、CS-SENSE、Joint SENSE、L1-SPIRiT、ZS-SSDU、3D-DIP、3D-INR、MC-INR、GS-single、
+  MC-GS。按用户口径是 9 种对比方法。膝关节第九阶段用的是同一组方法、同一套脚本，只是图里的名字不同
+  （Zero-filled / Joint CS-SENSE / SPIRiT，对方是 ZF / Joint SENSE / L1-SPIRiT）。第十阶段新增的三种在对方没有。
+- **先画这 9 种对比方法的图**（新增三种不进这批图；它们的重建和分数留着，没有删）：
+  - `stats_table_fig.py`（新）：版式取自不同加速倍数研究的统计记录图（`stats_table_fig.py`，两对比度版式同
+    `ce_prepost_testset_20261124/stats_table_fig.py`）：a = 每个指标一个表块，11 种方法 × T1 | T2，均值 ± 标准差，
+    三名留出受试者；b = MC-GS、GS-single 和其余九种里均值最好的方法，以及 MC-GS 相对 GS-single 的逐人差值。名字与对方
+    一致。门槛：所有均值和标准差与第九阶段统计图的 json 相同（差 < 1e-9），通过。
+  - `fig_gen_11methods.py` 加 `--methods af`：只画对方那 11 种方法，用对方的名字，文件名带 `_afaligned`。
+- **表图结果（膝关节配方）：** MC-GS 在 6 列里 5 列均值最好，T2 SSIM 由 GS-single 最好（0.8702 对 0.8698，三位小数
+  都显示 0.870）。逐人相对 GS-single 的差值：T1 PSNR +0.011 ± 0.053 dB，T2 +0.034 ± 0.080 dB，与第九阶段相同。
+  脑部配方版本也画了（`_brain_afaligned`）：MC-GS 只在 T1 SSIM 一列均值最好（0.8891 对 0.8890），其余 5 列都是
+  GS-single 略好（PSNR T1 32.89 对 32.87，T2 31.65 对 31.55 dB）。两版里 MC-GS 的均值都高于九种其他方法中最好的
+  那种（T1 是 CS-SENSE，T2 是 L1-SPIRiT）。
+
+图（`uih_knee_generalize_20261130/figures/`，服务器副本 `<输出根>/gen/figures/`，校验和一致）：
+- `knee_gen_stats_table_mean_sd_knee_afaligned.png` / `..._brain_afaligned.png`，以及同名 `.csv`、
+  `_gain_vs_gs_single.csv`、`_legend.txt`。
+- `knee_s{06,07,14,15}_t1t2_af12_11methods_knee_afaligned_ownarrow.png`：每名受试者的参考图和 11 种方法（膝关节配方）。
+  与第九阶段同名图相比，只有列名不同：层面、放大框、箭头和分数逐项相同（params.json 里分数差 0）。
+
+各图都用 `gpu.py run --cpu` 生成，20:18 起启动，20:28 全部取回，所有作业 rc = 0，没有用 GPU。
+
+```sh
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_generalize_20261130/stats_table_fig.py --edition knee
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_generalize_20261130/fig_gen_11methods.py 7 --edition knee --methods af
+```
+
+## 第十一阶段：第二轮调参的冻结配方（knee2）和留出受试者的图（2026-12-04，本机时间 PST）
+
+- **来由：**
+  - 用户 12-02："OK, start the parameter tuning. The MCGS method should outperform all the comparison methods
+    using Karpathy's autoresearch."
+  - 第二轮调参（`uih_knee_tune2_20261202/`）按停止规则结束后，用户选了"冻结并验证"，又选了"先做 1（用冻结参数更新
+    留出受试者的统计图和对比图，如实标出输给 GS-single 的格子），再做 2"。
+  - 12-03 用户定下对比方法：ZF、CG-SENSE、CS-SENSE、Joint SENSE、L1-SPIRiT、ZS-SSDU、3D-DIP、3D-INR、MC-INR、
+    GS-single。也就是不同加速倍数研究那一套，ZF 只展示不计数。
+- **冻结配方 knee2：**
+  - MC-GS = 膝关节配方 + T1 引导的 T2 方向性 TV（lambda_dtv 0.01，权重下限 0）。
+  - GS-single 不变，仍是它在 S06 上的最佳设置（T1 的 TV 0.00875，T2 的 TV 0）。
+  - S06 只在不存体数据的情况下调过，所以图只有三名留出受试者。
+- **统一打分：**
+  - `collect_gen.py` 加了 knee2 版本，所有方法用同一函数、对同一参考打分。
+  - 改写 `<输出根>/gen/collect/` 之前，原第十阶段的版本已保存在 `stage10_14methods/`。
+  - 检查都通过：
+    - 各配方看到的参考完全相同；
+    - 训练器自己的分数与统一打分的 PSNR 差 0.0000 dB。
+  - 表图的门槛：每名受试者的数值与另一个作业里算出的 `frozen_check.json` 逐项比对，最大差 0。
+- **结果（三名留出受试者）：**
+  - 均值：MC-GS 在 6 列里 5 列最好，只有 T2 SSIM 由 GS-single 最好（0.8702 对 0.8700）。
+  - 逐人相对 GS-single 的差值：
+    - T1：PSNR +0.016 ± 0.057 dB，SSIM +0.0002，NMSE 降 0.003 个百分点；
+    - T2：PSNR +0.114 ± 0.099 dB，SSIM −0.0002，NMSE 降 0.038 个百分点。
+  - 逐格（3 人 × 2 对比度 × 3 指标）：MC-GS 在 18 格里 10 格超过全部 9 种对比方法。
+  - 另 8 格都输给 GS-single：S07 T1（PSNR、SSIM、NMSE），S14 T1（三项），S14 T2 SSIM，S15 T2 SSIM。
+  - 这 8 格已写进表图的图注。
+  - 对其余 8 种方法，MC-GS 18 格全部第一。
+  - 换成每名受试者所有 GS-single 运行里最好的一次（更严格），结果仍是 10/18。
+- **图：**
+  - 600 dpi 的 PNG/PDF 取到项目外的 `../results/fetched/uih_knee_knee2_20261204/`，因为这个文件夹已有 71 MB，
+    放进来会让 gpu.py 的快照超过 100 MiB。
+  - 文字、CSV 和参数文件放在 `uih_knee_generalize_20261130/figures/`。
+  - 校验和清单是 `SHA256SUMS_knee2_afaligned_all`，17 个文件全部一致。
+  - 服务器原件在 `<输出根>/gen/figures/`。
+  - 文件：
+    - `knee_gen_stats_table_mean_sd_knee2_afaligned.png`：表图；
+    - `knee_s{07,14,15}_t1t2_af12_11methods_knee2_afaligned_ownarrow.png`：逐人对比图。
+- **作业和复现：** 都用 `gpu.py run --cpu`，rc = 0，没有用 GPU。
+
+```sh
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_generalize_20261130/collect_gen.py 6 7 14 15
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_generalize_20261130/stats_table_fig.py --edition knee2
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_generalize_20261130/fig_gen_11methods.py 7 --edition knee2 --methods af
+```
+
+## 第十二阶段：T2 引导 T1 的方向性 TV（knee3）和留出受试者的图（2026-12-04，本机时间 PST）
+
+- **来由：** 用户 12-04："First do 1, then do 2." 第 2 项 = 另找能提升 T1 的联合机制（例如反过来用 T2 引导 T1 的
+  方向性 TV），训练器没有这一项，要改代码。
+- **改代码（原训练器不动）：**
+  - `uih_knee_tune2_20261202/patch_trainer.py` 从源工作树（54f8a2a）复制出补丁副本 `<输出根>/trainer_k2t1`。
+  - 只改 `paired_gs/trainers/joint_trainer.py` 一个文件（sha256 89b602a5…），新增三个开关，默认全关：
+    - T2 引导 T1 的方向性 TV；
+    - 分对比度的 TV 强度；
+    - T2 渲染传给共享几何的梯度缩放。
+  - `run_knee.py --trainer_dir trainer_k2t1` 每次运行前核对 PATCHED.json，其余文件逐个与源比对。
+  - 新开关全关时，补丁副本与原训练器只差约 1e-6 dB（GPU 计算误差）。
+- **S06 上的一轮（k2t1，种子 42）：**
+  - T2 引导 T1 的方向性 TV（权重 0.01，下限 0）让 T1 比第一次冻结配方高 0.175 dB。
+  - 领先 GS-single 的幅度：T1 +0.220、T2 +0.083 dB；种子 7 复现（+0.225 / +0.084）。
+  - 只给 T1 加 TV 只多 0.017 dB；几何梯度减半无效。
+- **冻结配方 knee3：** knee2 + T2 引导 T1 的方向性 TV（0.01，下限 0），双向方向性 TV。GS-single 不变。
+- **留出受试者的冻结验证（`uih_knee_tune2_20261202/frozen/frozen_check_k2t1fz_frozen.json`）：**
+  - 18 格里 MC-GS 16 格超过全部 9 种对比方法（knee2 是 10 格）。
+  - T1 的 6 格全部翻成第一：相对 knee2，T1 PSNR 涨 0.101 / 0.176 / 0.226 dB（S07 / S14 / S15）。
+  - 输的 2 格都是 T2 SSIM，输给 GS-single：S14 −0.0036，S15 −0.0001。
+  - 对其余 8 种方法 18 格全部第一。
+- **统一打分和图：**
+  - `collect_gen.py` 加了 knee3 版本（联合体数据在补丁副本的结果目录里，`full_res`）。
+  - 改写 `<输出根>/gen/collect/` 之前，knee2 的版本已保存在 `stage11_knee2/`。
+  - 表图门槛：每名受试者的数值与另一个作业算出的 `frozen_check_k2t1fz_frozen.json` 逐项比对，最大差 0。
+  - 均值：MC-GS 在 6 列里 5 列最好。T2 SSIM 一列由 GS-single 最好，两者均值都是 0.870（三位小数）。
+  - 逐人相对 GS-single 的差值（GS-single 取有体数据的 gen 运行）：
+    - T1：PSNR +0.183 ± 0.112 dB，SSIM +0.0036 ± 0.0024，NMSE 降 0.030 个百分点；
+    - T2：PSNR +0.125 ± 0.095 dB，SSIM −0.0002 ± 0.0034，NMSE 降 0.041 个百分点。
+  - 冻结验证里 GS-single 取 gen 和 x1s 运行中最好的一次（更严格），T2 PSNR 均值差为 +0.113，格数同为 16/18。
+- **图：**
+  - 600 dpi 的 PNG/PDF 在项目外的 `../results/fetched/uih_knee_knee3_20261204/`。
+  - 文字、CSV 和参数文件在 `uih_knee_generalize_20261130/figures/`。
+  - 校验和清单 `SHA256SUMS_knee3_afaligned_all`，17 个文件与服务器一致。
+  - 服务器原件在 `<输出根>/gen/figures/`。
+  - 文件：
+    - `knee_gen_stats_table_mean_sd_knee3_afaligned.png`：表图；
+    - `knee_s{07,14,15}_t1t2_af12_11methods_knee3_afaligned_ownarrow.png`：逐人对比图。
+  - knee2 的图保持不动。
+- **作业：**
+  - GPU：S06 一轮 4 个任务在 1 张卡上；冻结验证 4 个任务在卡 2、3 上，每张卡 2 个。
+  - 打分和画图都用 `gpu.py run --cpu`，rc = 0。
+- **仍未达到：** 18/18。差的只有 T2 SSIM。第二轮调参在 S06 上试过的设置里，T2 SSIM 从来没有超过 GS-single
+  （最好差 0.0009）。
+
+```sh
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_tune2_20261202/frozen_check.py --tag k2t1fz_frozen --trainer_dir trainer_k2t1
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_generalize_20261130/collect_gen.py 6 7 14 15
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_generalize_20261130/stats_table_fig.py --edition knee3
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_generalize_20261130/fig_gen_11methods.py 7 --edition knee3 --methods af
+```
+
+## 第十三阶段：提升 T2 SSIM 的“边缘促进”方向性 TV（knee4）和留出受试者的图（2026-12-04 至 2026-12-06，本机时间 PST）
+
+- **来由：** 用户 12-04 21:13 PST："continue"。knee3 之后只剩 T2 SSIM 两格输给 GS-single，这一阶段只针对 T2 SSIM。
+- **必须随结果一起说明：** S07 / S14 / S15 在这一轮调参里已是第三次被冻结配方打分（knee2、knee3、knee4）。每次的
+  设置都只在 S06 上选，但 knee4 的留出结果不是“只验证一次”的结果。
+- **先诊断，不训练（S06，CPU）：**
+  - `ssim_diag.py`：MC-GS 的 T2 比 GS-single 的 T2 略平滑（局部方差比 0.822 对 0.838），SSIM 输在
+    对比度-结构项，位置在骨髓纹理；T1 正好相反。
+  - `guide_probe.py`：用 T1 做引导滤波只会更差（最好 −0.108 dB）；轻度锐化反而 +0.088 dB、SSIM +0.0032。
+    结论：T2 需要更多高频，而不是更多平滑。
+- **机制（不改代码，只属于联合模型）：** T1 引导 T2 的方向性 TV 的权重下限 `loss.dtv_w_floor` 取负值。
+  权重 w = 下限 + (1 − 下限)·exp(−|∇T1|/η)，下限为负时，T1 边缘强的地方 w 为负，T2 在那里的边缘受到奖励。
+- **S06 上的一轮（k2s1，种子 42，补丁副本 `trainer_k2t1`）：** 领先 GS-single 的幅度（T1 / T2）：
+
+  | 下限 | PSNR（dB） | SSIM |
+  |---|---|---|
+  | 0（knee3） | +0.220 / +0.083 | +0.0042 / −0.0016 |
+  | −0.1 | +0.228 / +0.118 | +0.0043 / −0.0004 |
+  | −0.2 | +0.236 / +0.152 | +0.0045 / +0.0008 |
+  | −0.4 | +0.251 / +0.214 | +0.0047 / +0.0030 |
+  | **−0.8** | **+0.280 / +0.312** | **+0.0053 / +0.0069** |
+
+  - 响应近似线性，到 −0.8 还没有变平；24 次开发训练的预算在这里用完，没有再往下试。
+  - 另一个候选（T2 传给共享几何的梯度放大 4 倍）无效（+0.087 dB），未保留。
+  - −0.4 和 −0.8 的体数据：各径向频段的误差谱都低于 GS-single；放大图里没有光晕或振铃。
+- **冻结配方 knee4（`rounds/k2s1fz.json`）：** knee3 的配方，只把 `loss.dtv_w_floor` 从 0 改成 −0.8。GS-single 不变。
+- **留出受试者的冻结验证（`uih_knee_tune2_20261202/frozen/frozen_check_k2s1fz_frozen.json`，sha256 4a1d1353…）：**
+  - **18 格里 MC-GS 18 格超过全部 9 种对比方法**（knee2 10 格，knee3 16 格）。
+  - 领先最好的 GS-single（gen 和 x1s 运行中取最好）的幅度：
+
+    | 受试者 | T1 PSNR | T1 SSIM | T2 PSNR | T2 SSIM |
+    |---|---|---|---|---|
+    | S07 | +0.122 | +0.0019 | +0.257 | +0.0075 |
+    | S14 | +0.191 | +0.0041 | +0.229 | +0.0044 |
+    | S15 | +0.388 | +0.0076 | +0.437 | +0.0098 |
+    | 均值 | +0.233 | +0.0045 | +0.308 | +0.0072 |
+
+  - 相对 knee3：T1 PSNR 涨 0.031 / 0.039 / 0.080 dB，T2 PSNR 涨 0.072 / 0.209 / 0.305 dB。
+  - 对其余 8 种方法 PSNR 领先 0.97–1.90 dB。
+  - S06 换种子 7：+0.284 / +0.313 dB，SSIM +0.0054 / +0.0069，与种子 42 一致。
+- **统一打分和图：**
+  - `collect_gen.py` 加了 knee4 版本；改写 `<输出根>/gen/collect/` 之前，knee3 的版本已保存在 `stage12_knee3/`。
+  - 表图门槛：每名受试者的数值与 `frozen_check_k2s1fz_frozen.json` 逐项比对，最大差 0。
+  - 均值：MC-GS 在 6 列里 6 列最好。
+  - 逐人相对 GS-single 的差值（GS-single 取有体数据的 gen 运行）：
+    - T1：PSNR +0.233 ± 0.138 dB，SSIM +0.0046 ± 0.0028，NMSE 降 0.038 个百分点；
+    - T2：PSNR +0.320 ± 0.105 dB，SSIM +0.0073 ± 0.0027，NMSE 降 0.091 个百分点。
+- **图：**
+  - 600 dpi 的 PNG/PDF 在项目外的 `../results/fetched/uih_knee_knee4_20261206/`。
+  - 文字、CSV 和参数文件在 `uih_knee_generalize_20261130/figures/`。
+  - 校验和清单 `SHA256SUMS_knee4_afaligned_all`，17 个文件与服务器一致。
+  - 文件：`knee_gen_stats_table_mean_sd_knee4_afaligned.png`（表图）；
+    `knee_s{07,14,15}_t1t2_af12_11methods_knee4_afaligned_ownarrow.png`（逐人对比图）。
+  - 图注里写明了“留出受试者被三个先后冻结的配方各打分一次”。knee2、knee3 的图保持不动。
+- **作业（本机时钟）：**
+  - 12-05 起改用工作区的抢卡工具 `gpu-tools/gpu_claim.py`。S07 / S14 / S15 于 22:01–22:03 PST 在卡 4 启动，
+    约 02:12 PST 结束（卡上共四个训练，约 4 小时 10 分）。
+  - S06 种子 7 第一次因显存不足退出（另一个 mcgs 会话的作业同时落在卡 4；日志和运行目录保留）。
+    换名 `k2s1fz_frozen_r2` 用相同设置重跑（卡 3，与 Ablation 会话的作业共用，已通知），rc = 0。
+    `frozen_check.py --seed7_tag` 读取这次重跑。
+  - 打分和画图都用 `gpu.py run --cpu`，rc = 0。
+- **没有做的：** 低于 −0.8 的下限；T2 引导 T1 那一项取负下限；在从未用过的受试者上验证（其余膝关节受试者
+  还没有跑对比方法）。
+
+```sh
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_tune2_20261202/frozen_check.py --tag k2s1fz_frozen --trainer_dir trainer_k2t1 --prev_tag k2t1fz_frozen --prev_dir trainer_k2t1 --seed7_tag k2s1fz_frozen_r2
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_generalize_20261130/collect_gen.py 6 7 14 15
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_generalize_20261130/stats_table_fig.py --edition knee4
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_generalize_20261130/fig_gen_11methods.py 7 --edition knee4 --methods af
+```
+
+### 13.1 S15 图的另一版：误差范围 0–0.13，放大框放在误差最大处（2026-12-06 05:03 PST）
+
+- **来由：** 用户看 S15 的图后："Change the colorbar range to [0, 0.13], and then use the zoom-in function to display the
+  largest area of the error map."
+- **脚本：** `fig_gen_11methods.py` 新增 `--box_rule maxerr`、`--box_inner`（默认 8）；`--emax 0.13` 时文件名带
+  `_err0.13`。默认值不变，旧图可照原样重画。
+- **放框规则（沿用 12-03 不同掩膜图的规则）：** 同一矢状层面内，T1 和 T2 共用一个 56 体素的框；取“除 ZF 外 10 个重建的
+  误差中位数图，T1 + T2 相加”在框内的均值最大的位置；整个框至少在组织轮廓内 8 个体素。
+- **结果：** 框从 (80, 63) 移到 (77, 54)，框内均值 0.0714 → 0.0747（原来的框已经靠近误差最大处）。
+  框内平均误差：T1 最低是 MC-GS（0.0336；ZS-SSDU 0.0338）；**T2 最低是 ZS-SSDU（0.0321），MC-GS 第二（0.0328）**。
+  面板上的 PSNR / SSIM 是整个体积的数值，没有变化。
+- **文件：** `../results/fetched/uih_knee_knee4_20261206/knee_s15_t1t2_af12_11methods_knee4_afaligned_boxmaxerr_ownarrow_err0.13.{png,pdf}`，
+  文字和参数在 `uih_knee_generalize_20261130/figures/`，4 个文件与服务器校验和一致。原来的 S15 图保留。
+
+```sh
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_generalize_20261130/fig_gen_11methods.py 15 --edition knee4 --methods af --emax 0.13 --box_rule maxerr
+```
+
+### 13.2 按不同加速倍数那张图的画法重画 S15（2026-12-06 05:40 PST）
+
+- **来由：** 用户："Keep the drawing method of the knee consistent with that of different acceleration multiples."
+  中途用户怀疑 T1W / T2W 弄混，任务暂停；核对后用户确认是 T1 和 T2（"I was mistaken"），核对记录见
+  `uih_knee_kspace_audit_20261125/README.md` 第 4 节。
+- **脚本：** `uih_knee_generalize_20261130/fig_knee_af_record_format.py`，绘图代码取自
+  `t1flair_af_record_fig_20261120/fig_t1flair_af_record_format.py`（AF16 / AF20 文章图 v2 的样式）：
+  三个切面 × T1 / T2 共 6 行，12 列；每行下面是放大框和框内误差图，参考列放采样掩膜；每格标该层面的 PSNR / SSIM / NMSE；
+  inferno 误差图；粗体标题、不画说明小字；红色箭头只在放大框的图像里，指各自误差最大处（离组织轮廓 28 体素、离框边 8 像素）。
+- **沿用用户当天对膝关节图的两项要求：** 误差范围 0–0.13；每个切面一个 48 体素的框（T1、T2 共用），放在
+  “除 ZF 外 10 个重建的误差中位数、T1 + T2 相加”框内均值最大的位置，整个框在组织轮廓内至少 8 个体素。
+- **与脑部图不同之处：** 第一列写 Reference（T2 的参考是部分傅里叶补零图）；层面取组织质心（横断 104、冠状 92、矢状 90）；
+  每行灰度窗取本层 P99.9。
+- **核对：** 22 个体数据的组织内 PSNR 与 `collect_gen.py` 缓存的分数最大差 0。
+- **结果（S15，knee4）：** 18 个格子（6 行 × 3 个指标）里 MC-GS 17 格第一；输的一格是横断面 T2 的 SSIM
+  （0.8306，ZS-SSDU 0.8492）。框内平均误差最低的方法：横断 T1 是 MC-GS，其余 5 行是 ZS-SSDU。
+- **文件：** `../results/fetched/uih_knee_knee4_20261206/afformat/knee_s15_t1t2_af12_three_planes_104_92_90_afformat_knee4_boxmaxerr_err0.13_arrow_own_in28_nocap.{png,pdf}`
+  （PNG 200 dpi，PDF 内图像 600 dpi），服务器 `<输出根>/gen/figures_afformat/`，5 个文件校验和一致。S07 / S14 未画。
+
+```sh
+/usr/bin/python3 ../gpu-tools/gpu.py run --cpu -- @python autoresearch/uih_knee_generalize_20261130/fig_knee_af_record_format.py 15 --edition knee4 --err_vmax 0.13 --pdf
+```
+
+### 13.3 相位编码平面排在最前（2026-12-06 06:06 PST）
+
+- **来由：** 用户认为二维掩膜应放在最前面的切面上才直观（"the middle column of the mask in the figure should be placed on
+  the leftmost corresponding plane"）。核对结果（`uih_knee_kspace_audit_20261125/README.md` 第 5 节）：这套膝关节数据的两个
+  相位编码在矢状面，读出沿左右方向。
+- **做法：** `fig_knee_af_record_format.py --plane_order pe_first`：行的顺序改为矢状、冠状、横断，二维掩膜因此落在最上面
+  两行（脑部图里最上面的横断面也是相位编码平面）。没有把二维掩膜画到横断面图像旁边：那等于说相位编码平面是横断面，与数据不符。
+- **文件：** `../results/fetched/uih_knee_knee4_20261206/afformat/knee_s15_t1t2_af12_three_planes_90_92_104_afformat_knee4_pefirst_boxmaxerr_err0.13_arrow_own_in28_nocap.{png,pdf}`，
+  服务器 `<输出根>/gen/figures_afformat/`，5 个文件校验和一致。数值与 13.2 相同（17 / 18 格）。13.2 的版本保留。
+
+### 13.4 误差范围 0–0.15，层面和放大框选在与 GS-single 差距最大处（2026-12-06 06:46 PST）
+
+- **来由：** 用户："Change the colorbar here to [0,0.15], and then use the zoom-in view to highlight the areas or slices on the
+  error map where the differences are most significant. Pay particular attention to the gap between this and gs-single."
+- **做法：** `fig_knee_af_record_format.py --err_vmax 0.15 --plane_order pe_first --slice_rule gap --box_rule gap`。
+  - 放大框：框内 |GS-single 误差| − |MC-GS 误差|（T1 + T2 相加）的均值最大的 48 体素框，整个框在组织轮廓内至少 8 个体素。
+  - 层面：每个切面取上述框值最大的那一层，只在组织面积不小于该切面最大面积一半的层里找。
+  - 这是对着参考图挑的展示位置，按构造就偏向 MC-GS；图注文字里写明了，整体指标不受影响。
+- **选出的层面（框值；质心层的框值；各层中位数）：** 矢状 38（0.0053；0.0033；0.0034），冠状 110（0.0065；0.0045；0.0030），
+  横断 121（0.0044；0.0033；0.0030）。
+- **框内平均误差 MC-GS / GS-single：** 矢状 T1 0.0306 / 0.0332，T2 0.0300 / 0.0328；冠状 T1 0.0322 / 0.0345，T2 0.0270 / 0.0312；
+  横断 T1 0.0239 / 0.0256，T2 0.0236 / 0.0263。框内误差最低的方法：4 行是 MC-GS，冠状 T1 和横断 T2 是 ZS-SSDU。
+- **层面指标：** 18 格 MC-GS 全部第一；层面 PSNR 比 GS-single 高 0.41–0.59 dB。
+- **文件：** `../results/fetched/uih_knee_knee4_20261206/afformat/knee_s15_t1t2_af12_three_planes_38_110_121_afformat_knee4_pefirst_slgap_boxgap_err0.15_arrow_own_in28_nocap.{png,pdf}`，
+  服务器 `<输出根>/gen/figures_afformat/`，5 个文件校验和一致。之前各版保留。
+
+### 13.5 八列版本，重建数据存到服务器（2026-12-06 06:59 PST）
+
+- **重建数据（用户："Store the reconstructed rawdata and the 600 dpi pdf on the GPU server."）：**
+  `uih_knee_generalize_20261130/save_recon_data_knee.py` 把 S15 knee4 各列的原始重建体数据原样拷到
+  `<输出根>/gen/figures_afformat/recon_data_s15_knee4/`：25 个文件 1.82 GiB（9 个对比方法 × 2 的复数 npy、两个 GS-single npz、
+  MC-GS + 两个参考的 npz、掩膜和两个采集范围图），逐个与源文件核对 SHA-256；`MANIFEST.json` 写明每一列对应的文件、成员、
+  图里的缩放方式，以及所属图的 PNG / 600 dpi PDF 的 SHA-256。600 dpi PDF 在 `<输出根>/gen/figures_afformat/`。
+- **八列版本（用户："Render a new image containing gt, zf, cs-sense, j-sense, ssdu, 3d-inr, mc-inr, and ours."）：**
+  `fig_knee_af_record_format.py --columns ZF CS-SENSE "Joint SENSE" ZS-SSDU 3D-INR MC-INR MC-GS`，其余参数同 13.4；
+  不画 CG-SENSE、L1-SPIRiT、3D-DIP、GS-single。层面和放大框与 13.4 相同（仍按与 GS-single 的差距选，图注文字里写明），
+  加粗和名次只在画出的列里比。18 格 MC-GS 全部第一，层面 PSNR 领先画出的次优方法 1.04–2.00 dB。
+  文件 `..._38_110_121_afformat_knee4_pefirst_cols7_slgap_boxgap_err0.15_arrow_own_in28_nocap.{png,pdf}`，已登记进同一个数据清单。
+- **并行成像补全 Reference 的实验：** 见 `uih_knee_ref_fill_20261206/README.md`（结论：补不出来，参考图基本不变）。
+
+### 13.6 矢状行与横断行的掩膜格对调（2026-12-06 07:04 PST）
+
+- **来由：** 用户："Swap the mask in the first row with the mask in the fifth row of the subfigure."
+- **做法：** `fig_knee_af_record_format.py --mask_swap Sagittal Transverse`（其余同 13.5 的八列版本）。T1 和 T2 共用一个掩膜，
+  所以两个对比度的行一起换：矢状行（第 1–2 行）旁边画直线图案，横断行（第 5–6 行）旁边画二维泊松图案。
+- **需要说明：** 对调后掩膜格画的不是所在行那个切面上的采样。二维图案是相位编码平面（本数据是矢状面）上的采样；
+  图注文字和记录 JSON（`mask_panel_shows_plane`）里写明了。
+- **文件：** `..._38_110_121_afformat_knee4_pefirst_cols7_maskswap_slgap_boxgap_err0.15_arrow_own_in28_nocap.{png,pdf}`，
+  服务器 `<输出根>/gen/figures_afformat/`，校验和一致，已登记进 `recon_data_s15_knee4/MANIFEST.json`（共 3 张图）。
+
+### 13.7 前四行的掩膜格旋转 90°（2026-12-06 07:13 PST）
+
+- **来由：** 用户："Rotate the mask in the first 4 lines by 90°."
+- **做法：** 在 13.6 的基础上加 `--mask_rot90 Sagittal Coronal`：矢状行和冠状行（第 1–4 行）的掩膜格逆时针转 90°，直线由横变竖；
+  横断行（第 5–6 行）的二维图案不动。图注文字和记录 JSON（`mask_panel_rotated_90_ccw_in_rows`）里写明。
+- **文件：** `..._38_110_121_afformat_knee4_pefirst_cols7_maskswap_maskrot_slgap_boxgap_err0.15_arrow_own_in28_nocap.{png,pdf}`，
+  服务器 `<输出根>/gen/figures_afformat/`，校验和一致，已登记进 `recon_data_s15_knee4/MANIFEST.json`（共 4 张图）。
+
+### 13.8 误差范围 0–0.2（2026-12-06 07:19 PST）
+
+- **来由：** 用户："Change the colorbar range to [0, 0.2]"。
+- **做法：** 13.7 的命令把 `--err_vmax 0.15` 换成 `0.2`，其余不变。
+- **文件：** `..._38_110_121_afformat_knee4_pefirst_cols7_maskswap_maskrot_slgap_boxgap_err0.2_arrow_own_in28_nocap.{png,pdf}`，
+  服务器 `<输出根>/gen/figures_afformat/`，校验和一致，已登记进 `recon_data_s15_knee4/MANIFEST.json`（共 5 张图）。

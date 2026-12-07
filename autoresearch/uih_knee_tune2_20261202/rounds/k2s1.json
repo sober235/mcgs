@@ -1,0 +1,43 @@
+{
+ "trainer_dir": "trainer_k2t1",
+ "keeper": [
+  "--lambda_geo",
+  "0",
+  "--lambda_edge",
+  "0.0005",
+  "--lambda_dtv",
+  "0.01",
+  "--set",
+  "loss.lambda_dtv_rev=0.01",
+  "--set",
+  "loss.dtv_rev_w_floor=0.0"
+ ],
+ "candidates": {
+  "flm01": [
+   "--set",
+   "loss.dtv_w_floor=-0.1"
+  ],
+  "flm02": [
+   "--set",
+   "loss.dtv_w_floor=-0.2"
+  ],
+  "flm04": [
+   "--set",
+   "loss.dtv_w_floor=-0.4"
+  ],
+  "gsc4": [
+   "--set",
+   "loss.dtv_w_floor=0.0",
+   "--set",
+   "loss.geo_grad_scale_contrast=4"
+  ],
+  "base": [
+   "--set",
+   "loss.dtv_w_floor=0.0"
+  ],
+  "flm08": [
+   "--set",
+   "loss.dtv_w_floor=-0.8"
+  ]
+ }
+}
