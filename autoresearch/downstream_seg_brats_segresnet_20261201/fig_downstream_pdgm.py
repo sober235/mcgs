@@ -214,7 +214,8 @@ def main():
         txt.insert(4, "MC-GS and GS-single, the two Gaussian arms re-run with the paper's current method (3.6 million "
                       "Gaussians, wavelet and phase priors, data-consistent output); '(early)', the September runs of "
                       "the same two arms (0.6 million Gaussians, edge-weighted TV only, raw render). The other nine "
-                      "methods are unchanged.")
+                      "methods are unchanged. Limitation: in the re-run the intensity scale came from the zero-filled "
+                      "image, not from a fully sampled image as in the paper's retrospective runs (README.md).")
     (art / f"{STEM}_legend.txt").write_text("\n".join(txt) + "\n")
     print("\n".join(txt))
     print(f"wrote {art / (STEM + '.png')}")
