@@ -858,3 +858,19 @@ addressed." 问对齐方式时，用户答："Then, the above-mentioned 9 compar
 - **做法：** 13.7 的命令把 `--err_vmax 0.15` 换成 `0.2`，其余不变。
 - **文件：** `..._38_110_121_afformat_knee4_pefirst_cols7_maskswap_maskrot_slgap_boxgap_err0.2_arrow_own_in28_nocap.{png,pdf}`，
   服务器 `<输出根>/gen/figures_afformat/`，校验和一致，已登记进 `recon_data_s15_knee4/MANIFEST.json`（共 5 张图）。
+
+### 13.9 提交和推送到 GitHub，以及两点附注（2026-12-06 16:46 PST）
+
+- **来由：** 用户："push and commit to mcgs github online"，随后："Also include your PS notes in the branch."
+- **提交：** `701cb7f`，标题以 `[multi-part]` 开头，194 个文件（190 个新增，4 个修改），全部在六个 `autoresearch/uih_knee_*` 文件夹内
+  （`uih_knee_generalize_20261130`、`uih_knee_tune2_20261202`、`uih_knee_kspace_audit_20261125`、`uih_knee_ref_fill_20261206`、
+  `uih_knee_t1t2_20261125`、`uih_knee_tune_20261126`）。
+- **分支：** `sober235/mcgs` 的 `multi-part`（本会话自己的分支），远端从 `311d609` 前进到 `701cb7f`。
+- **没有进 Git 的：** PNG 大图和重建数据，只在服务器上（路径见 13.5 和各文件夹的 README）。
+- **提交前的检查：** 要提交的文件里没有源数据文件夹或文件的名字（只计数，不显示），也没有密钥。
+- **附注 1（提交的位置）：** 提交是在单独的工作树 `.claude/worktrees/multi-part` 里做的，做法是把共享检出里未被忽略的膝关节文件复制过去。
+  共享检出所在的分支 `exp/ablation-coupling-tune-20261111` 属于其他会话，没有改动，所以这六个文件夹在那里仍显示为未跟踪。
+  以后膝关节的提交照此办理：复制到该工作树，提交，推送 `multi-part`。
+- **附注 2（没有包含的内容）：** 这次只提交了膝关节的六个文件夹。`autoresearch/` 下其他未提交的文件夹
+  （如 `supervisor_report_20261203`、`testsets_signif_20261203`、`recon_time_20261205`、`knee_skmtea_af16_figs`）没有包含在内，
+  是否推送、推到哪个分支由用户决定。
