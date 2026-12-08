@@ -1,0 +1,74 @@
+{
+ "subject": "S15",
+ "edition": "knee4",
+ "axes": "X = readout (left-right), Y = head-foot, Z = anterior-posterior",
+ "image": "reference of the result figures: gt member of the joint run / its 99.9th percentile; grey window [0, 99.9th percentile of the layer]",
+ "kspace": "prepared fully acquired k-space of the topic (unacquired positions exactly zero, T2 phase-shifted onto T1); log10( coil root-sum-of-squares |k| / its maximum ), central planes",
+ "mask": "data/mask_af12_pe.npy on (Y, Z), repeated along the readout X; shown on the plane of the k-space panel beside it; white = in the mask and acquired, red = in the mask but outside the acquired region of the contrast, black = not in the mask",
+ "mask_sha256": "bfb09086a9464de8f9cbc5cdd630385fc17e9dd3156b20eb70eea08a78879f87",
+ "mask_plane_yz": [
+  210,
+  176
+ ],
+ "mask_points": 3080,
+ "af_whole_plane": 12.0,
+ "acs": 24,
+ "display_log10_range": [
+  -6.0,
+  0.0
+ ],
+ "reference_npz": "knee_s15_k2s1fz_frozen_full_volumes.npz",
+ "checks": {
+  "mask3d_equals_pe_mask_along_readout": true
+ },
+ "contrasts": {
+  "T1": {
+   "shape_xyz": [
+    190,
+    210,
+    176
+   ],
+   "coils": 12,
+   "kspace_centre_xyz": [
+    95,
+    105,
+    88
+   ],
+   "kspace_sha256": "45b747eb0c31111694461cbc2679c29b0a41aebbe6c2af2b7cf9424feb4c0c90",
+   "support_sha256": "bf5d9210159920102bf5a84a8c8ea604bd0a9b1e2bfb992b906eadddd24ded70",
+   "acquired_fraction_of_pe_plane": 0.816017316017316,
+   "mask_points_acquired": 2802,
+   "mask_points_outside_acquired_region": 278,
+   "af_vs_acquired_region": 10.763740185581728,
+   "check_support_equals_nonzero_kspace_lines": true,
+   "check_calibration_block_fully_in_mask": true
+  },
+  "T2": {
+   "shape_xyz": [
+    190,
+    210,
+    176
+   ],
+   "coils": 12,
+   "kspace_centre_xyz": [
+    95,
+    105,
+    88
+   ],
+   "kspace_sha256": "92720b226e1074a010dca6602db64f11499606f808a07aebec9a841d78197417",
+   "support_sha256": "413ad41326dba160e536a650ca822fb604825befc079e99b0904b93bfc2216c7",
+   "acquired_fraction_of_pe_plane": 0.7486201298701298,
+   "mask_points_acquired": 2654,
+   "mask_points_outside_acquired_region": 426,
+   "af_vs_acquired_region": 10.425395629238885,
+   "check_support_equals_nonzero_kspace_lines": true,
+   "check_calibration_block_fully_in_mask": true
+  }
+ },
+ "image_layers": {
+  "sagittal": 38,
+  "coronal": 110,
+  "transverse": 121
+ },
+ "kspace_and_mask_planes": "through the k-space centre of each contrast"
+}

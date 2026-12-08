@@ -1,0 +1,162 @@
+{
+ "subject": "S15",
+ "plane": "rows k_y (head-foot), columns k_z (anterior-posterior); readout k_x fully sampled",
+ "user_request": "Alternatively, you could provide two masks used in the early reconstruction for this knee data.",
+ "known_zero_py_sha256": {
+  "MC-GS (knee4)": "8be740439ccd6765a7ecccc83e167dcb3b2d71888eecd2a498a578d091a2d9a6",
+  "GS-single": "8be740439ccd6765a7ecccc83e167dcb3b2d71888eecd2a498a578d091a2d9a6"
+ },
+ "known_zero_py_same_in_both_trainer_copies": true,
+ "files": {
+  "mask_af12_pe.npy": "bfb09086a9464de8f9cbc5cdd630385fc17e9dd3156b20eb70eea08a78879f87",
+  "mask_af12_3d.h5": "3673407cf8087282c5170560096f4675fbc933a982e394aff9e326246a5a0ed9",
+  "support_T1.npy": "bf5d9210159920102bf5a84a8c8ea604bd0a9b1e2bfb992b906eadddd24ded70",
+  "support_T2.npy": "413ad41326dba160e536a650ca822fb604825befc079e99b0904b93bfc2216c7"
+ },
+ "contrasts": {
+  "T1": {
+   "kspace_centre_xyz": [
+    95,
+    105,
+    88
+   ],
+   "acquired_region_points": 30160,
+   "acquired_region_fraction": 0.816017316017316,
+   "mask_points": 3080,
+   "mask_points_with_data": 2802,
+   "mask_points_without_data": 278,
+   "trainer_n_sampled_lines": 3080,
+   "trainer_n_zero_lines": 278,
+   "trainer_frac_z_used": 0.18398268520832062,
+   "known_zero_lines": 6800,
+   "lines_fitted_by_gs": 9602,
+   "lines_fitted_by_gs_fraction": 0.2597943722943723,
+   "kspace_unchanged_by_zeroing_Z": true,
+   "trainer_Z_equals_not_support": true,
+   "trainer_mask_fit_equals_mask_or_not_support": true
+  },
+  "T2": {
+   "kspace_centre_xyz": [
+    95,
+    105,
+    88
+   ],
+   "acquired_region_points": 27669,
+   "acquired_region_fraction": 0.7486201298701298,
+   "mask_points": 3080,
+   "mask_points_with_data": 2654,
+   "mask_points_without_data": 426,
+   "trainer_n_sampled_lines": 3080,
+   "trainer_n_zero_lines": 426,
+   "trainer_frac_z_used": 0.2513798773288727,
+   "known_zero_lines": 9291,
+   "lines_fitted_by_gs": 11945,
+   "lines_fitted_by_gs_fraction": 0.32318722943722944,
+   "kspace_unchanged_by_zeroing_Z": true,
+   "trainer_Z_equals_not_support": true,
+   "trainer_mask_fit_equals_mask_or_not_support": true
+  }
+ },
+ "recorded_by_runs": {
+  "MC-GS (knee4) / T1": {
+   "known_zero": true,
+   "ro_axis": 0,
+   "dc": [
+    95,
+    105,
+    88
+   ],
+   "cuts": {
+    "source": "explicit_support"
+   },
+   "n_sampled_lines": 3080,
+   "n_zero_lines": 278,
+   "n_nonzero_in_z": 0,
+   "frac_z_used": 0.18398268520832062
+  },
+  "GS-single T1 / T1": {
+   "known_zero": true,
+   "ro_axis": 0,
+   "dc": [
+    95,
+    105,
+    88
+   ],
+   "cuts": {
+    "source": "explicit_support"
+   },
+   "n_sampled_lines": 3080,
+   "n_zero_lines": 278,
+   "n_nonzero_in_z": 0,
+   "frac_z_used": 0.18398268520832062
+  },
+  "MC-GS (knee4) / T2": {
+   "known_zero": true,
+   "ro_axis": 0,
+   "dc": [
+    95,
+    105,
+    88
+   ],
+   "cuts": {
+    "source": "explicit_support"
+   },
+   "n_sampled_lines": 3080,
+   "n_zero_lines": 426,
+   "n_nonzero_in_z": 0,
+   "frac_z_used": 0.2513798773288727
+  },
+  "GS-single T2 / T2": {
+   "known_zero": true,
+   "ro_axis": 0,
+   "dc": [
+    95,
+    105,
+    88
+   ],
+   "cuts": {
+    "source": "explicit_support"
+   },
+   "n_sampled_lines": 3080,
+   "n_zero_lines": 426,
+   "n_nonzero_in_z": 0,
+   "frac_z_used": 0.2513798773288727
+  }
+ },
+ "mask": {
+  "plane_shape_yz": [
+   210,
+   176
+  ],
+  "sampled_points": 3080,
+  "same_file_for_T1_and_T2": true,
+  "mask3d_equals_pe_mask_along_readout": true
+ },
+ "T1_vs_T2": {
+  "mask_points_with_data_both": 2650,
+  "T1_only": 152,
+  "T2_only": 4,
+  "fitted_lines_both": 9563,
+  "fitted_lines_T1_only": 39,
+  "fitted_lines_T2_only": 2382
+ },
+ "comparison_methods": "the nine comparison methods read data/mask_af12_3d.h5 (run_knee_arms.py: tc.MASK) and are not given Z; that their zero-filled start equals the k-space this mask leaves is shown in tables/mask_axes_check_all_s15.json (test A)",
+ "figure": {
+  "name": "knee_s15_t1t2_af12_masks_used_in_reconstruction_v1",
+  "width_mm": 183,
+  "height_mm": 77.5,
+  "dpi": 600,
+  "panels": {
+   "a": "T1 sampling mask",
+   "b": "T2 sampling mask",
+   "c": "T1 lines fitted by the Gaussian trainer",
+   "d": "T2 lines fitted by the Gaussian trainer"
+  },
+  "colours": {
+   "white": "mask point with data",
+   "red": "mask point without data",
+   "blue": "known-zero region Z",
+   "black": "not sampled / not fitted"
+  }
+ }
+}

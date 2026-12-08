@@ -1,0 +1,152 @@
+{
+ "subject": "S15",
+ "user_request": [
+  "Alternatively, you could provide two masks used in the early reconstruction for this knee data.",
+  "What I mean is to use the mask that comes with the prospective data for undersampling, which not only retains the forward-looking data points, but also increases the sampling speed."
+ ],
+ "definition": "combined mask of a contrast = prospective acquisition mask (support_<c>.npy) AND AF12 pattern (mask_af12_pe.npy); acceleration = matrix points on the phase-encode plane / sampled points, calibration block included",
+ "plane": "rows k_y (head-foot), columns k_z (anterior-posterior); readout k_x fully sampled",
+ "subjects": {
+  "S06": {
+   "plane_shape_yz": [
+    210,
+    176
+   ],
+   "matrix_points": 36960,
+   "pattern_points": 3080,
+   "pattern_acceleration": 12.0,
+   "T1": {
+    "prospective_points": 30129,
+    "prospective_acceleration": 1.2267250821467688,
+    "combined_points": 2801,
+    "pattern_points_dropped": 279,
+    "combined_acceleration": 13.195287397358086,
+    "acceleration_within_prospective_mask": 10.756515530167798
+   },
+   "T2": {
+    "prospective_points": 27742,
+    "prospective_acceleration": 1.3322759714512291,
+    "combined_points": 2655,
+    "pattern_points_dropped": 425,
+    "combined_acceleration": 13.92090395480226,
+    "acceleration_within_prospective_mask": 10.448964218455744
+   },
+   "T1_vs_T2": {
+    "both": 2651,
+    "T1_only": 150,
+    "T2_only": 4
+   }
+  },
+  "S07": {
+   "plane_shape_yz": [
+    210,
+    211
+   ],
+   "matrix_points": 44310,
+   "pattern_points": 3692,
+   "pattern_acceleration": 12.001625135427952,
+   "T1": {
+    "prospective_points": 35892,
+    "prospective_acceleration": 1.234536944165831,
+    "combined_points": 3366,
+    "pattern_points_dropped": 326,
+    "combined_acceleration": 13.163992869875223,
+    "acceleration_within_prospective_mask": 10.663101604278076
+   },
+   "T2": {
+    "prospective_points": 34275,
+    "prospective_acceleration": 1.2927789934354486,
+    "combined_points": 3280,
+    "pattern_points_dropped": 412,
+    "combined_acceleration": 13.509146341463415,
+    "acceleration_within_prospective_mask": 10.449695121951219
+   },
+   "T1_vs_T2": {
+    "both": 3271,
+    "T1_only": 95,
+    "T2_only": 9
+   }
+  },
+  "S14": {
+   "plane_shape_yz": [
+    210,
+    181
+   ],
+   "matrix_points": 38010,
+   "pattern_points": 3168,
+   "pattern_acceleration": 11.99810606060606,
+   "T1": {
+    "prospective_points": 30966,
+    "prospective_acceleration": 1.2274752954853712,
+    "combined_points": 2875,
+    "pattern_points_dropped": 293,
+    "combined_acceleration": 13.220869565217392,
+    "acceleration_within_prospective_mask": 10.770782608695653
+   },
+   "T2": {
+    "prospective_points": 29229,
+    "prospective_acceleration": 1.3004208149440624,
+    "combined_points": 2774,
+    "pattern_points_dropped": 394,
+    "combined_acceleration": 13.70223503965393,
+    "acceleration_within_prospective_mask": 10.536770007209805
+   },
+   "T1_vs_T2": {
+    "both": 2770,
+    "T1_only": 105,
+    "T2_only": 4
+   }
+  },
+  "S15": {
+   "plane_shape_yz": [
+    210,
+    176
+   ],
+   "matrix_points": 36960,
+   "pattern_points": 3080,
+   "pattern_acceleration": 12.0,
+   "T1": {
+    "prospective_points": 30160,
+    "prospective_acceleration": 1.2254641909814323,
+    "combined_points": 2802,
+    "pattern_points_dropped": 278,
+    "combined_acceleration": 13.190578158458244,
+    "acceleration_within_prospective_mask": 10.763740185581728,
+    "calibration_block_24x24_complete": true
+   },
+   "T2": {
+    "prospective_points": 27669,
+    "prospective_acceleration": 1.3357909573891358,
+    "combined_points": 2654,
+    "pattern_points_dropped": 426,
+    "combined_acceleration": 13.926149208741522,
+    "acceleration_within_prospective_mask": 10.425395629238885,
+    "calibration_block_24x24_complete": true
+   },
+   "T1_vs_T2": {
+    "both": 2650,
+    "T1_only": 152,
+    "T2_only": 4
+   }
+  }
+ },
+ "input_sha256": {
+  "mask_af12_pe.npy": "bfb09086a9464de8f9cbc5cdd630385fc17e9dd3156b20eb70eea08a78879f87",
+  "support_T1.npy": "bf5d9210159920102bf5a84a8c8ea604bd0a9b1e2bfb992b906eadddd24ded70",
+  "support_T2.npy": "413ad41326dba160e536a650ca822fb604825befc079e99b0904b93bfc2216c7"
+ },
+ "figure": {
+  "name": "knee_s15_t1t2_prospective_x_af12_masks_v1",
+  "width_mm": 183,
+  "height_mm": 145.7,
+  "dpi": 600,
+  "panels": {
+   "a": "T1 prospective mask",
+   "b": "AF12 pattern on T1",
+   "c": "T1 combined mask",
+   "d": "T2 prospective mask",
+   "e": "AF12 pattern on T2",
+   "f": "T2 combined mask"
+  }
+ }
+}
