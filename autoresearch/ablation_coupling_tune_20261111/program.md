@@ -731,3 +731,8 @@ S3 = K6 + `loss.lambda_dtv_rev=0.01`（`s5_k6_rdtv010`，补丁副本 `trainer_s
 - 问题：现在用的 T1+FLAIR 2×2 第四阶段图（AF16 + AF24）要不要换成第五阶段的图。用户答：「Replace it with the figure from Stage 5.」
 - 从现在起用第五阶段的 `ablation_t1flair_s5_2x2_three_planes_180_124_76`（AF16）和 `ablation_t1flair24_s5_2x2_three_planes_180_124_76`（AF24），两张都是 18 / 18。第四阶段和调参前的图保留作历史。详见 `../ce_af16_ablation_20261110/RESULTS.md` 第 14 节末。
 - 还没定：K7 的镜像方向 TV 只在补丁副本 `trainer_s5rev` 里，能不能留在配方里。
+
+### 用哪张图（用户决定，2026-12-10 PST）
+
+- 用户指出第五阶段图上 MC-GS 和单 GS 看不出差别；画了显示版：误差色标保持 [0, 0.1]（用户：消融图的色标是 0–0.1），最后加一列「单 GS 误差 − MC-GS 误差」（RdBu ±0.01）。用户同意（「yeah」）以它取代第五阶段原图。
+- 现在用 `ablation_t1flair_s5_2x2_three_planes_180_124_76_err0.1_gain`（AF16）和 `ablation_t1flair24_s5_2x2_three_planes_180_124_76_err0.1_gain`（AF24）。详见 `../ce_af16_ablation_20261110/RESULTS.md` 第 14 节末、`RECORD.md`。

@@ -147,6 +147,18 @@ two single-GS cells are the runs of the supplements above.
   figures are kept unchanged as history. MC-GS in these figures is K7, including the mirrored directional TV that
   only exists in the patched trainer copy; whether that patch may stay in the recipe is still the user's to decide.
   The designated record of the framework ablation stays the CE figure at the top.
+- **Figure in use, display version (user decision, 2026-12-10 PST):** after the user said MC-GS and single GS look
+  the same in these figures, the session drew a display version: error maps kept at jet [0, 0.1] (the user: "the
+  colorbar range of the [ablation] experiment is 0, 0.1") plus a last column (|Single GS w/ reg - GT| - |MC-GS w/ reg
+  - GT|) / max(GT), RdBu [-0.01, +0.01], with the share of head / box pixels where MC-GS has the lower error
+  (53.8-57.2 % / 57.4-59.8 %). Asked whether it replaces the stage-five originals, the user answered "yeah". The
+  T1+FLAIR 2x2 figures to use are now `ablation_t1flair_s5_2x2_three_planes_180_124_76_err0.1_gain` (AF16) and
+  `ablation_t1flair24_s5_2x2_three_planes_180_124_76_err0.1_gain` (AF24): same volumes and panel numbers as the
+  originals (checked item by item), only the extra column added. Copy with PDF and record JSON in
+  `supplement_2x2_t1flair_stage5/figure_in_use_err0.1_gain/` (own SHA256SUMS, each file compared byte for byte with
+  `fig_ablation/`). PNG sha256: AF16 4721c7231b4797cf3c17b7465fb376c1e1fd706c8cab5d7d3617abdc22ff7930, AF24
+  aadd385d855ed15850599419730c25e8fcbfede0be23d9b933d9fe5dbdc06199. The originals without the column stay in
+  `figure/` as history.
 
 Server: `mcgs_framework_ablation_record_20261203/supplement_2x2_t1flair_stage5/` (figure/, recon_data/ = the four new
 volumes, scores/, seed7_check/, control/, experiments_ledger.jsonl with 97 rows, trainer_s5rev_PATCHED.json; own
