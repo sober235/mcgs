@@ -109,6 +109,8 @@ coupling settings were tuned, one setting for both acceleration factors; keeper 
   (`ablation_t1flair24_tuned_2x2_three_planes_180_124_76`: same setting, also the larger margin, 18/18) — this
   extension is the session's reading, not the user's words. The untuned figures of the two supplements above are
   kept unchanged as history. The designated record of the framework ablation stays the CE figure at the top.
+  SUPERSEDED 2026-12-09 (user: "Replace it with the figure from Stage 5."): these stage-four figures are history now;
+  the figures in use are the stage-five ones of the next supplement.
 
 Server: `mcgs_framework_ablation_record_20261203/supplement_2x2_t1flair_tuned/` (figure/, recon_data/ = the two new
 volumes, scores/, seed7_check/, experiments_ledger.jsonl with 72 rows; own SHA256SUMS, each copy compared byte for
@@ -138,8 +140,13 @@ two single-GS cells are the runs of the supplements above.
   above the registered run without regularization (the two command lines differ only in the K7 terms; which of edge_kappa 100 and the two directional TVs carries the gain was not separated).
 - Limits: one subject; the setting was chosen on this subject's own reference score; seed 7 and the control at AF16
   only; margins of 0.1-0.3 dB; the last term of K7 needs the patched trainer copy.
-- Figure in use: unchanged (the stage-four figures, user decision of 2026-12-05). The user has not yet said whether
-  the stage-five figures replace them.
+- **Figure in use (user decision, recorded 2026-12-09 22:09 PST):** asked whether the stage-four T1+FLAIR 2x2
+  figures in use (AF16 + AF24) should be replaced by the stage-five ones, the user answered "Replace it with the
+  figure from Stage 5." The T1+FLAIR 2x2 figures to use are now `ablation_t1flair_s5_2x2_three_planes_180_124_76`
+  (AF16, 18/18) and `ablation_t1flair24_s5_2x2_three_planes_180_124_76` (AF24, 18/18). The stage-four and untuned
+  figures are kept unchanged as history. MC-GS in these figures is K7, including the mirrored directional TV that
+  only exists in the patched trainer copy; whether that patch may stay in the recipe is still the user's to decide.
+  The designated record of the framework ablation stays the CE figure at the top.
 
 Server: `mcgs_framework_ablation_record_20261203/supplement_2x2_t1flair_stage5/` (figure/, recon_data/ = the four new
 volumes, scores/, seed7_check/, control/, experiments_ledger.jsonl with 97 rows, trainer_s5rev_PATCHED.json; own

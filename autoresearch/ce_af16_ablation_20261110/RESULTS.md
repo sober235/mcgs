@@ -415,6 +415,8 @@ MC-GS 带正则对单 GS 带正则的 PSNR 余量（dB，T1 / FLAIR）：
 
 **用哪张图（用户决定，本机 2026-12-05 20:33 PST）。** 问题是 AF16 用调参后的图（余量大，17 / 18）还是第 10 节调参前的图（余量小，18 / 18），用户答：「Use the larger one.」所以 T1+FLAIR 2×2 在 AF16 用调参后的 `ablation_t1flair_tuned_2x2_three_planes_180_124_76`。问题只问了 AF16；AF24 按同样处理，用 `ablation_t1flair24_tuned_2x2_three_planes_180_124_76`（同一套参数，余量也更大，18 / 18），这一步是本会话的理解，不是用户原话。第 10、11 节调参前的图保留作历史。引用 AF16 这张图时要带上 17 / 18 和丢的那一格（冠状 124 FLAIR 的 SSIM），不能写成 18 / 18。
 
+**已被取代（用户 2026-12-09，「Replace it with the figure from Stage 5.」）。** 本节的第四阶段图不再是在用的图，改用第 14 节的第五阶段图，见第 14 节末。
+
 ## 14. T1+FLAIR 2×2，耦合调参第五阶段，AF16 + AF24（2026-12-06）
 
 **原因。** 用户（2026-12-05）：「Start the "autoresearch" function, which will widen the gap between the "mcgs" and "gs-single" values.」第 13 节调参后 MC-GS 带正则对单 GS 带正则的余量是 +0.07–0.16 dB，这一节继续只调联合模型独有的设置，把余量再拉开。第 13 节和它的两张图保留不动。
@@ -478,4 +480,9 @@ MC-GS 带正则对单 GS 带正则的 PSNR 余量（dB，T1 / FLAIR）：
 - 余量是 0.1–0.3 dB 的量级。
 - K7 的镜像方向 TV 依赖补丁副本 `trainer_s5rev`，不在登记的源代码提交里；补丁是否并入源代码由用户决定。
 - 没有做：MC-GS 自己加强 `lambda_geo`；AF24 的对照。
-- 用哪张图：第 13 节末尾用户定的是第四阶段的图（「Use the larger one.」）。第五阶段的图余量更大且两张都是 18 / 18，但用户还没有就这两张新图表态，所以「在用的图」暂不改。
+- 用哪张图：第 13 节末尾用户定的是第四阶段的图（「Use the larger one.」）。第五阶段的图余量更大且两张都是 18 / 18，但用户还没有就这两张新图表态，所以「在用的图」暂不改。（已被下一段取代。）
+
+**用哪张图（用户决定，本机 2026-12-09 22:09 PST 记录）。** 问题是现在用的 T1+FLAIR 2×2 第四阶段图（AF16 + AF24）要不要换成第五阶段的图，用户答：「Replace it with the figure from Stage 5.」所以从现在起 T1+FLAIR 2×2 用的图是本节的 `ablation_t1flair_s5_2x2_three_planes_180_124_76`（AF16，18 / 18）和 `ablation_t1flair24_s5_2x2_three_planes_180_124_76`（AF24，18 / 18）。第 13 节第四阶段的图和第 10、11 节调参前的图保留作历史。
+- 图里的 MC-GS 是 K7，包括只在补丁副本 `trainer_s5rev` 里的镜像方向 TV；补丁能不能留在配方里（并入源代码），用户还没有定。
+- 引用这两张图时带上本节的限定：一个受试者，参数按它自己的参考评分选出；对更强的单 GS 对照（AF16）余量是 +0.211 / +0.118 dB；「MC-GS 不带正则」一格含跨对比项。
+- 框架消融的指定记录仍是 CE 的 `ablation_cetuned_three_planes_201_131_48`，不变。
