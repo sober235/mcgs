@@ -33,7 +33,7 @@ import shutil
 from pathlib import Path
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--tasks", nargs="+", default=["ce", "t1flair", "t1t2"], choices=["ce", "t1flair", "t1t2", "t1t2tb", "cetuned", "ce2x2", "t1flair2x2", "t1flair24_2x2", "t1flair_s5_2x2", "t1flair24_s5_2x2", "t1flair_tuned_2x2", "t1flair24_tuned_2x2"])
+ap.add_argument("--tasks", nargs="+", default=["ce", "t1flair", "t1t2"], choices=["ce", "t1flair", "t1t2", "t1t2tb", "cetuned", "ce2x2", "t1flair2x2", "t1flair24_2x2", "t1flair_s5_2x2", "t1flair24_s5_2x2", "t1flair_s6_2x2", "t1flair24_s6_2x2", "t1flair_tuned_2x2", "t1flair24_tuned_2x2"])
 ap.add_argument("--planes", type=int, nargs=3, default=None, metavar=("TRA", "COR", "SAG"),
                 help="planes of a single task (default: the task's own)")
 ap.add_argument("--inset", type=int, default=48)
@@ -151,6 +151,24 @@ TASKS = {
                              planes=(180, 124, 76), box="meet", mask=R0 / "T1FLAIR_AF24_v3_jiangyizhou/data/mask_af24_3d.h5",
                              files={"full": "trainer_s5rev:tn_t1flair24_s5fin_full_vol",
                                     "noprior": "trainer_s5rev:tn_t1flair24_s5fin_noprior",
+                                    "nojoint_T1": "fw_t1flair24_nojoint_T1", "nojoint_FLAIR": "fw_t1flair24_nojoint_FLAIR",
+                                    "noreg_T1": "tn_t1flair24_x2_nojoint_t1_noprior",
+                                    "noreg_FLAIR": "tn_t1flair24_x2_nojoint_flair_noprior"}),
+    # stage-6 keeper K9 (program section 14: K7 + forward directional-TV floor -0.4 + mirrored directional TV 0.02,
+    # joint-only, patched copy trainer_s5rev). MC-GS w/o reg rerun with the K9 joint terms; single-GS cells unchanged.
+    "t1flair_s6_2x2": dict(names=("T1", "FLAIR"), show=("T1", "FLAIR"), short="T1+FLAIR, AF16 (stage 6)",
+                           title="joint / single x with / without regularization, T1+FLAIR AF16 (tuned coupling, stage 6)",
+                           planes=(180, 124, 76), box="meet", mask=R0 / "T1FLAIR_AF16_v3_jiangyizhou/data/mask_af16_3d.h5",
+                           files={"full": "trainer_s5rev:tn_t1flair_s6fin_full_vol",
+                                  "noprior": "trainer_s5rev:tn_t1flair_s6fin_noprior",
+                                  "nojoint_T1": "fw_t1flair_nojoint_T1", "nojoint_FLAIR": "fw_t1flair_nojoint_FLAIR",
+                                  "noreg_T1": "tn_t1flair_x2_nojoint_t1_noprior",
+                                  "noreg_FLAIR": "tn_t1flair_x2_nojoint_flair_noprior"}),
+    "t1flair24_s6_2x2": dict(names=("T1", "FLAIR"), show=("T1", "FLAIR"), short="T1+FLAIR, AF24 (stage 6)",
+                             title="joint / single x with / without regularization, T1+FLAIR AF24 (tuned coupling, stage 6)",
+                             planes=(180, 124, 76), box="meet", mask=R0 / "T1FLAIR_AF24_v3_jiangyizhou/data/mask_af24_3d.h5",
+                             files={"full": "trainer_s5rev:tn_t1flair24_s6fin_full_vol",
+                                    "noprior": "trainer_s5rev:tn_t1flair24_s6fin_noprior",
                                     "nojoint_T1": "fw_t1flair24_nojoint_T1", "nojoint_FLAIR": "fw_t1flair24_nojoint_FLAIR",
                                     "noreg_T1": "tn_t1flair24_x2_nojoint_t1_noprior",
                                     "noreg_FLAIR": "tn_t1flair24_x2_nojoint_flair_noprior"}),
