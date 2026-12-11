@@ -1,0 +1,6 @@
+figures/*.png
+figures/*.jpg
+figures/*.pdf
+figures/**/*.png
+figures/**/*.jpg
+figures/**/*.pdf

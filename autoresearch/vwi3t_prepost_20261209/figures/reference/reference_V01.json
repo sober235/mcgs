@@ -1,0 +1,63 @@
+{
+  "subject": "V01",
+  "slices": [
+    321,
+    150,
+    148
+  ],
+  "box": 48,
+  "box_centres": [
+    135,
+    148,
+    309,
+    148,
+    309,
+    145
+  ],
+  "slab": [
+    249,
+    400
+  ],
+  "scans": {
+    "pre": {
+      "truth": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/truth_crop0.8/tv_sense/cssense_o200_lam0.008_full_pre_complex.npy",
+      "truth_sha256": "79538d4d590b2805c76a8ba144bcff804a6dbaf73940686815fddd99c8b3ea95",
+      "zf": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/work_pre/zf_sense.npy",
+      "lam": 0.008,
+      "at_edge": null,
+      "heldout": {
+        "0.00025": 0.17021535964828569,
+        "0.0005": 0.16472199630400297,
+        "0.001": 0.16002994746748783,
+        "0.002": 0.1569164281960332,
+        "0.004": 0.1549763174705879,
+        "0.008": 0.15430766945618135,
+        "0.016": 0.15549584997032062
+      },
+      "kres_full": 0.16961231387566195,
+      "window_truth": 570401.1924375027,
+      "window_zf": 517931.9780937529
+    },
+    "post": {
+      "truth": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/truth_crop0.8/tv_sense/cssense_o200_lam0.008_full_post_complex.npy",
+      "truth_sha256": "899cb6e129b2d39c49d90a018f6d36c3f125f0429a923d0fa33ba698eb7b0871",
+      "zf": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/work_post/zf_sense.npy",
+      "lam": 0.008,
+      "at_edge": null,
+      "heldout": {
+        "0.00025": 0.1509501160613957,
+        "0.0005": 0.14751648747994012,
+        "0.001": 0.14441743526425962,
+        "0.002": 0.14166999421915802,
+        "0.004": 0.1395330572177677,
+        "0.008": 0.13923685714940282,
+        "0.016": 0.14149860989458726
+      },
+      "kres_full": 0.15239083624874097,
+      "window_truth": 870595.6225000042,
+      "window_zf": 801036.4861250015
+    }
+  },
+  "png": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/figures/reference/reference_V01.png",
+  "png_sha256": "3d15bc5484a381cc62f98e73c1a929d956218bc6d076127ea9db76fa9fad60b7"
+}

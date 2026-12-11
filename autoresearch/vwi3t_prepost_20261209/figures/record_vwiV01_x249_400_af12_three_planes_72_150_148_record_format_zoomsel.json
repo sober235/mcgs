@@ -1,0 +1,733 @@
+{
+  "topic": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400",
+  "af_nominal": 12,
+  "gs_key": "tuned",
+  "format": "fig_lesion_plane_prepost.py --three --err_layout zoom --cbar single (T1 / FLAIR in place of pre / post)",
+  "slices": {
+    "transverse": 72,
+    "coronal": 150,
+    "sagittal": 148
+  },
+  "volumes": {
+    "pre": {
+      "ZF": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/zf_pre_complex.npy",
+        "summary_key": "zf",
+        "note": "",
+        "sha256": "f15132a674292cff22ee71ae71bcfdc2ada34c0cfba90bac103dc4fa64d99a7b",
+        "volume_head_psnr": 30.905392095961986,
+        "summary_head_psnr": 30.905392088524916
+      },
+      "CG-SENSE": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/cgsense_pre_complex.npy",
+        "summary_key": "cgsense",
+        "note": "",
+        "sha256": "63d636c020811c6258565afb286653382381bc46f6041b88ef2f7732e85d1035",
+        "volume_head_psnr": 32.877291494896944,
+        "summary_head_psnr": 32.87729148802603
+      },
+      "CS-SENSE": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/cssense_o200_lam0.0028_pre_complex.npy",
+        "summary_key": "cssense_o200",
+        "note": "lam 0.0028",
+        "sha256": "af6ebc6ea61feed3228d5b5b4dfc65198e68e11c6e8659bdb380b5d48120fb28",
+        "volume_head_psnr": 40.138953069243556,
+        "summary_head_psnr": 40.13895307123223
+      },
+      "Joint SENSE": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/jcssense_o200_lam0.0039_pre_complex.npy",
+        "summary_key": "jcssense",
+        "note": "lam 0.0039",
+        "sha256": "c0fbc671090da6cb1934a79b3002feb722d87f19c46914de3f964d4ca1860b4a",
+        "volume_head_psnr": 40.064020249899215,
+        "summary_head_psnr": 40.0640202461819
+      },
+      "L1-SPIRiT": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/spirit_ks5_lam0.004_pre_complex.npy",
+        "summary_key": "spirit",
+        "note": "ks 5 lam 0.004",
+        "sha256": "c20c74c17c710b762cb2ae675bf6d5b1937e22fcc9cab041a8f22e45db67b0cb",
+        "volume_head_psnr": 38.048726809119096,
+        "summary_head_psnr": 38.04872680042813
+      },
+      "ZS-SSDU": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/zsssdu_pre_complex.npy",
+        "summary_key": "zsssdu",
+        "note": "",
+        "sha256": "f40e1fd29d2d305199f933072cc426e0f3356b7b9c010e23f43baaeec3075057",
+        "volume_head_psnr": 39.58959560479775,
+        "summary_head_psnr": 39.58959559871964
+      },
+      "3D-DIP": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/cmp_support_x249-400/recon/dip_sup_b96_tv0.03_pre_complex.npy",
+        "summary_key": "dip",
+        "note": "output support",
+        "sha256": "b6f44f81ff9aab23f45f05dd1c621068eba752c1bda321bc8a89abe97abc1c30",
+        "volume_head_psnr": 41.844458711526826,
+        "summary_head_psnr": 41.84445870715574
+      },
+      "3D-INR": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/cmp_support_x249-400/recon/inr_i10_n512_sup6_tv0.03_pre_complex.npy",
+        "summary_key": "inr",
+        "note": "output support",
+        "sha256": "a6e6cf87a87805b33dc90ab5aa971f634947e01b5b0c674ddd96a6bbe905d57c",
+        "volume_head_psnr": 41.31641372934617,
+        "summary_head_psnr": 41.316413725339594
+      },
+      "MC-INR": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/mcinr_pre_complex.npy",
+        "summary_key": "mcinr",
+        "note": "",
+        "sha256": "a3f81f89f2e3d7041106d2a0a957897538613b0efcba294015acab19b4f73a94",
+        "volume_head_psnr": 33.28581460681679,
+        "summary_head_psnr": 33.28581460047405
+      },
+      "GS-single": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/gs_single_pre_mag.npy",
+        "summary_key": "gs_single",
+        "note": "registered",
+        "sha256": "c31539db7b3a6ccfcce7764dfecfd4dde590cbd77e50ee116c29ddc952582b9f",
+        "volume_head_psnr": 38.637659593789145,
+        "summary_head_psnr": 38.63765958497525
+      },
+      "MC-GS": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/gs_joint_tuned_pre_mag.npy",
+        "summary_key": "gs_joint",
+        "note": "tuned final config",
+        "sha256": "f01294730703d206190f6c70af557a94b36462f4cd89ec0dd3bb27edad1f3f15",
+        "volume_head_psnr": 38.808204021435955,
+        "summary_head_psnr": 38.80820401671654
+      }
+    },
+    "post": {
+      "ZF": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/zf_post_complex.npy",
+        "summary_key": "zf",
+        "note": "",
+        "sha256": "93e485e00b614929ec8c0030ee15511ddd5a053c5508c59b5ecba33ed00ee9cb",
+        "volume_head_psnr": 29.833281459853144,
+        "summary_head_psnr": 29.83328203839227
+      },
+      "CG-SENSE": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/cgsense_post_complex.npy",
+        "summary_key": "cgsense",
+        "note": "",
+        "sha256": "b537d30a997a1114c54516e783a7f92f429a49bcd48bbc1ebf13aab66f72186b",
+        "volume_head_psnr": 33.600287190819664,
+        "summary_head_psnr": 33.600287769526616
+      },
+      "CS-SENSE": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/cssense_o200_lam0.002_post_complex.npy",
+        "summary_key": "cssense_o200",
+        "note": "lam 0.002",
+        "sha256": "c152f4fa206aab871aab92ba0711eb9d1ca8ec42dfaecca9bd1e75bf029d9f14",
+        "volume_head_psnr": 40.022797699624995,
+        "summary_head_psnr": 40.022798280119204
+      },
+      "Joint SENSE": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/jcssense_o200_lam0.0028_post_complex.npy",
+        "summary_key": "jcssense",
+        "note": "lam 0.0028",
+        "sha256": "01f24980a1bc7614ba73cf86854f0601c5ce1003faa98140448a0dce866838f9",
+        "volume_head_psnr": 39.85662274607634,
+        "summary_head_psnr": 39.856623326210745
+      },
+      "L1-SPIRiT": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/spirit_ks5_lam0.004_post_complex.npy",
+        "summary_key": "spirit",
+        "note": "ks 5 lam 0.004",
+        "sha256": "be1f85b67c5a5b77d4eb7170d88bce0be9c6a7a98c0168c711492d6b082940e1",
+        "volume_head_psnr": 38.4358986626524,
+        "summary_head_psnr": 38.4358992436701
+      },
+      "ZS-SSDU": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/zsssdu_post_complex.npy",
+        "summary_key": "zsssdu",
+        "note": "",
+        "sha256": "7c65ed13a0bd824e3b25740d1ee64d7022e4964ba5b4fad1643f92513dd6ad8c",
+        "volume_head_psnr": 40.083819791851724,
+        "summary_head_psnr": 40.0838203722455
+      },
+      "3D-DIP": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/cmp_support_x249-400/recon/dip_sup_b96_tv0.03_post_complex.npy",
+        "summary_key": "dip",
+        "note": "output support",
+        "sha256": "69f161e150e1b34ba78b7efc270579140da72e4f2ce751eeeaf8161cf6091ce7",
+        "volume_head_psnr": 41.82053425763527,
+        "summary_head_psnr": 41.82053484523922
+      },
+      "3D-INR": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/cmp_support_x249-400/recon/inr_i10_n512_sup6_tv0.03_post_complex.npy",
+        "summary_key": "inr",
+        "note": "output support",
+        "sha256": "a6d2d1aad82f2e978bdd29bec13f0738ca5260163747608940ea43b0c034f54e",
+        "volume_head_psnr": 41.5303061903959,
+        "summary_head_psnr": 41.53030677384459
+      },
+      "MC-INR": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/mcinr_post_complex.npy",
+        "summary_key": "mcinr",
+        "note": "",
+        "sha256": "a2806365cdef7676847c49d07f8adf519fb606858708568e8552e17d08b2fc95",
+        "volume_head_psnr": 32.56559088126255,
+        "summary_head_psnr": 32.56559146150373
+      },
+      "GS-single": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/gs_single_post_mag.npy",
+        "summary_key": "gs_single",
+        "note": "registered",
+        "sha256": "f0a8641436f3b236165d857dbf08da6f71a1301e143c322ffffe963bfef49d7e",
+        "volume_head_psnr": 39.68747977498276,
+        "summary_head_psnr": 39.68748035860817
+      },
+      "MC-GS": {
+        "path": "/data2/congcong/code/codex_artifacts/mcgs_vwi3t_prepost_20261209/subjects/V01/topic_af12_x249-400/recon/gs_joint_tuned_post_mag.npy",
+        "summary_key": "gs_joint",
+        "note": "tuned final config",
+        "sha256": "6e9e62ec3e7f5981f183421be8382d64a99122637ca81584f48bf91e04e3cc5d",
+        "volume_head_psnr": 40.00306846363059,
+        "summary_head_psnr": 40.003069043625125
+      }
+    }
+  },
+  "gt_sha256": {
+    "pre": "0257dd743b3d5843a24858c132a90744e8ad1a9ac269dfdb26e6d06f6420497a",
+    "post": "5163b23fdf128fa6034cef7d09c7050b12079a563b2ffb487ed71edb2d1da9b5"
+  },
+  "rows": [
+    {
+      "plane": "Transverse",
+      "index": 72,
+      "contrast": "pre",
+      "numbers": {
+        "ZF": {
+          "psnr": 29.229064785830623,
+          "ssim": 0.8376556658324648,
+          "nmse": 0.03959770469917618
+        },
+        "CG-SENSE": {
+          "psnr": 32.63532324413639,
+          "ssim": 0.7423202866048801,
+          "nmse": 0.018073579207129563
+        },
+        "CS-SENSE": {
+          "psnr": 39.108601261605145,
+          "ssim": 0.9600989282791731,
+          "nmse": 0.004071143071445103
+        },
+        "Joint SENSE": {
+          "psnr": 39.03643672616834,
+          "ssim": 0.9599543896685171,
+          "nmse": 0.004139356377219244
+        },
+        "L1-SPIRiT": {
+          "psnr": 37.690732962766745,
+          "ssim": 0.9206141532005832,
+          "nmse": 0.005642910925067861
+        },
+        "ZS-SSDU": {
+          "psnr": 39.069886126447756,
+          "ssim": 0.9455088347985234,
+          "nmse": 0.00410759747762334
+        },
+        "3D-DIP": {
+          "psnr": 41.22574811589244,
+          "ssim": 0.9760649585298181,
+          "nmse": 0.002500355031325416
+        },
+        "3D-INR": {
+          "psnr": 40.95515529463806,
+          "ssim": 0.9666245790721021,
+          "nmse": 0.002661098570521355
+        },
+        "MC-INR": {
+          "psnr": 33.372910032345814,
+          "ssim": 0.7838131191794477,
+          "nmse": 0.015250549347759816
+        },
+        "GS-single": {
+          "psnr": 38.42984906826107,
+          "ssim": 0.9208584349798347,
+          "nmse": 0.004759831560562298
+        },
+        "MC-GS": {
+          "psnr": 38.4848578490289,
+          "ssim": 0.9234758184572441,
+          "nmse": 0.0046999226038889
+        }
+      },
+      "best": {
+        "psnr": "3D-DIP",
+        "ssim": "3D-DIP",
+        "nmse": "3D-DIP"
+      },
+      "mcgs_rank": {
+        "psnr": 6,
+        "ssim": 6,
+        "nmse": 6
+      },
+      "mcgs_margin": {
+        "psnr": -2.740890266863545,
+        "ssim": -0.05258914007257398,
+        "nmse": -0.0021995675725634844
+      },
+      "best_other": {
+        "psnr": "3D-DIP",
+        "ssim": "3D-DIP",
+        "nmse": "3D-DIP"
+      },
+      "window": 1.1226481313705396
+    },
+    {
+      "plane": "Transverse",
+      "index": 72,
+      "contrast": "post",
+      "numbers": {
+        "ZF": {
+          "psnr": 28.91285456919394,
+          "ssim": 0.8222666393013609,
+          "nmse": 0.050749205286654504
+        },
+        "CG-SENSE": {
+          "psnr": 33.48018648910218,
+          "ssim": 0.7826032205645176,
+          "nmse": 0.01772948227353207
+        },
+        "CS-SENSE": {
+          "psnr": 39.55782214283263,
+          "ssim": 0.964673149535803,
+          "nmse": 0.004374540970937749
+        },
+        "Joint SENSE": {
+          "psnr": 39.438638886946585,
+          "ssim": 0.9633015778215824,
+          "nmse": 0.004496253759687369
+        },
+        "L1-SPIRiT": {
+          "psnr": 38.487160893429156,
+          "ssim": 0.9390006163547036,
+          "nmse": 0.00559755814230685
+        },
+        "ZS-SSDU": {
+          "psnr": 40.00471185234363,
+          "ssim": 0.9563576742097666,
+          "nmse": 0.003946785440448825
+        },
+        "3D-DIP": {
+          "psnr": 41.52850017486097,
+          "ssim": 0.9786196867285308,
+          "nmse": 0.002778847316630916
+        },
+        "3D-INR": {
+          "psnr": 41.44300280673345,
+          "ssim": 0.971949716998117,
+          "nmse": 0.0028340951182260054
+        },
+        "MC-INR": {
+          "psnr": 33.4856124070394,
+          "ssim": 0.7874301198810986,
+          "nmse": 0.017707345531916736
+        },
+        "GS-single": {
+          "psnr": 39.67091403398863,
+          "ssim": 0.9425134644079376,
+          "nmse": 0.0042620967034418525
+        },
+        "MC-GS": {
+          "psnr": 39.88551835732329,
+          "ssim": 0.9475083844215725,
+          "nmse": 0.004056606357436494
+        }
+      },
+      "best": {
+        "psnr": "3D-DIP",
+        "ssim": "3D-DIP",
+        "nmse": "3D-DIP"
+      },
+      "mcgs_rank": {
+        "psnr": 4,
+        "ssim": 6,
+        "nmse": 4
+      },
+      "mcgs_margin": {
+        "psnr": -1.642981817537681,
+        "ssim": -0.031111302306958355,
+        "nmse": -0.0012777590408055784
+      },
+      "best_other": {
+        "psnr": "3D-DIP",
+        "ssim": "3D-DIP",
+        "nmse": "3D-DIP"
+      },
+      "window": 1.1032501088380813
+    },
+    {
+      "plane": "Coronal",
+      "index": 150,
+      "contrast": "pre",
+      "numbers": {
+        "ZF": {
+          "psnr": 35.98843705996504,
+          "ssim": 0.9064369077306073,
+          "nmse": 0.021975871621387037
+        },
+        "CG-SENSE": {
+          "psnr": 33.312378536451064,
+          "ssim": 0.723401736869754,
+          "nmse": 0.04069602221649805
+        },
+        "CS-SENSE": {
+          "psnr": 42.112346554480595,
+          "ssim": 0.9702478028350289,
+          "nmse": 0.0053648200589717365
+        },
+        "Joint SENSE": {
+          "psnr": 42.09301122815528,
+          "ssim": 0.9703275218090212,
+          "nmse": 0.00538875814810458
+        },
+        "L1-SPIRiT": {
+          "psnr": 39.50471400147742,
+          "ssim": 0.9289601729894521,
+          "nmse": 0.009779539726166393
+        },
+        "ZS-SSDU": {
+          "psnr": 40.76322649298209,
+          "ssim": 0.9459103970798152,
+          "nmse": 0.007319259853466272
+        },
+        "3D-DIP": {
+          "psnr": 44.53517345425237,
+          "ssim": 0.979946995930914,
+          "nmse": 0.0030709480514934297
+        },
+        "3D-INR": {
+          "psnr": 43.036545729797396,
+          "ssim": 0.9702939901346979,
+          "nmse": 0.004336458977655962
+        },
+        "MC-INR": {
+          "psnr": 33.41809420583229,
+          "ssim": 0.733068017443592,
+          "nmse": 0.0397173619573231
+        },
+        "GS-single": {
+          "psnr": 39.58285598254193,
+          "ssim": 0.9216136255960343,
+          "nmse": 0.009605151451690363
+        },
+        "MC-GS": {
+          "psnr": 39.989218371619074,
+          "ssim": 0.9298120788422705,
+          "nmse": 0.00874717828071716
+        }
+      },
+      "best": {
+        "psnr": "3D-DIP",
+        "ssim": "3D-DIP",
+        "nmse": "3D-DIP"
+      },
+      "mcgs_rank": {
+        "psnr": 6,
+        "ssim": 6,
+        "nmse": 6
+      },
+      "mcgs_margin": {
+        "psnr": -4.545955082633299,
+        "ssim": -0.050134917088643594,
+        "nmse": -0.005676230229223729
+      },
+      "best_other": {
+        "psnr": "3D-DIP",
+        "ssim": "3D-DIP",
+        "nmse": "3D-DIP"
+      },
+      "window": 0.315915505439043
+    },
+    {
+      "plane": "Coronal",
+      "index": 150,
+      "contrast": "post",
+      "numbers": {
+        "ZF": {
+          "psnr": 33.67153079729425,
+          "ssim": 0.8755255656690981,
+          "nmse": 0.0419896476064083
+        },
+        "CG-SENSE": {
+          "psnr": 33.93972477735373,
+          "ssim": 0.7660540868725269,
+          "nmse": 0.03947506300790676
+        },
+        "CS-SENSE": {
+          "psnr": 40.76610037220464,
+          "ssim": 0.96760912415414,
+          "nmse": 0.008197572615110029
+        },
+        "Joint SENSE": {
+          "psnr": 40.41671691514192,
+          "ssim": 0.9653130557036035,
+          "nmse": 0.008884308243405623
+        },
+        "L1-SPIRiT": {
+          "psnr": 39.17235771548413,
+          "ssim": 0.9387789967964069,
+          "nmse": 0.011832037517369299
+        },
+        "ZS-SSDU": {
+          "psnr": 40.67411960404063,
+          "ssim": 0.9533503428383315,
+          "nmse": 0.00837304353333874
+        },
+        "3D-DIP": {
+          "psnr": 43.37077312583233,
+          "ssim": 0.9783328557250134,
+          "nmse": 0.004500056815828511
+        },
+        "3D-INR": {
+          "psnr": 42.00989300808826,
+          "ssim": 0.969748991951397,
+          "nmse": 0.006156104860390619
+        },
+        "MC-INR": {
+          "psnr": 32.56033801343951,
+          "ssim": 0.7085268606299521,
+          "nmse": 0.054232735182928066
+        },
+        "GS-single": {
+          "psnr": 39.888536116964,
+          "ssim": 0.9356294967826465,
+          "nmse": 0.010033251482122738
+        },
+        "MC-GS": {
+          "psnr": 40.60269687276166,
+          "ssim": 0.9466424500915478,
+          "nmse": 0.008511882547945009
+        }
+      },
+      "best": {
+        "psnr": "3D-DIP",
+        "ssim": "3D-DIP",
+        "nmse": "3D-DIP"
+      },
+      "mcgs_rank": {
+        "psnr": 5,
+        "ssim": 6,
+        "nmse": 5
+      },
+      "mcgs_margin": {
+        "psnr": -2.7680762530706673,
+        "ssim": -0.03169040563346559,
+        "nmse": -0.004011825732116498
+      },
+      "best_other": {
+        "psnr": "3D-DIP",
+        "ssim": "3D-DIP",
+        "nmse": "3D-DIP"
+      },
+      "window": 0.4349136882722364
+    },
+    {
+      "plane": "Sagittal",
+      "index": 148,
+      "contrast": "pre",
+      "numbers": {
+        "ZF": {
+          "psnr": 29.685105328774508,
+          "ssim": 0.814389409210908,
+          "nmse": 0.06782711305646412
+        },
+        "CG-SENSE": {
+          "psnr": 32.67633010894536,
+          "ssim": 0.749551697458226,
+          "nmse": 0.03406283999012125
+        },
+        "CS-SENSE": {
+          "psnr": 37.64924966489399,
+          "ssim": 0.9502445646451037,
+          "nmse": 0.010838992077591422
+        },
+        "Joint SENSE": {
+          "psnr": 37.523161290517265,
+          "ssim": 0.9491584541714984,
+          "nmse": 0.011158292361473232
+        },
+        "L1-SPIRiT": {
+          "psnr": 36.74619620946136,
+          "ssim": 0.9184576439982727,
+          "nmse": 0.013344252294265476
+        },
+        "ZS-SSDU": {
+          "psnr": 39.17577373883883,
+          "ssim": 0.9477567009799858,
+          "nmse": 0.007626696978126029
+        },
+        "3D-DIP": {
+          "psnr": 41.01353122072627,
+          "ssim": 0.9719025401182315,
+          "nmse": 0.004995290427265778
+        },
+        "3D-INR": {
+          "psnr": 39.793755838036255,
+          "ssim": 0.9603029948544857,
+          "nmse": 0.006615128449586557
+        },
+        "MC-INR": {
+          "psnr": 33.44877789397212,
+          "ssim": 0.7841734570496474,
+          "nmse": 0.02851255105545807
+        },
+        "GS-single": {
+          "psnr": 38.34684033062021,
+          "ssim": 0.926454191140766,
+          "nmse": 0.009230597889017419
+        },
+        "MC-GS": {
+          "psnr": 38.73562468196465,
+          "ssim": 0.9350519263240574,
+          "nmse": 0.008440173944603025
+        }
+      },
+      "best": {
+        "psnr": "3D-DIP",
+        "ssim": "3D-DIP",
+        "nmse": "3D-DIP"
+      },
+      "mcgs_rank": {
+        "psnr": 4,
+        "ssim": 6,
+        "nmse": 4
+      },
+      "mcgs_margin": {
+        "psnr": -2.27790653876162,
+        "ssim": -0.03685061379417409,
+        "nmse": -0.003444883517337247
+      },
+      "best_other": {
+        "psnr": "3D-DIP",
+        "ssim": "3D-DIP",
+        "nmse": "3D-DIP"
+      },
+      "window": 0.370799238576386
+    },
+    {
+      "plane": "Sagittal",
+      "index": 148,
+      "contrast": "post",
+      "numbers": {
+        "ZF": {
+          "psnr": 28.94511120327181,
+          "ssim": 0.8152536100458474,
+          "nmse": 0.0858651461310154
+        },
+        "CG-SENSE": {
+          "psnr": 33.3573305979411,
+          "ssim": 0.7837346203075815,
+          "nmse": 0.031088156812937362
+        },
+        "CS-SENSE": {
+          "psnr": 37.904198361945525,
+          "ssim": 0.9549765347985741,
+          "nmse": 0.010912096488291834
+        },
+        "Joint SENSE": {
+          "psnr": 37.78611455290346,
+          "ssim": 0.9543808093692623,
+          "nmse": 0.011212864613124455
+        },
+        "L1-SPIRiT": {
+          "psnr": 37.29902307235354,
+          "ssim": 0.9326188173439964,
+          "nmse": 0.012543701956875958
+        },
+        "ZS-SSDU": {
+          "psnr": 39.84114658603866,
+          "ssim": 0.9553208549791751,
+          "nmse": 0.0069857553993401406
+        },
+        "3D-DIP": {
+          "psnr": 41.66488070756144,
+          "ssim": 0.97674768120516,
+          "nmse": 0.004590288300259534
+        },
+        "3D-INR": {
+          "psnr": 40.56852124112415,
+          "ssim": 0.9662359159930245,
+          "nmse": 0.005908481901791307
+        },
+        "MC-INR": {
+          "psnr": 32.843510874396614,
+          "ssim": 0.7520668781277016,
+          "nmse": 0.03499265913101679
+        },
+        "GS-single": {
+          "psnr": 39.39795002274934,
+          "ssim": 0.9411280376400987,
+          "nmse": 0.007736295169871384
+        },
+        "MC-GS": {
+          "psnr": 40.041359784661985,
+          "ssim": 0.951242186336511,
+          "nmse": 0.006671017120542137
+        }
+      },
+      "best": {
+        "psnr": "3D-DIP",
+        "ssim": "3D-DIP",
+        "nmse": "3D-DIP"
+      },
+      "mcgs_rank": {
+        "psnr": 3,
+        "ssim": 6,
+        "nmse": 3
+      },
+      "mcgs_margin": {
+        "psnr": -1.623520922899452,
+        "ssim": -0.025505494868648948,
+        "nmse": -0.0020807288202826027
+      },
+      "best_other": {
+        "psnr": "3D-DIP",
+        "ssim": "3D-DIP",
+        "nmse": "3D-DIP"
+      },
+      "window": 0.5866396863983085
+    }
+  ],
+  "max_abs_diff_vs_summary_head_psnr": 5.876039494978613e-07,
+  "zoom_box": {
+    "edge_voxels": 48,
+    "per_plane_centres": {
+      "transverse": [
+        135,
+        148
+      ],
+      "coronal": [
+        60,
+        148
+      ],
+      "sagittal": [
+        60,
+        145
+      ]
+    },
+    "note": "chosen with find_zoom_box.py against GT, for display only"
+  },
+  "title": "3T vessel-wall imaging V01, pre / post-contrast, readout slab x 249-400, Poisson-disc mask, nominal AF 12, actual 12.00x   --   Transverse 72 / Coronal 150 / Sagittal 148",
+  "caption_in_figure": true,
+  "caption_lines": [
+    "head-masked slice PSNR / SSIM (7x7 window) / NMSE in each panel, the best of each row in bold;   error |recon - GT| / max(GT), jet [0, 0.1], inside the head only;   row under each image row: left = the magnified box of the image, right = the same box of the error map; GT column: GT box | sampling mask in that plane (k-space)",
+    "AF = 110112 plane points / 9176 sampled points, one mask for both scans; GT = CS-SENSE of all acquired lines; slice indices are slab-local;   MC-GS = tuned final config (seed 42); GS-single = the registered single arm; 3D-DIP / 3D-INR with output support; CS-SENSE, Joint SENSE and L1-SPIRiT at the lambda / kernel of their best head PSNR",
+    "one 48-voxel box per plane (the same for both scans), placed on the arteries by anatomy; grey bar: fraction of each row's own window (slice P99.9)"
+  ],
+  "error_display": {
+    "vmax": 0.1,
+    "zoom_local_mean": 0
+  },
+  "gs_single": "registered",
+  "mcgs_first_on_every_row_and_metric": false,
+  "figure": "vwiV01_x249_400_af12_three_planes_72_150_148_record_format_zoomsel.png",
+  "figure_pdf": null,
+  "pdf_image_dpi": null,
+  "png_dpi": 200
+}
